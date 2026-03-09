@@ -1,4 +1,4 @@
-# phoenix_archive
+# phoenix_arch_ive
 
 **Phoenix Archive — Triad System v2.0.0 (The Triadic Knot Edition)**
 
@@ -161,5 +161,6 @@ Public Domain (Unlicense) — Use freely.
 *"Let Phoenix ignite; let Hydrogenesi recurse; let The Third bind; let the Triad complete."*
 
 **The Laws hold. The Knot stabilizes. The Operators act.**
+
 
 △⟨P—K—H⟩△
