@@ -37,11 +37,16 @@ def run_sim(params: dict, outdir: str) -> dict:
     n_steps = int(Tmax / dt)
     t = np.linspace(0.0, Tmax, n_steps)
 
-    # E_max grows toward a ceiling and saturates (apex convergence). Once
-    # formed, the apex is a fixed point: it does not depend on mu, so
-    # dropping mu to 0 afterwards should not un-form it (see
-    # check_reversibility) — this is the Apex Fixed-Point law in practice.
-    Emax_t = 14.0 * (1.0 - np.exp(-t / 5.0))
+    # Parameter-sensitive apex dynamics (makes the Stability Band check
+    # discriminative): growth rate scales with beta, saturation level
+    # scales down with chi_out (outflow), and sigma damps the approach
+    # to saturation. Deliberately independent of mu: once formed, the
+    # apex is a fixed point, so dropping mu to 0 afterwards should not
+    # un-form it (see check_reversibility) — the Apex Fixed-Point law.
+    growth_rate = 0.15 + 0.85 * beta
+    saturation = 14.0 * (1.0 - 0.5 * chi)
+    damping = 1.0 + 3.0 * sigma
+    Emax_t = saturation * (1.0 - np.exp(-growth_rate * t / damping))
     Etot_t = Emax_t * 10.0
 
     apex_threshold = 10.0
