@@ -1,29 +1,39 @@
 # Changelog
 
-## 0.1.0rc1 — Release Candidate 1
+## [0.1.0-pre] — Pre-Release Candidate
+
 ### Added
-- Full Atlas/Codex pipeline (10 artifacts)
-- Release bundler with multi-format outputs (PDF, HTML, Codex)
-- Git-independent commit hash fallback ("unknown")
-- Complete CLI command suite:
-  - apex atlas-build
-  - apex atlas-bundle
-  - apex atlas-release
-  - apex atlas-clean
-  - apex atlas-verify
-- `triad.toml` config (output_dir, clean_runs, verbose, bundle_dir, include_pdf/html/codex)
+- Initial Apex CLI with full Atlas/Codex pipeline
+- Multi-format artifact generation (HTML, JSON, PNG, PDF)
+- Release bundler with manifest and versioned output (`apex atlas-bundle`, `apex atlas-release`)
+- `triad.toml` configuration system:
+  - `output_dir`
+  - `clean_runs`
+  - `verbose`
+  - `bundle_dir`
+  - `include_pdf`
+  - `include_html`
+  - `include_codex`
+- Git-independent fallback for commit hash resolution (`"unknown"` outside a repo)
+- Full wheel and sdist build support (`apex atlas-bundle`, `python3 -m build`)
+- CI-ready GitHub Actions workflow (build-only, no secrets required)
+- Full CLI command suite: `atlas-build`, `atlas-bundle`, `atlas-release`, `atlas-clean`, `atlas-verify`
+- Nested release layout (`release/v*/`, from `apex_codex_release.py`) and flat CLI layout (`release_v*/`, from `apex/commands/atlas_release.py`) — kept as two independent implementations
 
-### Validated
-- Wheel installability in isolated venv
-- Sdist build + installability in isolated venv
-- Full pipeline execution from fresh install (~27s)
-- atlas-verify correctness (missing → valid)
-- Repo hygiene (.gitignore discipline, no untracked files)
-- GitHub Actions release workflow (build-only; publish intentionally withheld)
+### Changed
+- Updated `.gitignore` to support both release directory patterns
+- README updated to reflect the live configuration surface and release behavior
 
-### Withheld
-- PyPI publish step
-- GA version tag
+### Verified
+- Wheel installability in isolated environments
+- Sdist build + installability in isolated environments
+- Full pipeline execution from a genuinely fresh clone (~27–28s)
+- Artifact verification before and after build
+- Correct behavior of all `triad.toml` configuration knobs
+- Clean repo state after full build and cleanup
 
 ### Notes
-This release candidate marks the transition from internal validation to controlled external feedback.
+This is a **pre-release**.
+No PyPI publish step.
+No GA commitment.
+Tag must be created manually using operator credentials (tag pushes are not permitted from this session's scoped git credentials).
