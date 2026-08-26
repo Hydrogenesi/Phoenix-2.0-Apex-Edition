@@ -9,6 +9,7 @@ dist/
 # `python3 apex_atlas.py` from code/)
 code/atlas/
 code/runs_*/
+code/release/
 code/release_v*/
 code/apex_atlas.html
 code/apex_codex.png

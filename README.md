@@ -160,7 +160,22 @@ apex atlas-release    # copy the latest outputs into a timestamped release_v{dat
 apex atlas-clean      # remove runs_* sim-output directories
 apex atlas-verify     # check every expected artifact exists and the JSON/PDF are valid
 ```
-Add a shell alias (`alias triad=apex`) to call these as `triad atlas-build` etc. A GitHub Actions workflow (`.github/workflows/apex-release.yml`) runs `apex atlas-build` + `apex atlas-release` and publishes the result as a GitHub Release whenever a `v*` tag is pushed, or on manual dispatch. — the canonical "Apex Codex": a physics narrative tying the whole model together, collapsible/sortable law/critical-point/boundary/stability tables, per-diagram deep-dives (saturation curve, boundary gap, beta/sigma invariance, envelope width), the full Robustness Battery, and Provenance (git commit hash, timestamp), plus all diagrams embedded as base64 with a click-to-zoom lightbox. JSON reports land in `atlas/` (with an `atlas_index.json` listing every output), and `runs_*` sim-output directories are cleaned up automatically at the end.  
+Add a shell alias (`alias triad=apex`) to call these as `triad atlas-build` etc. A GitHub Actions workflow (`.github/workflows/apex-release.yml`) runs `apex atlas-build` + `apex atlas-release`, publishes the result as a GitHub Release, and builds (but does not publish) a PyPI distribution, whenever a `v*` tag is pushed or on manual dispatch.
+
+**Config file:** `/code/triad.toml` controls the core pipeline (`python3 apex_atlas.py` / `apex_codex_release.py` and everything else invoked as its own `python3 script.py` subprocess — not the `apex/commands/atlas_release.py` / `atlas_verify.py` CLI wrappers, which run in-process inside the installed `apex` binary where a sibling top-level module like `triad_config` isn't reliably importable):
+```toml
+[atlas]
+output_dir = "atlas"   # where JSON reports + PDF/Codex-HTML land
+clean_runs = true      # remove runs_* sim-output dirs after building
+verbose = false        # print each pipeline step's command before running it
+
+[release]
+bundle_dir = "release"    # release_dir becomes bundle_dir/v{date}-{seq}/
+include_pdf = true        # include atlas/apex_atlas.pdf
+include_html = true       # include the main apex_atlas.html
+include_codex = true      # include apex_codex.png + atlas/apex_codex.html
+```
+Requires `tomllib` (stdlib, Python 3.11+) or `pip install tomli` on Python 3.10. — the canonical "Apex Codex": a physics narrative tying the whole model together, collapsible/sortable law/critical-point/boundary/stability tables, per-diagram deep-dives (saturation curve, boundary gap, beta/sigma invariance, envelope width), the full Robustness Battery, and Provenance (git commit hash, timestamp), plus all diagrams embedded as base64 with a click-to-zoom lightbox. JSON reports land in `atlas/` (with an `atlas_index.json` listing every output), and `runs_*` sim-output directories are cleaned up automatically at the end.  
 **Examples:** `/Appendix/Code-Examples.md`
 
 ---

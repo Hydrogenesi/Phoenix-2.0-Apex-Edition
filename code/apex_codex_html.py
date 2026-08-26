@@ -13,8 +13,7 @@ import numpy as np
 
 from apex_codex_figure import _robustness_pass_summary
 from apex_laws_runner import BASE_PARAMS
-
-ATLAS_DIR = "atlas"
+from triad_config import ATLAS_DIR
 
 # Closed-form apex threshold crossing: 14*(1-0.5*chi)=10 => chi=2*(1-10/14)
 CHI_CRIT_DEFAULT = 2.0 * (1.0 - 10.0 / 14.0)

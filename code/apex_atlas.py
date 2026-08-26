@@ -5,8 +5,9 @@ and report for the Triad apex-formation model.
 Usage:
     python3 apex_atlas.py
 
-Run from the code/ directory. Writes JSON reports into atlas/ (plus an
-atlas_index.json listing every output), and PNG/Markdown outputs
+Run from the code/ directory. Writes JSON reports into ATLAS_DIR (see
+triad_config.py / triad.toml — defaults to "atlas") plus an
+atlas_index.json listing every output, and PNG/Markdown outputs
 alongside the scripts that produce them (their own default paths).
 
 build_atlas() is also importable (used by the apex/ CLI package's
@@ -20,7 +21,7 @@ import os
 import shutil
 import subprocess
 
-ATLAS_DIR = "atlas"
+from triad_config import ATLAS_DIR, CLEAN_RUNS, VERBOSE
 
 
 def ensure_dir(path):
@@ -28,6 +29,8 @@ def ensure_dir(path):
 
 
 def run(cmd, cwd="."):
+    if VERBOSE:
+        print(f"$ {cmd}")
     subprocess.run(cmd, shell=True, check=True, cwd=cwd)
 
 
@@ -41,12 +44,12 @@ def build_atlas(with_bundle: bool = True, with_release: bool = True) -> None:
     ensure_dir(ATLAS_DIR)
 
     # 1) Apex Laws core runners
-    run("python3 apex_laws_runner.py > atlas/apex_laws.json")
-    run("python3 robustness_battery.py > atlas/robustness_battery.json")
+    run(f"python3 apex_laws_runner.py > {ATLAS_DIR}/apex_laws.json")
+    run(f"python3 robustness_battery.py > {ATLAS_DIR}/robustness_battery.json")
 
     # 2) Critical point + full boundary surface
-    run("python3 critical_boundary.py > atlas/critical_boundary.json")
-    run("python3 full_boundary_surface.py > atlas/full_boundary_surface.json")
+    run(f"python3 critical_boundary.py > {ATLAS_DIR}/critical_boundary.json")
+    run(f"python3 full_boundary_surface.py > {ATLAS_DIR}/full_boundary_surface.json")
 
     # 3) Visualizations (headless-compatible)
     run("python3 phase_diagram.py")
@@ -54,12 +57,12 @@ def build_atlas(with_bundle: bool = True, with_release: bool = True) -> None:
     run("python3 boundary_surface_viz.py")
 
     # 4) JSON Apex Laws report
-    run("python3 apex_report.py > atlas/apex_report.json")
+    run(f"python3 apex_report.py > {ATLAS_DIR}/apex_report.json")
 
     # 5) Markdown Apex Laws report
     run("python3 apex_law_report.py")
 
-    # 6) Multi-panel visual summary PNG (needs atlas/*.json + the PNGs
+    # 6) Multi-panel visual summary PNG (needs ATLAS_DIR/*.json + the PNGs
     # from step 3, so it must run after steps 1-4; must also run before
     # steps 7-9, which embed it)
     run("python3 apex_codex_figure.py")
@@ -77,16 +80,16 @@ def build_atlas(with_bundle: bool = True, with_release: bool = True) -> None:
 
     # 10) Simple atlas index
     index = {
-        "apex_laws": "atlas/apex_laws.json",
-        "robustness_battery": "atlas/robustness_battery.json",
-        "critical_boundary": "atlas/critical_boundary.json",
-        "full_boundary_surface": "atlas/full_boundary_surface.json",
-        "apex_report": "atlas/apex_report.json",
+        "apex_laws": f"{ATLAS_DIR}/apex_laws.json",
+        "robustness_battery": f"{ATLAS_DIR}/robustness_battery.json",
+        "critical_boundary": f"{ATLAS_DIR}/critical_boundary.json",
+        "full_boundary_surface": f"{ATLAS_DIR}/full_boundary_surface.json",
+        "apex_report": f"{ATLAS_DIR}/apex_report.json",
         "apex_law_report_md": "apex_law_report.md",
         "apex_atlas_html": "apex_atlas.html",
-        "apex_atlas_pdf": "atlas/apex_atlas.pdf",
+        "apex_atlas_pdf": f"{ATLAS_DIR}/apex_atlas.pdf",
         "apex_codex_png": "apex_codex.png",
-        "apex_codex_html": "atlas/apex_codex.html",
+        "apex_codex_html": f"{ATLAS_DIR}/apex_codex.html",
         "phase_diagram_png": "phase_diagram.png",
         "stability_band_png": "stability_band.png",
         "boundary_surface_png": "boundary_surface.png",
@@ -105,8 +108,10 @@ def build_atlas(with_bundle: bool = True, with_release: bool = True) -> None:
     # Every run_sim() call writes its own outdir (runs_apex,
     # runs_phase_beta_..., runs_full_boundary_...); the boundary sweeps
     # alone generate thousands of these. None of the individual scripts
-    # clean them up, so the atlas does it once at the end.
-    cleanup_run_dirs()
+    # clean them up, so the atlas does it once at the end — unless
+    # triad.toml's [atlas].clean_runs is set to false.
+    if CLEAN_RUNS:
+        cleanup_run_dirs()
 
 
 def main():

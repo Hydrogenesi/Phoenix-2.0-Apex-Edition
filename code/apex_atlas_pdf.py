@@ -37,6 +37,7 @@ from apex_laws_runner import (
 )
 from critical_point_detection import run_all_critical_points
 from model import apex_dynamics_params
+from triad_config import ATLAS_DIR
 
 NARRATIVE_TEXT = (
     "The Apex Dynamo models how a localized structure, the apex, forms, "
@@ -177,7 +178,7 @@ def build_pdf(outfile: str) -> None:
 
 
 def main() -> None:
-    outfile = sys.argv[1] if len(sys.argv) > 1 else os.path.join("atlas", "apex_atlas.pdf")
+    outfile = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ATLAS_DIR, "apex_atlas.pdf")
     build_pdf(outfile)
 
 

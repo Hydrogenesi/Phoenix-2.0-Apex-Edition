@@ -29,6 +29,7 @@ from PIL import Image
 
 from apex_laws_runner import BASE_PARAMS
 from model import apex_dynamics_params
+from triad_config import ATLAS_DIR
 
 CHI_CRIT = 2.0 * (1.0 - 10.0 / 14.0)  # closed-form apex threshold crossing
 
@@ -114,9 +115,9 @@ def embed_png(ax, pil_img, title):
 def main():
     outfile = sys.argv[1] if len(sys.argv) > 1 else "apex_codex.png"
 
-    apex_json = load_json("atlas/apex_laws.json")
-    boundary_json = load_json("atlas/full_boundary_surface.json")
-    robustness_json = load_json("atlas/robustness_battery.json")
+    apex_json = load_json(f"{ATLAS_DIR}/apex_laws.json")
+    boundary_json = load_json(f"{ATLAS_DIR}/full_boundary_surface.json")
+    robustness_json = load_json(f"{ATLAS_DIR}/robustness_battery.json")
 
     phase_png = load_png("phase_diagram.png")
     boundary_png = load_png("boundary_surface.png")

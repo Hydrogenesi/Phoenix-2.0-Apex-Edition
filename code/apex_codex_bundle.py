@@ -19,16 +19,18 @@ import os
 import sys
 import zipfile
 
+from triad_config import ATLAS_DIR
+
 FILES = [
     "apex_atlas.html",
     "apex_codex.png",
-    os.path.join("atlas", "apex_codex.html"),
-    os.path.join("atlas", "apex_atlas.pdf"),
+    os.path.join(ATLAS_DIR, "apex_codex.html"),
+    os.path.join(ATLAS_DIR, "apex_atlas.pdf"),
 ]
 
 
 def _atlas_json_files():
-    return sorted(glob.glob(os.path.join("atlas", "*.json")))
+    return sorted(glob.glob(os.path.join(ATLAS_DIR, "*.json")))
 
 
 def build_bundle(outfile: str) -> list:
