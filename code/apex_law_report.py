@@ -1,8 +1,8 @@
 """
 apex_law_report.py — Auto-generated Markdown report on the Triad Apex
-Laws: runs apex_laws_runner's four law checks plus
-critical_point_detection's boundary search, and writes a human-readable
-summary.
+Laws: runs apex_laws_runner's four law checks, critical_point_detection's
+boundary search, and a fast boundary-flatness spot-check, then writes a
+human-readable summary.
 
 Usage:
     python3 apex_law_report.py [outfile.md]
@@ -20,7 +20,57 @@ from apex_laws_runner import (
     run_fixed_point,
     run_stability_band,
 )
-from critical_point_detection import run_all_critical_points
+from critical_point_detection import find_critical_point, run_all_critical_points
+
+# Corners + center of the (beta, sigma) grid used by phase_diagram.py /
+# full_boundary_surface.py. Bisecting chi_out at just these 5 points
+# (~50 sims total) is enough to confirm whether the boundary is flat,
+# without paying for the full 144-point / 8640-sim sweep on every report.
+BOUNDARY_SPOT_CHECK_POINTS = [
+    (0.4, 0.05),
+    (0.4, 0.35),
+    (1.2, 0.05),
+    (1.2, 0.35),
+    (0.8, 0.20),
+]
+
+
+def check_boundary_flatness(chi_bracket=(0.3, 0.9), tol=1e-3):
+    """Bisect chi_out at 5 representative (beta, sigma) points and report
+    whether the critical chi_out is the same everywhere (flat boundary)."""
+    samples = []
+    for beta, sigma in BOUNDARY_SPOT_CHECK_POINTS:
+        params = dict(BASE_PARAMS)
+        params["beta"] = beta
+        params["sigma"] = sigma
+        result = find_critical_point(
+            "chi_out", chi_bracket[0], chi_bracket[1], base_params=params, tol=tol
+        )
+        samples.append({
+            "beta": beta,
+            "sigma": sigma,
+            "chi_crit": result["critical_value"],
+        })
+
+    values = [s["chi_crit"] for s in samples if s["chi_crit"] is not None]
+    if not values:
+        flat = None
+        spread = None
+    else:
+        spread = max(values) - min(values)
+        flat = spread <= 2 * tol
+
+    return {
+        "samples": samples,
+        "spread": spread,
+        "flat": flat,
+        "note": (
+            "Boundary is flat across beta/sigma (matches phase_diagram.py "
+            "and full_boundary_surface.py findings)"
+            if flat
+            else "Boundary VARIES across beta/sigma — re-check full_boundary_surface.py"
+        ),
+    }
 
 
 def _status(passed: bool) -> str:
@@ -33,6 +83,7 @@ def build_report() -> str:
     convergence = run_convergence_envelope(BASE_PARAMS)
     stability = run_stability_band(BASE_PARAMS)
     critical_points = run_all_critical_points()
+    boundary = check_boundary_flatness()
 
     apex_pass = apex["apex_exists"]
     fixed_point_pass = fixed_point["apex_irreversible"]
@@ -91,6 +142,28 @@ def build_report() -> str:
         lines.append(
             f"| {param} | {result['bracket']} | {cv_str} | {result['note']} |"
         )
+    lines.append("")
+
+    lines.append("## Boundary Surface (spot-check)")
+    lines.append("")
+    lines.append(
+        f"chi_out critical value at 5 representative (beta, sigma) points "
+        f"(corners + center of the phase-diagram grid): "
+        f"spread = {boundary['spread']:.6f}. {boundary['note']}"
+        if boundary["spread"] is not None
+        else "No critical chi_out found at the sampled points."
+    )
+    lines.append("")
+    lines.append("| beta | sigma | chi_crit |")
+    lines.append("|---|---|---|")
+    for s in boundary["samples"]:
+        cv = f"{s['chi_crit']:.6f}" if s["chi_crit"] is not None else "none"
+        lines.append(f"| {s['beta']} | {s['sigma']} | {cv} |")
+    lines.append("")
+    lines.append(
+        "For the full 144-point (beta, sigma) x 60-step chi_out surface, "
+        "see full_boundary_surface.py / boundary_surface_viz.py."
+    )
     lines.append("")
 
     lines.append("## Stability Band Samples")

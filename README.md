@@ -143,7 +143,9 @@ The Archive is built on **Twelve Universal Laws**:
 **Apex Laws runner:** `/code/apex_laws_runner.py` — exercises all four Apex Laws (Apex, Apex Fixed-Point, Convergence Envelope, Stability Band) against `model.py` in one pass. Run with `python3 code/apex_laws_runner.py`.  
 **Diagnostics:** `/code/stability_band_viz.py` (apex_first_time vs beta plot), `/code/robustness_battery.py` (noise + beta/sigma/chi_out sweeps + mu-drop), `/code/phase_diagram.py` (apex-existence phase diagram over beta/sigma).  
 **Critical-point detection:** `/code/critical_point_detection.py` — bisects each parameter for the boundary where apex formation turns on/off; reports "no transition" honestly when a parameter's range doesn't cross one (true for beta/sigma at the base chi_out — see Phase Diagram above).  
-**Auto-generated Apex Law reports:** `/code/apex_law_report.py` — runs all four Apex Law checks plus critical-point detection and writes a Markdown summary (`apex_law_report.md`).  
+**Auto-generated Apex Law reports:** `/code/apex_law_report.py` — runs all four Apex Law checks, critical-point detection, and a fast 5-point boundary-flatness spot-check, and writes a Markdown summary (`apex_law_report.md`). `/code/apex_report.py` is the JSON-only equivalent (laws + robustness battery).  
+**Boundary surface:** `/code/critical_boundary.py` (10x10 coarse sweep) and `/code/full_boundary_surface.py` + `/code/boundary_surface_viz.py` (12x12 fine sweep + plot) map the chi_out apex boundary across (beta, sigma).  
+**Apex Atlas:** `/code/apex_atlas.py [outdir]` — one command that runs every report and diagram above (apex_law_report, apex_report, robustness_battery, critical_point_detection, phase_diagram, stability_band_viz, full_boundary_surface, boundary_surface_viz) and collects the outputs into `outdir` (default `atlas_out/`).  
 **Examples:** `/Appendix/Code-Examples.md`
 
 ---
