@@ -59,7 +59,11 @@ def main():
     # so it must run after they're generated)
     run("python3 apex_atlas_html.py")
 
-    # 7) Simple atlas index
+    # 7) Multi-panel visual summary PNG (needs atlas/*.json + the PNGs
+    # above, so it must also run after steps 1-4)
+    run("python3 apex_codex_figure.py")
+
+    # 8) Simple atlas index
     index = {
         "apex_laws": "atlas/apex_laws.json",
         "robustness_battery": "atlas/robustness_battery.json",
@@ -68,6 +72,7 @@ def main():
         "apex_report": "atlas/apex_report.json",
         "apex_law_report_md": "apex_law_report.md",
         "apex_atlas_html": "apex_atlas.html",
+        "apex_codex_png": "apex_codex.png",
         "phase_diagram_png": "phase_diagram.png",
         "stability_band_png": "stability_band.png",
         "boundary_surface_png": "boundary_surface.png",
