@@ -139,6 +139,7 @@ The Archive is built on **Twelve Universal Laws**:
 ## Code Implementation
 
 **Python operators:** `/code/phoenix/operators.py`, `/code/hydrogenesi/operators.py`  
+**Apex model & runner:** `/code/model.py`, `/code/run_all.py` — simulates apex formation from reseed events and checks apex persistence (Stability Band) and mu-drop reversibility (Apex Fixed-Point). Run with `python3 code/run_all.py`.  
 **Examples:** `/Appendix/Code-Examples.md`
 
 ---
