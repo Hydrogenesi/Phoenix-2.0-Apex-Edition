@@ -239,6 +239,37 @@ def _robustness_battery_html() -> str:
     """
 
 
+CODEX_FIGURE_WALKTHROUGH = """
+<p>apex_codex.png (from apex_codex_figure.py) collapses everything above into
+one image, seven panels:</p>
+<ul>
+<li><strong>Phase Diagram</strong> (top-left): uniform coloring across the whole
+beta/sigma grid at the base chi_out — the visual proof of beta/sigma invariance.</li>
+<li><strong>Boundary Surface</strong> (top-middle): the 144-point chi_out critical
+sweep, equally uniform — the same invariance, this time for the phase boundary
+itself.</li>
+<li><strong>Stability Band</strong> (top-right): apex_first_time vs beta across the
+5 jittered seeds — the only place timing visibly shifts, which is exactly what the
+model predicts (beta/sigma move timing, not existence).</li>
+<li><strong>Saturation Curve</strong> (middle-left): saturation plotted directly
+against chi_out, with the apex threshold and chi_crit marked — the closed-form
+derivation made visible, independent of any simulation run.</li>
+<li><strong>Apex First-Time</strong> (middle-middle): the single baseline
+apex_first_time as a reference bar, for scale against the Stability Band panel.</li>
+<li><strong>chi_out Boundary Gap</strong> (middle-right): a histogram of
+chi_collapse &minus; chi_last_apex across all 144 grid points, collapsing to one
+spike at the sweep's step size — the boundary is exactly as sharp as the sweep
+resolution allows, no sharper, no blurrier.</li>
+<li><strong>Robustness Summary</strong> (bottom): pass/fail across Noise, Sigma,
+Beta, Chi, and Mu-drop — all five green, with chi_out=0.7's apex_exists=False
+counted correctly as expected boundary behavior, not a failure.</li>
+</ul>
+<p>Read together, the seven panels are one argument: three uniform panels
+(existence is invariant), one shifting panel (only timing moves), two boundary
+panels (the one place something does change, and exactly how sharply), and one
+scorecard (nothing here is fragile).</p>
+"""
+
 PHYSICS_NARRATIVE = """
 <p>The Apex Dynamo models how a localized structure — the <strong>apex</strong> —
 forms, stabilizes, and persists under a stream of reseed events. E_max(t), the
@@ -391,6 +422,17 @@ def build_html() -> str:
     invariance = _phase_invariance_note()
     stability_deep = _stability_deep_dive(stability)
     robustness_html = _robustness_battery_html()
+
+    codex_uri = _img_data_uri_from_file("apex_codex.png")
+    if codex_uri:
+        codex_figure_html = (
+            f"<figure><img class='lightbox-trigger' src='{codex_uri}' "
+            f"alt='Apex Codex multi-panel figure'></figure>"
+        )
+    else:
+        codex_figure_html = (
+            "<p class='missing'>apex_codex.png not found — run apex_codex_figure.py first.</p>"
+        )
 
     rows_summary = [
         ("Apex", apex_pass, f"first formed at t={apex['apex_first_time']}, {apex['n_apex_pts']} apex points"),
@@ -555,6 +597,12 @@ def build_html() -> str:
 <details open>
 <summary>What Is the Apex Dynamo? (Physics Narrative)</summary>
 {PHYSICS_NARRATIVE}
+</details>
+
+<details open>
+<summary>Codex Figure Walkthrough</summary>
+{codex_figure_html}
+{CODEX_FIGURE_WALKTHROUGH}
 </details>
 
 <details open>

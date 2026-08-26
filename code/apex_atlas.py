@@ -55,15 +55,23 @@ def main():
     # 5) Markdown Apex Laws report (your existing script)
     run("python3 apex_law_report.py")
 
-    # 6) Self-contained HTML export (embeds the PNGs above as base64,
-    # so it must run after they're generated)
-    run("python3 apex_atlas_html.py")
-
-    # 7) Multi-panel visual summary PNG (needs atlas/*.json + the PNGs
-    # above, so it must also run after steps 1-4)
+    # 6) Multi-panel visual summary PNG (needs atlas/*.json + the PNGs
+    # from step 3, so it must run after steps 1-4; must also run before
+    # steps 7-9, which embed it)
     run("python3 apex_codex_figure.py")
 
-    # 8) Simple atlas index
+    # 7) Multi-panel HTML Codex (the webpage version of the PNG above:
+    # same seven panels, inline SVG for the four analytic ones)
+    run("python3 apex_codex_html.py")
+
+    # 8) PDF export (matplotlib PdfPages — no new dependency)
+    run("python3 apex_atlas_pdf.py")
+
+    # 9) Self-contained HTML export (embeds the PNGs above, including
+    # apex_codex.png from step 6, as base64 — must run after all of them)
+    run("python3 apex_atlas_html.py")
+
+    # 10) Simple atlas index
     index = {
         "apex_laws": "atlas/apex_laws.json",
         "robustness_battery": "atlas/robustness_battery.json",
@@ -72,7 +80,9 @@ def main():
         "apex_report": "atlas/apex_report.json",
         "apex_law_report_md": "apex_law_report.md",
         "apex_atlas_html": "apex_atlas.html",
+        "apex_atlas_pdf": "atlas/apex_atlas.pdf",
         "apex_codex_png": "apex_codex.png",
+        "apex_codex_html": "atlas/apex_codex.html",
         "phase_diagram_png": "phase_diagram.png",
         "stability_band_png": "stability_band.png",
         "boundary_surface_png": "boundary_surface.png",
