@@ -55,7 +55,11 @@ def main():
     # 5) Markdown Apex Laws report (your existing script)
     run("python3 apex_law_report.py")
 
-    # 6) Simple atlas index
+    # 6) Self-contained HTML export (embeds the PNGs above as base64,
+    # so it must run after they're generated)
+    run("python3 apex_atlas_html.py")
+
+    # 7) Simple atlas index
     index = {
         "apex_laws": "atlas/apex_laws.json",
         "robustness_battery": "atlas/robustness_battery.json",
@@ -63,6 +67,7 @@ def main():
         "full_boundary_surface": "atlas/full_boundary_surface.json",
         "apex_report": "atlas/apex_report.json",
         "apex_law_report_md": "apex_law_report.md",
+        "apex_atlas_html": "apex_atlas.html",
         "phase_diagram_png": "phase_diagram.png",
         "stability_band_png": "stability_band.png",
         "boundary_surface_png": "boundary_surface.png",
