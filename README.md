@@ -141,6 +141,9 @@ The Archive is built on **Twelve Universal Laws**:
 **Python operators:** `/code/phoenix/operators.py`, `/code/hydrogenesi/operators.py`  
 **Apex model & runner:** `/code/model.py`, `/code/run_all.py` — simulates apex formation from reseed events and checks apex persistence (Stability Band) and mu-drop reversibility (Apex Fixed-Point). Run with `python3 code/run_all.py`.  
 **Apex Laws runner:** `/code/apex_laws_runner.py` — exercises all four Apex Laws (Apex, Apex Fixed-Point, Convergence Envelope, Stability Band) against `model.py` in one pass. Run with `python3 code/apex_laws_runner.py`.  
+**Diagnostics:** `/code/stability_band_viz.py` (apex_first_time vs beta plot), `/code/robustness_battery.py` (noise + beta/sigma/chi_out sweeps + mu-drop), `/code/phase_diagram.py` (apex-existence phase diagram over beta/sigma).  
+**Critical-point detection:** `/code/critical_point_detection.py` — bisects each parameter for the boundary where apex formation turns on/off; reports "no transition" honestly when a parameter's range doesn't cross one (true for beta/sigma at the base chi_out — see Phase Diagram above).  
+**Auto-generated Apex Law reports:** `/code/apex_law_report.py` — runs all four Apex Law checks plus critical-point detection and writes a Markdown summary (`apex_law_report.md`).  
 **Examples:** `/Appendix/Code-Examples.md`
 
 ---
