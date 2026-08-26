@@ -149,7 +149,18 @@ The Archive is built on **Twelve Universal Laws**:
 - `apex_atlas.html` — the self-contained interactive Atlas (physics narrative, Codex Figure Walkthrough, all law/critical-point/boundary/stability/robustness tables, Provenance).
 - `apex_codex.png` (`/code/apex_codex_figure.py`) — a 3x3 multi-panel visual summary (phase diagram, boundary surface, stability band, saturation curve, apex first-time, boundary gap histogram, robustness pass/fail).
 - `atlas/apex_codex.html` (`/code/apex_codex_html.py`) — the webpage version of `apex_codex.png`: the same seven panels as a 3x3 CSS grid, three embedded as base64 PNGs, four as inline SVG.
-- `atlas/apex_atlas.pdf` (`/code/apex_atlas_pdf.py`) — a multi-page PDF (narrative, Summary, Critical Points, Boundary Surface spot-check, the Codex figure, Provenance) via matplotlib's `PdfPages`, no new dependency. — the canonical "Apex Codex": a physics narrative tying the whole model together, collapsible/sortable law/critical-point/boundary/stability tables, per-diagram deep-dives (saturation curve, boundary gap, beta/sigma invariance, envelope width), the full Robustness Battery, and Provenance (git commit hash, timestamp), plus all diagrams embedded as base64 with a click-to-zoom lightbox. JSON reports land in `atlas/` (with an `atlas_index.json` listing every output), and `runs_*` sim-output directories are cleaned up automatically at the end.  
+- `atlas/apex_atlas.pdf` (`/code/apex_atlas_pdf.py`) — a multi-page PDF (narrative, Summary, Critical Points, Boundary Surface spot-check, the Codex figure, Provenance) via matplotlib's `PdfPages`, no new dependency.
+- `apex_codex_bundle.zip` (`/code/apex_codex_bundle.py`) — the whole Codex suite as one ZIP.
+- `release_v{date}-{seq}/` (`/code/apex_codex_release.py`) — a versioned release folder with a `release.json` manifest (version, timestamp, git commit hash, included artifacts).
+
+**Apex CLI:** `/code/apex/` — a proper Python package (`pip install -e .` from `code/`) exposing an `apex` console command:
+```
+apex atlas-build      # run the full pipeline above
+apex atlas-release    # copy the latest outputs into a timestamped release_v{date}-{HHMM}/ + release.json
+apex atlas-clean      # remove runs_* sim-output directories
+apex atlas-verify     # check every expected artifact exists and the JSON/PDF are valid
+```
+Add a shell alias (`alias triad=apex`) to call these as `triad atlas-build` etc. A GitHub Actions workflow (`.github/workflows/apex-release.yml`) runs `apex atlas-build` + `apex atlas-release` and publishes the result as a GitHub Release whenever a `v*` tag is pushed, or on manual dispatch. — the canonical "Apex Codex": a physics narrative tying the whole model together, collapsible/sortable law/critical-point/boundary/stability tables, per-diagram deep-dives (saturation curve, boundary gap, beta/sigma invariance, envelope width), the full Robustness Battery, and Provenance (git commit hash, timestamp), plus all diagrams embedded as base64 with a click-to-zoom lightbox. JSON reports land in `atlas/` (with an `atlas_index.json` listing every output), and `runs_*` sim-output directories are cleaned up automatically at the end.  
 **Examples:** `/Appendix/Code-Examples.md`
 
 ---

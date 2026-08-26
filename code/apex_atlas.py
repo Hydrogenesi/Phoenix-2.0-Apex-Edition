@@ -8,6 +8,10 @@ Usage:
 Run from the code/ directory. Writes JSON reports into atlas/ (plus an
 atlas_index.json listing every output), and PNG/Markdown outputs
 alongside the scripts that produce them (their own default paths).
+
+build_atlas() is also importable (used by the apex/ CLI package's
+`build` command) so the pipeline can be driven without shelling back
+out to this script.
 """
 
 import glob
@@ -33,7 +37,7 @@ def cleanup_run_dirs():
             shutil.rmtree(path)
 
 
-def main():
+def build_atlas(with_bundle: bool = True, with_release: bool = True) -> None:
     ensure_dir(ATLAS_DIR)
 
     # 1) Apex Laws core runners
@@ -52,7 +56,7 @@ def main():
     # 4) JSON Apex Laws report
     run("python3 apex_report.py > atlas/apex_report.json")
 
-    # 5) Markdown Apex Laws report (your existing script)
+    # 5) Markdown Apex Laws report
     run("python3 apex_law_report.py")
 
     # 6) Multi-panel visual summary PNG (needs atlas/*.json + the PNGs
@@ -90,11 +94,23 @@ def main():
     with open(os.path.join(ATLAS_DIR, "atlas_index.json"), "w") as f:
         json.dump(index, f, indent=2)
 
+    # 11) Single-file ZIP bundle of the whole Codex suite
+    if with_bundle:
+        run("python3 apex_codex_bundle.py")
+
+    # 12) Versioned release folder + release.json manifest
+    if with_release:
+        run("python3 apex_codex_release.py")
+
     # Every run_sim() call writes its own outdir (runs_apex,
     # runs_phase_beta_..., runs_full_boundary_...); the boundary sweeps
     # alone generate thousands of these. None of the individual scripts
     # clean them up, so the atlas does it once at the end.
     cleanup_run_dirs()
+
+
+def main():
+    build_atlas()
 
 
 if __name__ == "__main__":
