@@ -2,98 +2,79 @@
 apex_atlas.py — Apex Atlas: one command that regenerates every diagram
 and report for the Triad apex-formation model.
 
-Runs each existing tool as a subprocess (so every tool stays usable
-standalone) and collects their outputs into one directory:
-
-  - apex_law_report.py       -> apex_law_report.md
-  - apex_report.py           -> apex_report.json
-  - robustness_battery.py    -> robustness_battery.json
-  - critical_point_detection.py -> critical_point_detection.json
-  - phase_diagram.py         -> phase_diagram.png
-  - stability_band_viz.py    -> stability_band.png
-  - full_boundary_surface.py -> full_boundary_surface.json
-  - boundary_surface_viz.py  -> boundary_surface.png
-
 Usage:
-    python3 apex_atlas.py [outdir]
+    python3 apex_atlas.py
 
-Writes all outputs into outdir (default: atlas_out/), created if
-missing. Reports success/failure and elapsed time per step; a failure
-in one step does not stop the others.
+Run from the code/ directory. Writes JSON reports into atlas/ (plus an
+atlas_index.json listing every output), and PNG/Markdown outputs
+alongside the scripts that produce them (their own default paths).
 """
 
+import glob
+import json
 import os
 import shutil
 import subprocess
-import sys
-import time
 
-CODE_DIR = os.path.dirname(os.path.abspath(__file__))
+ATLAS_DIR = "atlas"
 
 
-def _run(name, args=None, capture_json_to=None, outdir="."):
-    script_path = os.path.join(CODE_DIR, name)
-    cmd = [sys.executable, script_path] + (args or [])
-    start = time.monotonic()
-    result = subprocess.run(cmd, cwd=outdir, capture_output=True, text=True)
-    elapsed = time.monotonic() - start
-
-    ok = result.returncode == 0
-    if ok and capture_json_to:
-        with open(os.path.join(outdir, capture_json_to), "w") as f:
-            f.write(result.stdout)
-
-    return {
-        "step": name,
-        "ok": ok,
-        "elapsed_s": round(elapsed, 3),
-        "stderr_tail": result.stderr[-500:] if not ok else "",
-    }
+def ensure_dir(path):
+    os.makedirs(path, exist_ok=True)
 
 
-def _cleanup_run_dirs(outdir):
-    for entry in os.listdir(outdir):
-        path = os.path.join(outdir, entry)
-        if entry.startswith("runs_") and os.path.isdir(path):
+def run(cmd, cwd="."):
+    subprocess.run(cmd, shell=True, check=True, cwd=cwd)
+
+
+def cleanup_run_dirs():
+    for path in glob.glob("runs_*"):
+        if os.path.isdir(path):
             shutil.rmtree(path)
 
 
-def build_atlas(outdir="atlas_out"):
-    os.makedirs(outdir, exist_ok=True)
-
-    steps = [
-        _run("apex_law_report.py", ["apex_law_report.md"], outdir=outdir),
-        _run("apex_report.py", capture_json_to="apex_report.json", outdir=outdir),
-        _run("robustness_battery.py", capture_json_to="robustness_battery.json", outdir=outdir),
-        _run("critical_point_detection.py", capture_json_to="critical_point_detection.json", outdir=outdir),
-        _run("phase_diagram.py", ["phase_diagram.png"], outdir=outdir),
-        _run("stability_band_viz.py", ["stability_band.png"], outdir=outdir),
-        _run("full_boundary_surface.py", outdir=outdir),
-        _run("boundary_surface_viz.py", ["full_boundary_surface.json", "boundary_surface.png"], outdir=outdir),
-    ]
-
-    _cleanup_run_dirs(outdir)
-    return steps
-
-
 def main():
-    outdir = sys.argv[1] if len(sys.argv) > 1 else "atlas_out"
-    steps = build_atlas(outdir)
+    ensure_dir(ATLAS_DIR)
 
-    print(f"Apex Atlas -> {os.path.abspath(outdir)}")
-    print(f"{'Step':<32} {'Status':<8} {'Time':>8}")
-    print("-" * 52)
-    all_ok = True
-    for s in steps:
-        status = "OK" if s["ok"] else "FAILED"
-        all_ok = all_ok and s["ok"]
-        print(f"{s['step']:<32} {status:<8} {s['elapsed_s']:>7.2f}s")
-        if not s["ok"]:
-            print(f"    stderr: {s['stderr_tail']}")
+    # 1) Apex Laws core runners
+    run("python3 apex_laws_runner.py > atlas/apex_laws.json")
+    run("python3 robustness_battery.py > atlas/robustness_battery.json")
 
-    print()
-    print("All steps succeeded." if all_ok else "Some steps FAILED — see above.")
-    sys.exit(0 if all_ok else 1)
+    # 2) Critical point + full boundary surface
+    run("python3 critical_boundary.py > atlas/critical_boundary.json")
+    run("python3 full_boundary_surface.py > atlas/full_boundary_surface.json")
+
+    # 3) Visualizations (headless-compatible)
+    run("python3 phase_diagram.py")
+    run("python3 stability_band_viz.py")
+    run("python3 boundary_surface_viz.py")
+
+    # 4) JSON Apex Laws report
+    run("python3 apex_report.py > atlas/apex_report.json")
+
+    # 5) Markdown Apex Laws report (your existing script)
+    run("python3 apex_law_report.py")
+
+    # 6) Simple atlas index
+    index = {
+        "apex_laws": "atlas/apex_laws.json",
+        "robustness_battery": "atlas/robustness_battery.json",
+        "critical_boundary": "atlas/critical_boundary.json",
+        "full_boundary_surface": "atlas/full_boundary_surface.json",
+        "apex_report": "atlas/apex_report.json",
+        "apex_law_report_md": "apex_law_report.md",
+        "phase_diagram_png": "phase_diagram.png",
+        "stability_band_png": "stability_band.png",
+        "boundary_surface_png": "boundary_surface.png",
+    }
+    with open(os.path.join(ATLAS_DIR, "atlas_index.json"), "w") as f:
+        json.dump(index, f, indent=2)
+
+    # Every run_sim() call writes its own outdir (runs_apex,
+    # runs_phase_beta_..., runs_full_boundary_...); the boundary sweeps
+    # alone generate thousands of these. None of the individual scripts
+    # clean them up, so the atlas does it once at the end.
+    cleanup_run_dirs()
 
 
 if __name__ == "__main__":
