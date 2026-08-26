@@ -1,7 +1,7 @@
 # apex/cli.py
 
 import argparse
-from .commands import atlas_build, atlas_release, atlas_clean, atlas_verify
+from .commands import atlas_build, atlas_bundle, atlas_release, atlas_clean, atlas_verify
 
 def main():
     parser = argparse.ArgumentParser(prog="apex", description="ATUM_ATOM_Triad Apex CLI")
@@ -9,6 +9,9 @@ def main():
 
     p_build = sub.add_parser("atlas-build", help="Run full Apex Atlas pipeline")
     p_build.set_defaults(func=atlas_build.run)
+
+    p_bundle = sub.add_parser("atlas-bundle", help="Build wheel/sdist + assemble the full release bundle")
+    p_bundle.set_defaults(func=atlas_bundle.run)
 
     p_release = sub.add_parser("atlas-release", help="Create versioned release bundle")
     p_release.set_defaults(func=atlas_release.run)

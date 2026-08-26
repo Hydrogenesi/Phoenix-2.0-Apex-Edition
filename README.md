@@ -156,10 +156,12 @@ The Archive is built on **Twelve Universal Laws**:
 **Apex CLI:** `/code/apex/` — a proper Python package (`pip install -e .` from `code/`) exposing an `apex` console command:
 ```
 apex atlas-build      # run the full pipeline above
+apex atlas-bundle     # build wheel+sdist and assemble release/: dist, atlas/, codex/, atlas-report.{html,pdf}, atlas-verify.log, commit.txt, triad.toml
 apex atlas-release    # copy the latest outputs into a timestamped release_v{date}-{HHMM}/ + release.json
 apex atlas-clean      # remove runs_* sim-output directories
 apex atlas-verify     # check every expected artifact exists and the JSON/PDF are valid
 ```
+`atlas-bundle` is a separate, richer implementation (`/code/atlas_release_bundle.py`) from `atlas-release`/`apex_codex_release.py` — both write under the same `release/` parent (versioned snapshots nest under `release/v{date}-{seq}/`; the bundle's flat contents sit alongside them, always reflecting the latest build) and are deliberately kept as two independent tools rather than merged.
 Add a shell alias (`alias triad=apex`) to call these as `triad atlas-build` etc. A GitHub Actions workflow (`.github/workflows/apex-release.yml`) runs `apex atlas-build` + `apex atlas-release`, publishes the result as a GitHub Release, and builds (but does not publish) a PyPI distribution, whenever a `v*` tag is pushed or on manual dispatch.
 
 **Config file:** `/code/triad.toml` controls the core pipeline (`python3 apex_atlas.py` / `apex_codex_release.py` and everything else invoked as its own `python3 script.py` subprocess — not the `apex/commands/atlas_release.py` / `atlas_verify.py` CLI wrappers, which run in-process inside the installed `apex` binary where a sibling top-level module like `triad_config` isn't reliably importable):
