@@ -34,3 +34,15 @@ jobs:
         uses: softprops/action-gh-release@v1
         with:
           files: code/release_*/**
+
+      - name: Install build tooling
+        run: pip install build
+
+      - name: Build distribution
+        run: python3 -m build
+        # Builds code/dist/*.whl and *.tar.gz inside the CI runner only —
+        # nothing is uploaded anywhere. PyPI publishing is deliberately
+        # not wired in yet: that's a one-way action (a published version
+        # can't be reused even if yanked), so it should only be added
+        # when there's an explicit decision to publish "apex-triad"
+        # publicly.
