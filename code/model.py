@@ -18,6 +18,34 @@ import os
 import numpy as np
 
 
+def apex_dynamics_params(params: dict) -> dict:
+    """
+    Derive the closed-form apex dynamics coefficients from beta, chi_out,
+    and sigma: growth_rate (approach speed, scales with beta), saturation
+    (ceiling E_max approaches, scales down with chi_out), damping (slows
+    the approach, scales with sigma), and time_constant = damping /
+    growth_rate (roughly how long until E_max is close to saturation).
+
+    Deliberately independent of mu: once formed, the apex is a fixed
+    point (see check_reversibility) — the Apex Fixed-Point law.
+    """
+    beta = params["beta"]
+    chi = params["chi_out"]
+    sigma = params["sigma"]
+
+    growth_rate = 0.15 + 0.85 * beta
+    saturation = 14.0 * (1.0 - 0.5 * chi)
+    damping = 1.0 + 3.0 * sigma
+    time_constant = damping / growth_rate
+
+    return {
+        "growth_rate": growth_rate,
+        "saturation": saturation,
+        "damping": damping,
+        "time_constant": time_constant,
+    }
+
+
 def run_sim(params: dict, outdir: str) -> dict:
     """
     Run one apex-formation simulation.
@@ -27,10 +55,9 @@ def run_sim(params: dict, outdir: str) -> dict:
     """
     os.makedirs(outdir, exist_ok=True)
 
-    beta = params["beta"]
     eta = params["eta"]
     chi = params["chi_out"]
-    sigma = params["sigma"]
+    beta = params["beta"]
     Tmax = params["Tmax"]
     dt = params["dt"]
 
@@ -43,9 +70,10 @@ def run_sim(params: dict, outdir: str) -> dict:
     # to saturation. Deliberately independent of mu: once formed, the
     # apex is a fixed point, so dropping mu to 0 afterwards should not
     # un-form it (see check_reversibility) — the Apex Fixed-Point law.
-    growth_rate = 0.15 + 0.85 * beta
-    saturation = 14.0 * (1.0 - 0.5 * chi)
-    damping = 1.0 + 3.0 * sigma
+    dynamics = apex_dynamics_params(params)
+    growth_rate = dynamics["growth_rate"]
+    saturation = dynamics["saturation"]
+    damping = dynamics["damping"]
     Emax_t = saturation * (1.0 - np.exp(-growth_rate * t / damping))
     Etot_t = Emax_t * 10.0
 
@@ -82,7 +110,8 @@ def run_sim(params: dict, outdir: str) -> dict:
             "mean_reseed_rate_per_time": mean_reseed_rate_per_time,
         },
         "energy_violation": energy_violation,
-        "sigma": sigma,
+        "sigma": params["sigma"],
+        "dynamics": dynamics,
     }
 
 
