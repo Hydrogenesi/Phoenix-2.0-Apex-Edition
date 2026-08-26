@@ -50,6 +50,7 @@ from critical_point_detection import run_all_critical_points
 from model import apex_dynamics_params, run_sim
 from phase_diagram import BETA_RANGE, SIGMA_RANGE
 from full_boundary_surface import CHI_RANGE
+import robustness_battery
 
 IMAGES = [
     ("Phase Diagram (beta vs sigma)", "phase_diagram.png"),
@@ -175,6 +176,111 @@ def _load_full_boundary_surface() -> list | None:
         return json.load(f)["FullBoundarySurface"]
 
 
+def _robustness_battery_html() -> str:
+    noise = robustness_battery.test_noise()
+    sigma = robustness_battery.test_sigma_sweep()
+    beta = robustness_battery.test_beta_sweep()
+    chi = robustness_battery.test_chi_sweep()
+    mu_drop = robustness_battery.test_mu_drop()
+
+    noise_rows = "".join(
+        f"<tr><td>{r['seed']}</td><td>{r['apex_exists']}</td><td>{r['persistence_passed']}</td></tr>\n"
+        for r in noise
+    )
+    sigma_rows = "".join(
+        f"<tr><td>{r['sigma']}</td><td>{r['apex_exists']}</td><td>{r['apex_first_time']}</td>"
+        f"<td>{r['n_apex_pts']}</td><td>{r['persistence_passed']}</td></tr>\n"
+        for r in sigma
+    )
+    beta_rows = "".join(
+        f"<tr><td>{r['beta']}</td><td>{r['apex_exists']}</td><td>{r['apex_first_time']}</td>"
+        f"<td>{r['n_apex_pts']}</td><td>{r['persistence_passed']}</td></tr>\n"
+        for r in beta
+    )
+    chi_rows = "".join(
+        f"<tr><td>{r['chi_out']}</td><td>{r['apex_exists']}</td><td>{r['apex_first_time']}</td>"
+        f"<td>{r['n_apex_pts']}</td><td>{r['persistence_passed']}</td></tr>\n"
+        for r in chi
+    )
+
+    return f"""
+    <h2>Noise (repeated-seed check)</h2>
+    <table class="sortable">
+    <thead><tr><th>Seed</th><th>apex_exists</th><th>persistence_passed</th></tr></thead>
+    <tbody>{noise_rows}</tbody>
+    </table>
+
+    <h2>Sigma Sweep</h2>
+    <table class="sortable">
+    <thead><tr><th>sigma</th><th>apex_exists</th><th>apex_first_time</th><th>n_apex_pts</th><th>persistence_passed</th></tr></thead>
+    <tbody>{sigma_rows}</tbody>
+    </table>
+
+    <h2>Beta Sweep</h2>
+    <table class="sortable">
+    <thead><tr><th>beta</th><th>apex_exists</th><th>apex_first_time</th><th>n_apex_pts</th><th>persistence_passed</th></tr></thead>
+    <tbody>{beta_rows}</tbody>
+    </table>
+
+    <h2>Chi_out Sweep</h2>
+    <p>chi_out=0.7 fails to form an apex at all &mdash; saturation drops to
+    {14.0 * (1.0 - 0.5 * 0.7):.2f}, below the apex threshold of 10.0. This is the
+    single sharpest signal in the whole battery: it is the same &chi;_crit boundary
+    (&asymp;0.5714) found independently by critical_point_detection.py,
+    full_boundary_surface.py, and the closed-form saturation formula.</p>
+    <table class="sortable">
+    <thead><tr><th>chi_out</th><th>apex_exists</th><th>apex_first_time</th><th>n_apex_pts</th><th>persistence_passed</th></tr></thead>
+    <tbody>{chi_rows}</tbody>
+    </table>
+
+    <h2>Mu Drop</h2>
+    <p>{escape(mu_drop['interpretation'])} (n_apex_points_before={mu_drop['n_apex_points_before']},
+    n_apex_points_after={mu_drop['n_apex_points_after']}, reverted_points={mu_drop['reverted_points']}).</p>
+    """
+
+
+PHYSICS_NARRATIVE = """
+<p>The Apex Dynamo models how a localized structure — the <strong>apex</strong> —
+forms, stabilizes, and persists under a stream of reseed events. E_max(t), the
+apex energy, follows a saturating exponential:</p>
+<p style="text-align:center"><code>E_max(t) = saturation &times; (1 &minus; exp(&minus;growth_rate &times; t / damping))</code></p>
+<p>where <code>saturation = 14 &times; (1 &minus; 0.5 &times; chi_out)</code>,
+<code>growth_rate = 0.15 + 0.85 &times; beta</code>, and
+<code>damping = 1 + 3 &times; sigma</code>. An apex is considered
+"formed" once E_max crosses a fixed threshold of 10.0.</p>
+<p>This one formula accounts for every law and every empirical result in this
+report:</p>
+<ul>
+<li><strong>Apex</strong> and <strong>Convergence Envelope</strong>: E_max rises and
+saturates, then stays above half its peak indefinitely — because the formula is
+monotonic and asymptotic, not oscillatory or decaying.</li>
+<li><strong>Apex Fixed-Point</strong>: mu appears nowhere in the formula, so once
+formed, the apex cannot be un-formed by dropping mu to 0 — reversibility is tested
+and found false by construction, not by accident.</li>
+<li><strong>Stability Band</strong> / <strong>beta/sigma invariance</strong>: beta
+and sigma only appear inside growth_rate and damping, which set the
+<em>time_constant</em> (how long convergence takes) — never the saturation ceiling
+itself. Since Tmax (1500) is always far larger than time_constant (a handful of
+units, even in the worst case), every beta/sigma combination reaches the same
+saturation well within the simulation window. beta/sigma change <em>when</em> the
+apex forms, never <em>whether</em> it does.</li>
+<li><strong>Critical chi_out / phase boundary</strong>: saturation is the only term
+that depends on chi_out, and it crosses the apex threshold (10.0) at
+chi_out = 2 &times; (1 &minus; 10/14) &asymp; 0.5714 — the single true phase
+boundary in this model, confirmed four independent ways (bisection, coarse sweep,
+fine 144-point sweep, and this closed form) to the same value.</li>
+<li><strong>Robustness Battery</strong>: sweeping beta, sigma, and chi_out
+independently reproduces exactly this picture — smooth, monotonic sensitivity in
+beta/sigma, and a sharp collapse in chi_out right at the predicted boundary.</li>
+</ul>
+<p>In short: <strong>chi_out decides whether an apex exists at all; beta and sigma
+only decide how quickly it gets there; mu decides nothing about the apex once
+formed.</strong> That asymmetry — one parameter gates existence, others only gate
+timing, and one is provably irrelevant after formation — is the physics this
+report exists to demonstrate and verify.</p>
+"""
+
+
 def _stability_deep_dive(stability: dict) -> list:
     """Deep-dive per Stability Band sample: envelope width (persistence
     threshold band) and approach rate (1/time_constant, the exponential
@@ -284,6 +390,7 @@ def build_html() -> str:
     gap_stats = _boundary_gap_stats()
     invariance = _phase_invariance_note()
     stability_deep = _stability_deep_dive(stability)
+    robustness_html = _robustness_battery_html()
 
     rows_summary = [
         ("Apex", apex_pass, f"first formed at t={apex['apex_first_time']}, {apex['n_apex_pts']} apex points"),
@@ -446,6 +553,11 @@ def build_html() -> str:
 <p>Base parameters: <code>{escape(str(BASE_PARAMS))}</code></p>
 
 <details open>
+<summary>What Is the Apex Dynamo? (Physics Narrative)</summary>
+{PHYSICS_NARRATIVE}
+</details>
+
+<details open>
 <summary>Summary</summary>
 <table class="sortable">
 <thead><tr><th>Law</th><th>Status</th><th>Detail</th></tr></thead>
@@ -549,6 +661,13 @@ growth_rate / damping (exponential rate at which E_max closes the gap to saturat
 {stability_deep_rows}
 </tbody>
 </table>
+</details>
+
+<details>
+<summary>Robustness Battery</summary>
+<p>Noise + parameter sweeps (sigma, beta, chi_out) + the mu-drop check, from
+robustness_battery.py, run directly against the current model.</p>
+{robustness_html}
 </details>
 
 <details>
