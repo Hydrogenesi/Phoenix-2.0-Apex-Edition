@@ -4,6 +4,9 @@ on:
     paths: [cold-fold-engine/**, .github/workflows/cold-fold-engine.yml]
   pull_request:
     paths: [cold-fold-engine/**, .github/workflows/cold-fold-engine.yml]
+permissions:
+  contents: read
+
 jobs:
   test:
     runs-on: ${{ matrix.os }}
