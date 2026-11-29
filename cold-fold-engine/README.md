@@ -53,6 +53,15 @@ On iPhone/iPad (Pyto): open `cold_fold_pyto.py` and tap Run. It bundles the whol
 
 Full API reference: [docs/API.md](docs/API.md).
 
+## Examples and reference values
+
+- `examples/01_quickstart.py` runs the full plate pipeline once.
+- `examples/02_verify_reproducibility.py` replays the default runtime five times and checks it against the published digest.
+- `ci/golden.json` is the single place the published reference digests are stored.
+- `python -I ci/verify_run.py` checks that the installed package reproduces them.
+
+Before each release, the `cold-fold release check` workflow builds the package, installs the wheel into a clean environment and runs the tests, the examples and the digest check against it.
+
 ## What a run does
 
 The substrate is 127 nodes. 127 is a Mersenne prime (2⁷−1), so it has no
