@@ -50,3 +50,26 @@ def test_golden_digests_reproduce():
     assert cf.CosmogenicEngine().run_to_completion()["digest"] == g["organism"]["digest"]
     trace = cf.Runtime(perturbations=cf.DEFAULT_SCENARIO).run(g["runtime"]["max_steps"])
     assert trace.digest() == g["runtime"]["digest"]
+
+
+@needs_checkout
+def test_citation_version_matches_golden():
+    text = (ROOT / "CITATION.cff").read_text(encoding="utf-8")
+    assert re.search(r"^version:\s*(\S+)", text, re.M).group(1) == _golden()["version"]
+
+
+@needs_checkout
+def test_release_notes_exist_for_version():
+    assert (ROOT / f"RELEASE_NOTES_v{_golden()['version']}.md").exists()
+
+
+@needs_checkout
+def test_pyto_edition_is_up_to_date():
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("build_pyto", ROOT / "tools" / "build_pyto.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    assert (ROOT / "cold_fold_pyto.py").read_text(encoding="utf-8") == mod.render(), (
+        "cold_fold_pyto.py is stale; run: python tools/build_pyto.py"
+    )

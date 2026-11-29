@@ -23,7 +23,7 @@ Full details are in [docs/HISTORY.md](docs/HISTORY.md).
 ## Verify it yourself
 ```bash
 pip install -e ".[test]"
-python -m pytest tests -q        # 41 passed
+python -m pytest tests -q        # all tests pass
 python -c "import cold_fold_engine as cf; print(cf.Runtime(perturbations=cf.DEFAULT_SCENARIO).run(120).digest())"
 # 6b7c0a54ffdc7a7cc89f3363334e414aa97685a7fbdc6839c29c46acc8ff9d52
 ```

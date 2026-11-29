@@ -91,8 +91,9 @@ orchestrator and governor and is the only component that can halt a run. Cycle
 modules (`relativistic`, `collapse`, `demo`) are iterated maps with defined
 fixed points, and they share a common `Cycle` base. Configuration constants
 are pinned to the project's configuration files, and a test fails if they
-drift. The suite contains 41 `pytest` tests, which cover plate contracts,
-cycle behaviour, state validation, and digest stability.
+drift. The `pytest` suite covers plate contracts, cycle behaviour, state
+validation, digest stability, and release consistency; a separate CI job
+runs it against the built wheel.
 
 ![State-machine trace of a default run, showing per-plate outcomes across passes.](state_machine_trace.png)
 
