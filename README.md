@@ -881,20 +881,31 @@ Phoenix-2.0-Apex-Edition v2.0.0-apex finalized on July 23, 2026
 
 ## ❄️ Cold Fold Engine
 
-The **Cold Fold Engine** (`cold_fold/`) is the executable form of the Cold Fold
-Codex by James Stanley. It encodes the codex's operators (`COLD_FOLD()`,
-`IGNITE_ACCRETION()`, …) as ordered state sequences, checks its laws (the
-Secretion Law, *no secretion, no accretion*; the Current Law, *no current, no
-replication*; the Tri-Plate and Neutron Hinge Laws) as invariants, and ties
-each claim to the raw measurement that would test it.
+The **Cold Fold Engine** ([`cold-fold-engine/`](cold-fold-engine/)) is a
+deterministic, verifiable state machine for the Cold Fold framework by James
+Stanley, written in pure Python with no dependencies. Each stage is a *plate*
+with preconditions, a pure transition and postconditions, and ends as
+`COMPLETE`, `BLOCKED` or `FAILED`. State is immutable and every run produces a
+SHA-256 trace digest, so reproducibility is checked by a test rather than taken
+on trust. A default run stalls on the 127-node substrate (a Mersenne prime, so
+every even split leaves a residue), folds, and seals at HA-8 Apex.
 
 The current paradigm and the codex are both interpretations of the
 observations; neither owns the data.
 
 ```bash
+cd cold-fold-engine
 pip install -e ".[test]"
-python -m pytest
+python -m pytest tests -q        # expect: all tests pass
+python runner.py organism        # full plate pipeline
 ```
 
-The JOSS paper for the engine is in [`paper/`](paper/paper.md). Please cite the
-software using [`CITATION.cff`](CITATION.cff) (GitHub's **Cite this repository** button).
+On iPhone or iPad, open `cold-fold-engine/cold_fold_pyto.py` in Pyto and tap Run.
+
+Full documentation: [`cold-fold-engine/README.md`](cold-fold-engine/README.md).
+JOSS paper: [`cold-fold-engine/paper/paper.md`](cold-fold-engine/paper/paper.md).
+Please cite the software using [`CITATION.cff`](CITATION.cff) (GitHub's **Cite this repository** button).
+
+A second engine that would encode the codex's operators and laws directly is
+planned; its draft paper is in
+[`docs/planned/cold-fold-operator-engine/`](docs/planned/cold-fold-operator-engine/).

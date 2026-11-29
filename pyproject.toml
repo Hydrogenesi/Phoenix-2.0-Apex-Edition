@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "hydrogenesis"
 version = "0.1.0"
-description = "Phoenix 2.0 Apex Edition, including the Cold Fold Engine (executable Cold Fold codex)"
+description = "Phoenix 2.0 Apex Edition (the Cold Fold Engine is packaged separately in cold-fold-engine/)"
 readme = "README.md"
 license = { text = "MIT" }
 authors = [{ name = "James Stanley" }]
@@ -20,4 +20,4 @@ Homepage = "https://github.com/Hydrogenesi/Phoenix-2.0-Apex-Edition"
 Issues = "https://github.com/Hydrogenesi/Phoenix-2.0-Apex-Edition/issues"
 
 [tool.setuptools.packages.find]
-include = ["Hydrogenesi*", "cold_fold*"]
+include = ["Hydrogenesi*"]

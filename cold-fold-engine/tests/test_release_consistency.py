@@ -86,3 +86,12 @@ def test_checklist_tag_matches_release_workflow_trigger():
     assert tags, "no `git tag` line in RELEASE_CHECKLIST.md"
     for tag in tags:
         assert any(tag.startswith(p) for p in patterns), f"{tag} would not trigger {patterns}"
+
+
+@needs_checkout
+def test_repo_root_citation_version_matches_golden():
+    root_cff = ROOT.parent / "CITATION.cff"
+    if not root_cff.exists():
+        pytest.skip("not inside the Phoenix repository")
+    text = root_cff.read_text(encoding="utf-8")
+    assert re.search(r"^version:\s*(\S+)", text, re.M).group(1) == _golden()["version"]

@@ -1,6 +1,6 @@
 # JOSS readiness: Cold Fold Engine in Phoenix 2.0 Apex Edition
 
-Checked 27 November 2026 against the JOSS submission and paper guidelines.
+Checked 27 November 2026; engine, tests and paper rows updated 29 November 2026 against the JOSS submission and paper guidelines.
 
 | Requirement | Status | Notes |
 |---|---|---|
@@ -8,18 +8,17 @@ Checked 27 November 2026 against the JOSS submission and paper guidelines.
 | **Public for 6+ months** | ✅ | Public since 3 Feb 2026 (almost 10 months) |
 | Active development across that period | ⚠️ | 249 commits, but no commits in April or August 2026. Keep committing regularly from now on |
 | Automated tests + CI | ✅ | 89 pass, 9 strict xfails; CI on Linux and Windows |
-| Engine tests | ❌ | `cold_fold/` is not in the repo yet. Add it with tests in `tests/` |
-| Documentation | ⚠️ | README now has an engine section; needs API docs and a worked example |
-| paper.md + paper.bib | ✅ Drafted | `paper/`, with all required sections, ~1,050 words |
-| Research impact | ❌ **Blocker** | Needs specific evidence. Best route: run the codex's §3 pulsar-kick test on the public ATNF Pulsar Catalogue inside the engine |
+| Engine tests | ✅ | `cold-fold-engine/`: full pytest suite, CI on Linux and Windows across Python 3.10–3.14, plus a check of the built wheel |
+| Documentation | ✅ | `cold-fold-engine/README.md`, `docs/API.md`, `examples/`, `RELEASE_CHECKLIST.md` |
+| paper.md + paper.bib | ✅ Drafted | `cold-fold-engine/paper/`. Fill the date, DOI, research impact and AI disclosure placeholders |
+| Research impact | ❌ **Blocker** | Needs specific evidence for the plate-pipeline engine: outside users, issues, citations or a published reproducible study. (The pulsar-kick test belongs to the planned operator engine in `docs/planned/`) |
 | AI disclosure | ⚠️ **Important** | Copilot's agent made about 142 of 249 commits. JOSS requires full disclosure and that the author is a major contributor. Describe what Copilot wrote and how you checked it |
 | ORCID | ⚠️ | Add it to paper.md and CITATION.cff |
 
 ## Earliest submission
 
-The age rule is already met. What's left: add the engine code and tests, build
-one data-backed test (research impact), and complete the AI disclosure. Then
-submit.
+The age rule is already met and the engine code and tests are in. What's left:
+evidence of research impact, and a complete AI disclosure. Then submit.
 
 ## Clean-up before submitting
 

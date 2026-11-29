@@ -14,7 +14,7 @@ git status            # expect: nothing to commit, working tree clean
 
 ## 2. Bump the version everywhere it appears
 
-Set the new version (example: `7.2.0`) in all of these:
+Set the new version (example: `7.2.0`) in all six of these:
 
 | File | Field |
 |---|---|
@@ -22,6 +22,7 @@ Set the new version (example: `7.2.0`) in all of these:
 | `cold_fold_engine/__init__.py` | `__version__ = "7.2.0"` |
 | `ci/golden.json` | `"version": "7.2.0"` |
 | `CITATION.cff` | `version: 7.2.0` and `date-released:` |
+| `../CITATION.cff` (repo root, used by GitHub's **Cite this repository**) | `version: 7.2.0` |
 | `CHANGELOG.md` | a new `## 7.2.0 — YYYY-MM` section at the top |
 
 ## 3. Write the release notes
