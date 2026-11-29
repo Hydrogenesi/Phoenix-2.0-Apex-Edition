@@ -6,12 +6,12 @@ jobs:
   paper:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - uses: openjournals/openjournals-draft-action@master
         with:
           journal: joss
           paper-path: cold-fold-engine/paper/paper.md
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: cold-fold-paper
           path: cold-fold-engine/paper/paper.pdf
