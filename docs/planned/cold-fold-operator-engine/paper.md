@@ -48,14 +48,14 @@ The planned Cold Fold operator engine would be a Python package (`cold_fold`),
 developed inside the Phoenix 2.0 Apex Edition repository alongside its
 stellar-structure and operator modules, that turns the codex into executable
 form. Each codex operator (for example `COLD_FOLD()` and
-`IGNITE_ACCRETION()`) is represented as an ordered state sequence, each
+`IGNITE_ACCRETION()`) would be represented as an ordered state sequence, each
 codex law (such as the Secretion Law, "no secretion, no accretion," and the
-Current Law, "no current, no replication") is encoded as an invariant over
-those sequences, and each codex section exposes a verification routine that
-returns a structured, machine-readable result. A single command runs the
-full verification suite and reports which sections are internally
-consistent, which laws hold across every operator, and which items remain
-open in the codex's Open Ledger. [CONFIRM: module names and the exact CLI
+Current Law, "no current, no replication") would be encoded as an invariant
+over those sequences, and each codex section would expose a verification
+routine returning a structured, machine-readable result. A single command
+would run the full verification suite and report which sections are
+internally consistent, which laws hold across every operator, and which items
+remain open in the codex's Open Ledger. [CONFIRM: module names and the exact CLI
 command — e.g. `cold-fold verify`.]
 
 # Statement of need
@@ -67,14 +67,14 @@ framework's stages are mutually consistent, whether a stated law is actually
 respected everywhere the framework uses it, or which raw measurement would
 decide between the framework and the current paradigm.
 
-The Cold Fold Engine addresses this for the Cold Fold framework. It is
-intended for (a) researchers who want to examine the framework's internal
+The planned operator engine would address this for the Cold Fold framework.
+It is intended for (a) researchers who want to examine the framework's internal
 logic without reconstructing it by hand, (b) reviewers who need a precise,
 versioned statement of what the framework claims, and (c) anyone who wants
 to confront the framework's predictions with public data. Because every
 codex claim is tied to the raw measurement it predicts — pulse timing,
 photon counts, spectral lines, proper motions — rather than to a
-model-derived label, the engine makes explicit where the Cold Fold
+model-derived label, the engine would make explicit where the Cold Fold
 framework and the current paradigm predict different measurements, which
 the codex treats as the decisive tests.
 
@@ -95,34 +95,35 @@ models of current-paradigm codes.
 
 # Software design
 
-The central design choice is **one codex section, one verifiable unit**.
-The codex already follows a fixed order — Statement, Sequence, Operator,
-Mechanism, Shared Observations, Tests — so the engine mirrors that order in
-code. Each section is a module that declares its stage sequence, its
-operator, and its invariants, and each returns a result object with a
-pass/fail status and a details dictionary. This keeps a one-to-one
-correspondence between the written codex and the code: when the codex is
-revised (for example, the Sister Split was rewritten from a multi-step
-sequence into a single act), the corresponding module changes and its tests
-show exactly what moved. [CONFIRM against the engine's real layout.]
+The planned central design choice is **one codex section, one verifiable
+unit**. The codex already follows a fixed order — Statement, Sequence,
+Operator, Mechanism, Shared Observations, Tests — so the engine would mirror
+that order in code. Each section would be a module declaring its stage
+sequence, its operator, and its invariants, and each would return a result
+object with a pass/fail status and a details dictionary. This would keep a
+one-to-one correspondence between the written codex and the code: when the
+codex is revised (for example, the Sister Split was rewritten from a
+multi-step sequence into a single act), the corresponding module would change
+and its tests would show exactly what moved. [CONFIRM against the engine's real layout.]
 
-A second choice is to **separate raw measurement from interpretation** in
-the data model. Observations the codex cites are stored as the quantity an
-instrument records, never by the current paradigm's label for it. This
-follows the codex's Method section and lets the same measurement be read
+A second planned choice is to **separate raw measurement from
+interpretation** in the data model. Observations the codex cites would be
+stored as the quantity an instrument records, never by the current paradigm's
+label for it. This follows the codex's Method section and would let the same
+measurement be read
 through either framework without one being treated as the default.
 
-Third, the engine favours **plain, dependency-light Python**: the core
-needs only the standard library and NumPy [@harris2020], so the full
-verification suite runs in seconds on a laptop and in continuous
-integration on every commit. The engine shares the Phoenix repository's
-test suite and continuous integration (Linux and Windows), and uses the
-same convention for honest testing: checks against textbook physics are
+Third, the engine would favour **plain, dependency-light Python**: the core
+would need only the standard library and NumPy [@harris2020], so the full
+verification suite could run in seconds on a laptop and in continuous
+integration on every commit. The engine would share the Phoenix repository's
+test suite and continuous integration (Linux and Windows), and use the same
+convention for honest testing: checks against textbook physics are
 marked, and documented defects are kept as strict expected failures that
 turn into test failures once fixed, so the suite never hides a known
-problem. The trade-off is that the engine does not yet
-perform heavy numerical simulation; it prioritises transparency and
-checkability of the framework's logic. [CONFIRM dependency list.]
+problem. The trade-off is that the engine would not perform heavy
+numerical simulation; it would prioritise transparency and checkability of
+the framework's logic. [CONFIRM dependency list.]
 
 # Research impact statement
 
