@@ -124,7 +124,7 @@ drives it past the cap at step 95 so the trip path is exercised.
 ## Layout
 
 ```
-cold_fold_framework/
+cold-fold-engine/
 ├── cold_fold_engine/
 │   ├── state.py              EngineState, Status, StepRecord, Trace, constants
 │   ├── plate.py              Plate contract: check / apply / verify
@@ -140,7 +140,11 @@ cold_fold_framework/
 │   ├── cosmogenic_engine.py  plate 75  orchestrator + governor
 │   ├── runtime.py            Runtime, Perturbation, DEFAULT_SCENARIO
 │   └── cycles/               one module per cycle
-├── tests/                    41 tests
+├── tests/                    pytest suite, incl. release-consistency checks
+├── ci/                       golden.json (reference digests) + verify_run.py
+├── examples/                 runnable examples
+├── tools/build_pyto.py       regenerates cold_fold_pyto.py
+├── cold_fold_pyto.py         single-file edition for Pyto (iPhone/iPad)
 ├── runner.py                 CLI
 ├── coldfold.ps1              PowerShell launcher
 ├── docs/                     API reference and development history
@@ -195,6 +199,8 @@ to `CYCLES` in `cycles/__init__.py`.
 - **`pip` warns that a new release is available.** Harmless; it does not affect installation.
 
 ## Getting help and contributing
+
+Maintainers: see [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md) before cutting a release.
 
 Bug reports, questions, and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) and the [Code of Conduct](CODE_OF_CONDUCT.md).
 
