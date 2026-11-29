@@ -20,7 +20,6 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
       - run: pip install -e ".[test]"
-      - run: python -m pytest tests -q -c /dev/null
-        shell: bash
+      - run: python -m pytest tests -q
       - run: python runner.py organism --out runs
       - run: python cold_fold_pyto.py

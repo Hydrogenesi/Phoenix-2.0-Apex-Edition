@@ -30,7 +30,7 @@ Python 3.9 or later is required. There are no runtime dependencies.
 git clone https://github.com/Hydrogenesi/Phoenix-2.0-Apex-Edition
 cd Phoenix-2.0-Apex-Edition/cold-fold-engine
 pip install -e ".[test]"        # pytest is needed only for the tests
-python -m pytest tests -q       # expect: 41 passed
+python -m pytest tests -q       # expect: all tests pass
 ```
 
 ## Quick start
@@ -44,7 +44,7 @@ python runner.py cycle --cycle collapse --tension 100 --verbose
 ```python
 import cold_fold_engine as cf
 trace = cf.Runtime(perturbations=cf.DEFAULT_SCENARIO).run(120)
-print(len(trace), trace.digest()[:16])        # digest: 6b7c0a54ffdc7a7c...
+print(len(trace), trace.digest())             # compare with ci/golden.json
 ```
 
 On Windows: `.\coldfold.ps1`
@@ -109,9 +109,12 @@ transition. `Trace.digest()` is a SHA-256 over the trace's canonical JSON, so
 
 ```python
 >>> import cold_fold_engine as cf
->>> cf.Runtime(perturbations=cf.DEFAULT_SCENARIO).run(120).digest()[:16]
-'6b7c0a54ffdc7a7c'
+>>> trace = cf.Runtime(perturbations=cf.DEFAULT_SCENARIO).run(120)
+>>> trace.digest() == trace.digest()   # same run, same digest, every time
+True
 ```
+
+The published reference digests are in `ci/golden.json`.
 
 **The governor.** `CosmogenicEngine` (plate 75) halts the run when banked
 tension exceeds `TENSION_CAP` (64). This is the only place the engine stops
@@ -180,6 +183,16 @@ Then insert it into `default_pipeline()` at the right dependency position.
 Add a cycle: drop a module in `cycles/` subclassing `Cycle`, and add one entry
 to `CYCLES` in `cycles/__init__.py`.
 
+
+## Troubleshooting on Windows
+
+- **`pyproject.toml` not found / `No module named 'cold_fold_engine'`.** The terminal is not in the engine folder. `cd` into the folder that contains `pyproject.toml` first; the prompt should end in `cold-fold-engine`. In Git Bash, quote paths that contain spaces: `cd "/c/Users/<you>/Downloads/My Folder/cold-fold-engine"`.
+- **Can't find the folder.** In Git Bash: `find /c/Users/<you> -path "*cold-fold-engine/pyproject.toml" 2>/dev/null`.
+- **`^[[200~` or a stray `~` appears in a pasted command.** That is terminal paste formatting. In Git Bash paste with Shift+Insert or right-click → Paste, and paste one line at a time.
+- **Bash commands fail in PowerShell (or the reverse).** `.ps1` scripts such as `coldfold.ps1` run in PowerShell; `bash` scripts and `/c/...` paths are for Git Bash.
+- **PowerShell won't run `coldfold.ps1`.** Allow scripts for the current window only: `Set-ExecutionPolicy -Scope Process Bypass`.
+- **`python` opens the Microsoft Store or isn't found.** Use the launcher instead: `py -m pip install -e ".[test]"` and `py -m pytest tests -q`.
+- **`pip` warns that a new release is available.** Harmless; it does not affect installation.
 
 ## Getting help and contributing
 
