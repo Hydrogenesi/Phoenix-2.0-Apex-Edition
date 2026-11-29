@@ -39,7 +39,7 @@ jobs:
       - name: Verify package imports from the wheel
         working-directory: ${{ runner.temp }}
         run: |
-          python -I -c "import cold_fold_engine as cf, pathlib; p = pathlib.Path(cf.__file__); print(cf.__version__, p); assert 'site-packages' in str(p), 'imported from source tree, not wheel'"
+          python -I -c "import cold_fold_engine as cf, pathlib; p = pathlib.Path(cf.__file__); print(cf.__version__, p); ws = pathlib.Path(r'${{ github.workspace }}').resolve(); assert 'site-packages' in p.parts, f'not imported from site-packages: {p}'; assert ws not in p.resolve().parents, f'imported from the working tree: {p}'"
       - name: Test built wheel
         run: |
           rm -rf "$RUNNER_TEMP/wt" && mkdir -p "$RUNNER_TEMP/wt" && cp -r tests "$RUNNER_TEMP/wt/"
