@@ -103,7 +103,7 @@ impact* (publications, external users, integrations) or *credible near-term
 significance* (benchmarks, reproducible materials, signs of community
 readiness). Honest items available now: a public, tested, dependency-free
 release; a Zenodo DOI ([DOI]); a published expected trace digest that anyone
-can reproduce; CI on Linux and Windows across Python 3.9–3.13. Add any users,
+can reproduce; CI on Linux and Windows across Python 3.10–3.14. Add any users,
 talks, or downstream projects as they occur.]
 
 # AI usage disclosure

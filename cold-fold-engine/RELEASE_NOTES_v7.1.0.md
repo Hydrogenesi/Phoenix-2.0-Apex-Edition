@@ -27,7 +27,7 @@ python -m pytest tests -q        # 41 passed
 python -c "import cold_fold_engine as cf; print(cf.Runtime(perturbations=cf.DEFAULT_SCENARIO).run(120).digest())"
 # 6b7c0a54ffdc7a7cc89f3363334e414aa97685a7fbdc6839c29c46acc8ff9d52
 ```
-CI covers Python 3.9 to 3.13 on Linux and Windows.
+CI covers Python 3.10 to 3.14 on Linux and Windows.
 
 ## Scope
 This package contains no physical model. `tension`, `band` and `echo` are dimensionless integer tokens that drive state transitions. The names `relativistic` and `collapse` describe the shape of a state machine, not physical processes.
