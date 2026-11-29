@@ -1,0 +1,13 @@
+{
+  "version": "7.1.0",
+  "organism": {
+    "final_state": "COMPLETE",
+    "band_id": "HA-8",
+    "digest": "d3d72bd9d0d57f5bb8d448bbc28191554e8bc05df168b9180ff918359ba65c48"
+  },
+  "runtime": {
+    "max_steps": 120,
+    "steps": 96,
+    "digest": "6b7c0a54ffdc7a7cc89f3363334e414aa97685a7fbdc6839c29c46acc8ff9d52"
+  }
+}
