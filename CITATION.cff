@@ -1,12 +1,14 @@
 cff-version: 1.2.0
 message: "If you use this software, please cite it as below."
-title: "Phoenix 2.0 Apex Edition — Cold Fold Engine"
+title: "cold_fold_engine: a deterministic, verifiable plate-pipeline state machine"
+abstract: "The Cold Fold Engine, developed in the cold-fold-engine/ folder of Phoenix 2.0 Apex Edition."
 type: software
 authors:
   - family-names: Stanley
     given-names: James
     # orcid: "https://orcid.org/0000-0000-0000-0000"   # add your ORCID iD
-version: 0.1.0
-date-released: 2026-11-27
+version: 7.1.0
 license: MIT
 repository-code: "https://github.com/Hydrogenesi/Phoenix-2.0-Apex-Edition"
+url: "https://github.com/Hydrogenesi/Phoenix-2.0-Apex-Edition/tree/main/cold-fold-engine"
+keywords: [deterministic systems, finite-state machines, reproducibility, design by contract, Cold Fold]
