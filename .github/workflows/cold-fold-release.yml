@@ -11,16 +11,17 @@ jobs:
   wheel:
     runs-on: ${{ matrix.os }}
     strategy:
+      fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest]
-        python-version: ["3.9", "3.13"]
+        python-version: ["3.10", "3.14"]
     defaults:
       run:
         shell: bash
         working-directory: cold-fold-engine
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
         with:
           python-version: ${{ matrix.python-version }}
       - run: python -m pip install --upgrade pip build twine
@@ -49,8 +50,8 @@ jobs:
           for f in examples/0*.py; do echo "== $f"; python -I "$f"; done
       - name: Reference digests reproduce
         run: python -I ci/verify_run.py
-      - uses: actions/upload-artifact@v4
-        if: matrix.os == 'ubuntu-latest' && matrix.python-version == '3.13'
+      - uses: actions/upload-artifact@v6
+        if: matrix.os == 'ubuntu-latest' && matrix.python-version == '3.14'
         with:
           name: cold-fold-dist
           path: cold-fold-engine/dist/

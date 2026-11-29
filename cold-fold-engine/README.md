@@ -24,7 +24,7 @@ This package contains **no physical model**. `tension`, `band`, and `echo` are d
 
 ## Installation
 
-Python 3.9 or later is required. There are no runtime dependencies.
+Python 3.10 or later is required. There are no runtime dependencies.
 
 ```bash
 git clone https://github.com/Hydrogenesi/Phoenix-2.0-Apex-Edition
