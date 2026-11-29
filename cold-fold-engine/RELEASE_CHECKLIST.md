@@ -77,7 +77,7 @@ Open a PR and wait until **all** checks are green:
 
 - `cold-fold-engine`: tests on Linux and Windows, Python 3.10–3.14
 - `cold-fold release check`: builds the wheel and tests the installed package
-- `cold-fold JOSS draft PDF`: builds the paper
+- `cold-fold JOSS draft PDF`: builds the paper (runs when `paper/` changes)
 
 Then merge into `main`.
 
@@ -89,16 +89,19 @@ git tag cold-fold-v7.2.0
 git push origin cold-fold-v7.2.0
 ```
 
-The tag runs the release check again. Then on GitHub go to **Releases → Draft
-a new release**, choose the tag, and paste in `RELEASE_NOTES_v7.2.0.md`.
+The tag runs the release check again. It fails if the tag doesn't match the
+package version (for example `cold-fold-v7.2.1` on a 7.2.0 build). Then on
+GitHub go to **Releases → Draft a new release**, choose the tag, and paste in
+`RELEASE_NOTES_v7.2.0.md`.
 
 ## 9. Archive on Zenodo
 
-Upload a zip of the `cold-fold-engine/` folder as a **New version** of the
-existing Zenodo record, so every version stays under one main DOI:
+Upload a zip of the `cold-fold-engine/` folder **from the release tag** (not
+whatever `main` holds now) as a **New version** of the existing Zenodo record,
+so every version stays under one main DOI:
 
 ```bash
-git archive --format=zip --prefix=cold-fold-engine-v7.2.0/ -o cold-fold-engine-v7.2.0.zip HEAD:cold-fold-engine
+git archive --format=zip --prefix=cold-fold-engine-v7.2.0/ -o cold-fold-engine-v7.2.0.zip cold-fold-v7.2.0:cold-fold-engine
 ```
 
 Fill in the version, paste the release notes and publish. A Zenodo record

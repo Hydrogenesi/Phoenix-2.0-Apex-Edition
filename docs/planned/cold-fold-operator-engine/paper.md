@@ -24,8 +24,15 @@ bibliography: paper.bib
   * Target length 750–1,750 words (JOSS limit). This draft is ~1,050.
   * JOSS reviews the SOFTWARE, not the theory. The paper must not present new
     physics results; it describes what the software does and who it is for.
-  * Build a PDF preview locally with the Open Journals action (see .github/workflows/draft-pdf.yml).
+  * No PDF workflow builds this draft. To preview it, point the Open Journals
+    action (as used in .github/workflows/cold-fold-paper.yml) at this file.
 -->
+
+> **Status: planned, not implemented.** This is a draft for a future engine.
+> There is no `cold_fold` package in this repository yet, so the operators,
+> invariants and command described below do not exist. The Cold Fold software
+> that exists today is the plate-pipeline engine in `cold-fold-engine/`; its
+> paper is `cold-fold-engine/paper/paper.md`.
 
 # Summary
 
@@ -37,9 +44,10 @@ numbered sections, each stating a claim, its sequence of stages, a named
 operator, a mechanism, the measurements it shares with the current paradigm,
 and the tests that could separate the two.
 
-The Cold Fold Engine is a Python package (`cold_fold`), developed inside the
-Phoenix 2.0 Apex Edition repository alongside its stellar-structure and
-operator modules, that turns the codex into executable form. Each codex operator (for example `COLD_FOLD()` and
+The planned Cold Fold operator engine would be a Python package (`cold_fold`),
+developed inside the Phoenix 2.0 Apex Edition repository alongside its
+stellar-structure and operator modules, that turns the codex into executable
+form. Each codex operator (for example `COLD_FOLD()` and
 `IGNITE_ACCRETION()`) is represented as an ordered state sequence, each
 codex law (such as the Secretion Law, "no secretion, no accretion," and the
 Current Law, "no current, no replication") is encoded as an invariant over
