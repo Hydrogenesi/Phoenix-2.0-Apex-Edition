@@ -73,3 +73,16 @@ def test_pyto_edition_is_up_to_date():
     assert (ROOT / "cold_fold_pyto.py").read_text(encoding="utf-8") == mod.render(), (
         "cold_fold_pyto.py is stale; run: python tools/build_pyto.py"
     )
+
+
+@needs_checkout
+def test_checklist_tag_matches_release_workflow_trigger():
+    workflow = ROOT.parent / ".github" / "workflows" / "cold-fold-release.yml"
+    if not workflow.exists():
+        pytest.skip("release workflow not present")
+    patterns = re.findall(r'tags:\s*\[\s*"([^"]+)\*"', workflow.read_text(encoding="utf-8"))
+    assert patterns, "no tag trigger found in cold-fold-release.yml"
+    tags = re.findall(r"git tag (\S+)", (ROOT / "RELEASE_CHECKLIST.md").read_text(encoding="utf-8"))
+    assert tags, "no `git tag` line in RELEASE_CHECKLIST.md"
+    for tag in tags:
+        assert any(tag.startswith(p) for p in patterns), f"{tag} would not trigger {patterns}"
