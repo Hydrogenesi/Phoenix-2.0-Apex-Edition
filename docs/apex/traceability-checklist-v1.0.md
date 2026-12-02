@@ -6,15 +6,31 @@
 
 This checklist verifies traceability. It does **not** determine support, certification, validity, or truth.
 
-## 1. Traceability metadata
+## 1. Traceability metadata and scope
+
+A TCL run must declare exactly one primary scope. Higher-level audits may include lower-level artifacts, but must state their coverage and exclusions.
+
+| Scope Type | Scope Description | Typical Use |
+|---|---|---|
+| **Mapping Version** | One mapping version and its associated eligibility record, reviews, review-log entries, metrics, findings, and decisions. | **Default and primary scope** for day-to-day mapping review. |
+| **Plate Release** | One identified plate release and all in-scope mappings, reviews, findings, metrics, and decisions associated with it. | Plate-level certification or release review. |
+| **Release / Wheel** | One identified Origin Wheel, Apex Wheel, repository release, or release candidate and its declared artifact set. | Major review milestones. |
+| **Governance Stack** | The specified versions of governance artifacts, tooling, workflows, and representative audit records, with coverage and exclusions declared. | Periodic meta-audit of the review system. |
+
+**Default policy:** Use **Mapping Version** as the authoritative default scope. Use Plate Release and Release / Wheel for higher-level audits when requested. Conduct Governance Stack audits periodically. A broader scope does not automatically imply that every artifact in the repository was examined; list the actual scope and exclusions.
 
 | Field | Value |
 |---|---|
 | Checklist Version | TCL v1.0 |
+| Audit Scope Type | Mapping Version / Plate Release / Release or Wheel / Governance Stack |
+| Audit Scope ID | |
+| Audit Scope Version | |
 | Audit Date | |
 | Auditor | |
-| Scope | |
-| Result | Pass / Fail |
+| Traceability Result | Pass / Fail |
+| Scope Coverage and Exclusions | |
+
+For a Mapping Version audit, identify both Mapping ID and version (for example, `MAP-M-001`, `1.1`). For other scopes, identify the release, plate, or governance-stack baseline and its immutable version/commit/tag references.
 
 ## 2. Repository-wide Artifact ID Registry
 
@@ -80,7 +96,7 @@ Record the exact artifact versions and identifiers used for this audit.
 
 ## 4. Checklist results
 
-For each section, record Pass or Fail and link evidence for the check. A failed or unverified item must not be silently treated as passed.
+For each section, record Pass or Fail and link evidence for the check. A failed or unverified item must not be silently treated as passed. Mark items outside the declared scope as `N/A` with a reason; do not count them as passed. A section passes only when every applicable item passes and every N/A is justified.
 
 ### A. Claim Traceability
 
@@ -205,7 +221,7 @@ For each section, record Pass or Fail and link evidence for the check. A failed 
 
 ## 5. Final audit question
 
-Can an independent reviewer trace the following using only documented records and version-linked artifacts?
+Can an independent reviewer trace the following using only documented records and version-linked artifacts within the declared scope?
 
 ```text
 Decision
@@ -222,6 +238,8 @@ Decision
 ## 6. Final determination
 
 **Traceability Status:** Pass / Fail
+
+A TCL Pass means the traceability requirements applicable to the declared scope were verified. It does not mean the mapping is supported, certified, valid, or true. An unverified, missing, or ambiguous in-scope link is a Fail.
 
 **Auditor notes:**
 
@@ -281,4 +299,4 @@ See [TCL v1.0](docs/apex/traceability-checklist-v1.0.md).
 
 | Version | Status | Change |
 |---|---|---|
-| TCL-1.0 | Initial | Defines stable artifact IDs, version links, traceability checks, authority separation verification, and an illustrative worked chain. |
+| TCL-1.0 | Initial | Defines stable artifact IDs, scope levels and default policy, version links, traceability checks, authority separation verification, and an illustrative worked chain. |
