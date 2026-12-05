@@ -15,7 +15,19 @@ from functools import lru_cache
 import yaml
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-SCHEMA_DIR = ROOT / "schemas"
+
+
+def _schema_dir() -> pathlib.Path:
+    """tau/schemas/ in the source tree and editable installs;
+    tau_runtime/schemas/ when installed from a built wheel."""
+    candidates = (ROOT / "schemas", pathlib.Path(__file__).resolve().parent / "schemas")
+    for d in candidates:
+        if (d / "tau_schema.yaml").is_file():
+            return d
+    raise FileNotFoundError(f"TAU schemas not found in {[str(c) for c in candidates]}")
+
+
+SCHEMA_DIR = _schema_dir()
 STATE_SCHEMA_PATH = SCHEMA_DIR / "tau-state-v1.1.0.schema.json"
 SPEC_YAML_PATH = SCHEMA_DIR / "tau_schema.yaml"
 

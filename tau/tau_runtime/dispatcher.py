@@ -23,11 +23,17 @@ What a command does here is limited to what the schema says:
   the runtime's context (default ``nominal``: C1, C3, C4, C5).
 * An engaged override (Core Lockdown, Apex Freeze, Harmonic Dampening, Shell
   HardSeal) refuses write commands on its layer until it is released.
+* The starting state must already pass the schema and the context's rules,
+  because every later write is held to the same rules.
+* One runtime can be shared between threads: commands, overrides, diagnostics
+  and snapshots each run under one lock.
 """
 from __future__ import annotations
 
 import copy
 import datetime as _dt
+import re
+import threading
 from typing import Any, Mapping
 
 from jsonschema import Draft202012Validator
@@ -43,6 +49,45 @@ def _now() -> str:
     return _dt.datetime.now(_dt.timezone.utc).isoformat()
 
 
+_RFC3339 = re.compile(r"(\d{4}-\d{2}-\d{2})[Tt](\d{2}:\d{2}:\d{2})(\.\d+)?([Zz]|[+-]\d{2}:\d{2})")
+
+
+def _is_date_time(value: Any) -> bool:
+    """RFC 3339 date-time with a time zone (the request schema's ``format: date-time``)."""
+    m = _RFC3339.fullmatch(value) if isinstance(value, str) else None
+    if not m:
+        return False
+    try:
+        _dt.datetime.strptime(f"{m[1]}T{m[2]}", "%Y-%m-%dT%H:%M:%S")
+        if m[4] not in "Zz":
+            _dt.datetime.strptime(m[4][1:], "%H:%M")
+    except ValueError:
+        return False
+    return True
+
+
+def diagnose(state: TauState, context: str = "all", engaged_overrides=()) -> list[dict]:
+    """One result per diagnostic (Core, Apex, Harmonic, Shell Check).
+
+    The diagnostic table gives no inputs or thresholds, so each check reports
+    the C-rules that belong to its layer, with the table's corrective command
+    and override. Rule C5 belongs to no diagnostic in the table; it is reported
+    by ``TauState.validate``.
+    """
+    spec = load_spec()
+    broken = set(state.rule_violations(context)) if not state.schema_errors() else set()
+    out = []
+    for d in spec.diagnostics:
+        rules = [r for r, (layer, *_) in RULES.items() if layer == d.layer]
+        violated = sorted(set(rules) & broken)
+        out.append({"name": d.name, "layer": d.layer, "corrective_command": d.corrective_command,
+                    "override": d.escalation_override,
+                    "inputs": None, "thresholds": None, "rules": rules, "violated": violated,
+                    "status": "VIOLATION" if violated else "OK",
+                    "override_engaged": d.escalation_override in set(engaged_overrides)})
+    return out
+
+
 class TauRuntime:
     def __init__(self, state: TauState | Mapping[str, Any], *, context: str = "nominal",
                  enforce_flow: bool = True):
@@ -50,10 +95,11 @@ class TauRuntime:
             raise ValueError(f"unknown context {context!r}; expected one of {CONTEXTS}")
         self.spec = load_spec()
         self.state = state if isinstance(state, TauState) else TauState(state)
-        errs = self.state.schema_errors()
+        errs = self.state.validate(context)
         if errs:
-            raise ValueError("initial state does not match the state schema:\n" + "\n".join(errs))
+            raise ValueError(f"initial state is not valid in context {context!r}:\n" + "\n".join(errs))
         self.context = context
+        self._lock = threading.RLock()
         self.enforce_flow = enforce_flow
         self.engaged_overrides: set[str] = set()
         self.completed: set[str] = set()       # commands that have succeeded at least once
@@ -62,8 +108,14 @@ class TauRuntime:
     # commands -----------------------------------------------------------
     def handle(self, request: Mapping[str, Any]) -> dict:
         """Execute an ``ExecuteCommandRequest`` ({command, payload?, timestamp})."""
+        with self._lock:
+            return self._handle(request)
+
+    def _handle(self, request: Mapping[str, Any]) -> dict:
         schema = {**load_state_schema()["$defs"]["ExecuteCommandRequest"]}
         errs = [e.message for e in Draft202012Validator(schema).iter_errors(dict(request))]
+        if not errs and not _is_date_time(request["timestamp"]):
+            errs = [f"timestamp {request['timestamp']!r} is not an RFC 3339 date-time"]
         if errs:
             return self._record(str(request.get("command")), request.get("payload"),
                                 request.get("timestamp") or _now(), FAILED, {},
@@ -72,8 +124,10 @@ class TauRuntime:
 
     def execute(self, command: str, payload: Mapping[str, Any] | None = None,
                 timestamp: str | None = None) -> dict:
-        ts = timestamp or _now()
-        payload = dict(payload or {})
+        with self._lock:
+            return self._execute(command, copy.deepcopy(dict(payload or {})), timestamp or _now())
+
+    def _execute(self, command: str, payload: dict, ts: str) -> dict:
         cmd = self.spec.commands.get(command)
         if cmd is None:
             return self._fail(command, payload, ts, "unknown_command",
@@ -97,13 +151,14 @@ class TauRuntime:
         if command == "ROUTE_SIGNAL" and "C2" in self.state.rule_violations("routing"):
             return self._fail(command, payload, ts, "C2", f"violated {RULES['C2'][1]}")
 
-        invariants = payload.pop("invariants", None) if command == "LOAD_INVARIANTS" else None
-        unknown = set(payload) - set(cmd.variables)
-        if unknown or (not payload and invariants is None):
+        values = dict(payload)   # payload itself is kept whole for the history
+        invariants = values.pop("invariants", None) if command == "LOAD_INVARIANTS" else None
+        unknown = set(values) - set(cmd.variables)
+        if unknown or (not values and invariants is None):
             return self._fail(command, payload, ts, "payload",
                               f"{command} sets {list(cmd.variables)}; got {sorted(payload)}")
 
-        new = self.state.with_updates(cmd.layer, payload, invariants)
+        new = self.state.with_updates(cmd.layer, values, invariants)
         errs = new.schema_errors()
         if errs:
             return self._fail(command, payload, ts, "schema", errs)
@@ -111,9 +166,7 @@ class TauRuntime:
         if broken:
             return self._fail(command, payload, ts, "rules",
                               [f"{r}: violated {RULES[r][1]}" for r in broken])
-        delta = self.state.diff(new)
-        self.state = new
-        return self._ok(command, payload, ts, delta, [])
+        return self._ok(command, payload, ts, self.state.diff(new), [], new_state=new)
 
     # overrides ----------------------------------------------------------
     def engage_override(self, name: str, timestamp: str | None = None) -> dict:
@@ -123,7 +176,10 @@ class TauRuntime:
         return self._set_override(name, False, timestamp)
 
     def _set_override(self, name: str, engage: bool, timestamp: str | None) -> dict:
-        ts = timestamp or _now()
+        with self._lock:
+            return self._set_override_locked(name, engage, timestamp or _now())
+
+    def _set_override_locked(self, name: str, engage: bool, ts: str) -> dict:
         label = "ENGAGE_OVERRIDE" if engage else "RELEASE_OVERRIDE"
         if name not in self.spec.overrides:
             return self._record(label, {"override": name}, ts, FAILED, {},
@@ -133,28 +189,16 @@ class TauRuntime:
 
     # diagnostics --------------------------------------------------------
     def run_diagnostics(self, context: str | None = None) -> list[dict]:
-        """One result per diagnostic (Core, Apex, Harmonic, Shell Check).
-
-        The diagnostic table gives no inputs or thresholds, so each check
-        reports the C-rules that belong to its layer, with the table's
-        corrective command and escalation override.
-        """
-        ctx = context or "all"
-        broken = set(self.state.rule_violations(ctx)) if not self.state.schema_errors() else set()
-        out = []
-        for d in self.spec.diagnostics:
-            rules = [r for r, (layer, *_ ) in RULES.items() if layer == d.layer]
-            violated = sorted(set(rules) & broken)
-            out.append({"name": d.name, "layer": d.layer, "inputs": None, "thresholds": None,
-                        "rules": rules, "violated": violated,
-                        "status": "VIOLATION" if violated else "OK",
-                        "corrective_command": d.corrective_command,
-                        "escalation_override": d.escalation_override,
-                        "override_engaged": d.escalation_override in self.engaged_overrides})
-        return out
+        """See ``diagnose``; context defaults to ``all``."""
+        with self._lock:
+            return diagnose(self.state, context or "all", self.engaged_overrides)
 
     # persistence --------------------------------------------------------
     def snapshot(self) -> dict:
+        with self._lock:
+            return self._snapshot()
+
+    def _snapshot(self) -> dict:
         return {"tau_runtime_snapshot": 1, "spec_version": self.spec.version,
                 "context": self.context, "enforce_flow": self.enforce_flow,
                 "state": self.state.to_dict(),
@@ -173,16 +217,27 @@ class TauRuntime:
         return rt
 
     # internals ----------------------------------------------------------
-    def _ok(self, command, payload, ts, delta, diags):
+    def _ok(self, command, payload, ts, delta, diags, new_state=None):
+        # Build the history record first, then commit state, flow progress and
+        # history together, so a failure while recording changes nothing.
+        record, response = self._make_record(command, payload, ts, SUCCESS, delta, diags)
+        if new_state is not None:
+            self.state = new_state
         self.completed.add(command)
-        return self._record(command, payload, ts, SUCCESS, delta, diags)
+        self.history.append(record)
+        return response
 
     def _fail(self, command, payload, ts, kind, detail):
         return self._record(command, payload, ts, FAILED, {}, [{"error": kind, "detail": detail}])
 
-    def _record(self, command, payload, ts, status, delta, diags):
+    def _make_record(self, command, payload, ts, status, delta, diags):
         response = {"status": status, "state_delta": copy.deepcopy(delta),
                     "diagnostics": copy.deepcopy(diags)}
-        self.history.append({"seq": len(self.history) + 1, "command": command,
-                             "payload": copy.deepcopy(payload), "timestamp": ts, **response})
+        record = {"seq": len(self.history) + 1, "command": command,
+                  "payload": copy.deepcopy(payload), "timestamp": ts, **copy.deepcopy(response)}
+        return record, response
+
+    def _record(self, command, payload, ts, status, delta, diags):
+        record, response = self._make_record(command, payload, ts, status, delta, diags)
+        self.history.append(record)
         return response

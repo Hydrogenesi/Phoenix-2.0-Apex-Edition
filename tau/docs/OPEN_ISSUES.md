@@ -70,9 +70,9 @@ Still undecided: which command sets it and whether Harmonic Check reads it.
 ## 6. `invariant_set` constraint is weaker than intended (v1.1.0). RESOLVED: fix below applied 2026-12-05
 As written: `"minItems": 3, "contains": {"enum": ["OMEGA","SIGMA","PHI"]}`. `contains` passes when **at least one** item matches, so `["OMEGA","X","Y"]` is valid. It does not require all three.
 
-Left unchanged in `tau-state-v1.1.0.schema.json`; `validate_tau_state.py` prints a warning when one is missing.
+Now applied in `tau-state-v1.1.0.schema.json`; the schema itself rejects a set that is missing one.
 
-**Possible fix (needs your OK):**
+**Fix (applied):**
 ```json
 "invariant_set": {
   "type": "array",
@@ -91,7 +91,7 @@ Drop `items`/`uniqueItems` if other entries are allowed in the set.
 SIGMA is an invariant (Σ, in `invariant_set`) and an Einstein Engine operator (SPARK, RISE, TAU_OP, SIGMA, MERGE, FORK, CROWN). The v1.2.0 operator list leaves SIGMA out. Decision needed: was that on purpose (Σ is an invariant only), or should the operator schema include SIGMA under a distinct name?
 
 ## 8. OpenAPI coverage (v1.1.0)
-`tau-openapi-v1.1.0.yaml` has paths for INIT_CORE, LOAD_INVARIANTS, PULSE_APEX, GENERATE_HARMONICS, SEAL_BOUNDARY only, and the component schemas are empty objects. The recommended `GET /diagnostic/` and `POST /override/` aren't paths yet. Decision needed: expand to all 20 commands and link CoreState etc. to `tau-state-v1.1.0.schema.json`?
+`tau-openapi-v1.1.0.yaml` has command paths for INIT_CORE, LOAD_INVARIANTS, PULSE_APEX, GENERATE_HARMONICS, SEAL_BOUNDARY only. CoreState etc. are now filled from the state schema, and `GET /diagnostics/` and `POST /override/` exist. `POST /override/` can only engage an override; there is no release yet. Decision needed: expand to all 20 commands, and add an override release?
 
 ## 9. Invariant field types (v1.1.0). RESOLVED 2026-12-05 for Σ and Φ
 Ω, Σ, Φ list required fields (identity_id, continuity_hash, cohesion, stability, reference_frame, phase) but no types or ranges. Also: are Σ.cohesion/stability the same quantities as field_cohesion/geometry_stability, and Φ.phase the same as operator_phase (0–360)?

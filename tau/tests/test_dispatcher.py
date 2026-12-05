@@ -1,10 +1,14 @@
 """Phase 2: state model, command dispatcher, overrides, diagnostics, persistence."""
 import json
+import threading
 
 import pytest
+import yaml
+from conftest import TAU
 from jsonschema import Draft202012Validator
 
-from tau_runtime import COMMAND_FLOW, FAILED, OFF_FLOW, SUCCESS, TauRuntime, TauState, load, save
+from tau_runtime import (COMMAND_FLOW, FAILED, OFF_FLOW, SUCCESS, TauRuntime, TauState, diagnose,
+                         load, save)
 from tau_runtime.spec import load_state_schema
 
 # One payload per write command in the flow; every value keeps the nominal state valid.
@@ -25,6 +29,7 @@ FLOW_PAYLOADS = {
     "INTERFACE_UPDATE": {"interface_status": "ACTIVE"},
     "SEAL_BOUNDARY": {"shell_integrity": 0.99, "boundary_pressure": 1.1},
 }
+OPENAPI = yaml.safe_load((TAU / "openapi" / "tau-openapi-v1.1.0.yaml").read_text(encoding="utf-8"))
 RESPONSE = Draft202012Validator(load_state_schema()["$defs"]["ExecuteCommandResponse"])
 
 
@@ -155,6 +160,7 @@ def test_load_invariants_sets_omega_sigma_phi(nominal):
            "phi": {"reference_frame": "TUA", "phase": 90}}
     r = rt.execute("LOAD_INVARIANTS", {"invariant_set": ["OMEGA", "SIGMA", "PHI"], "invariants": inv})
     assert r["status"] == SUCCESS and rt.state.invariants == inv
+    assert rt.history[-1]["payload"]["invariants"] == inv   # history keeps the whole payload
 
 
 def test_load_invariants_rejects_mismatched_alias(nominal):
@@ -189,16 +195,30 @@ def test_override_blocks_writes_on_its_layer_only(nominal):
 
 def test_diagnostics_report_layer_rules_with_corrective_command(nominal):
     state = TauState(nominal).with_updates("shell", {"shell_integrity": 0.5})
-    rt = TauRuntime(state, context="routing")
-    rt.engage_override("Shell HardSeal")
-    diags = {d["name"]: d for d in rt.run_diagnostics()}
+    diags = {d["name"]: d for d in diagnose(state, "routing", {"Shell HardSeal"})}
     assert list(diags) == ["Core Check", "Apex Check", "Harmonic Check", "Shell Check"]
     shell = diags["Shell Check"]
     assert shell["status"] == "VIOLATION" and shell["violated"] == ["C4"]
-    assert shell["corrective_command"] == "SEAL_BOUNDARY" and shell["escalation_override"] == "Shell HardSeal"
+    assert shell["corrective_command"] == "SEAL_BOUNDARY" and shell["override"] == "Shell HardSeal"
     assert shell["override_engaged"] is True
     assert all(diags[n]["status"] == "OK" for n in ("Core Check", "Apex Check", "Harmonic Check"))
     assert diags["Core Check"]["inputs"] is None and diags["Core Check"]["thresholds"] is None
+
+
+def test_runtime_diagnostics_match_openapi_diagnostic_schema(nominal):
+    rt = TauRuntime(nominal)
+    rt.engage_override("Apex Freeze")
+    diags = rt.run_diagnostics()
+    validator = Draft202012Validator(OPENAPI["components"]["schemas"]["Diagnostic"])
+    for d in diags:
+        assert list(validator.iter_errors(d)) == []
+    assert [d["override_engaged"] for d in diags] == [False, True, False, False]
+
+
+def test_initial_state_must_pass_context_rules(nominal):
+    nominal["shell"]["shell_integrity"] = 0.5
+    with pytest.raises(ValueError, match="C4"):
+        TauRuntime(nominal)
 
 
 def test_handle_execute_command_request(nominal):
@@ -209,6 +229,21 @@ def test_handle_execute_command_request(nominal):
     assert rt.history[-1]["timestamp"] == "2026-12-05T23:00:00Z"
     bad = rt.handle({"command": "INIT_CORE"})
     assert bad["status"] == FAILED and bad["diagnostics"][0]["error"] == "request"
+
+
+@pytest.mark.parametrize("ts", ["yesterday", "2026-12-05", "2026-12-05T23:00:00", "2026-13-05T23:00:00Z", 5])
+def test_handle_rejects_bad_timestamps(nominal, ts):
+    rt = TauRuntime(nominal)
+    r = rt.handle({"command": "INIT_CORE", "payload": {"core_integrity": 0.99}, "timestamp": ts})
+    assert r["status"] == FAILED and r["diagnostics"][0]["error"] == "request"
+    assert rt.state.get("core", "core_integrity") == 0.97
+
+
+@pytest.mark.parametrize("ts", ["2026-12-05T23:00:00Z", "2026-12-05T23:00:00.5+01:00"])
+def test_handle_accepts_rfc3339_timestamps(nominal, ts):
+    rt = TauRuntime(nominal)
+    assert rt.handle({"command": "INIT_CORE", "payload": {"core_integrity": 0.99},
+                      "timestamp": ts})["status"] == SUCCESS
 
 
 def test_initial_state_must_match_schema(nominal):
@@ -251,3 +286,21 @@ def test_save_and_load_round_trip(nominal, tmp_path):
 def test_restore_rejects_other_json():
     with pytest.raises(ValueError):
         TauRuntime.restore({"state": {}})
+
+
+def test_concurrent_commands_are_all_recorded(nominal):
+    rt = TauRuntime(nominal, enforce_flow=False)
+
+    def worker(i):
+        for j in range(50):
+            rt.execute("PULSE_APEX", {"pulse_strength": i + j / 100})
+
+    threads = [threading.Thread(target=worker, args=(i,)) for i in range(8)]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join()
+    assert [h["seq"] for h in rt.history] == list(range(1, 401))
+    assert all(h["status"] == SUCCESS for h in rt.history)
+    last = rt.history[-1]["payload"]["pulse_strength"]
+    assert rt.state.get("apex_engine", "pulse_strength") == last
