@@ -1,0 +1,94 @@
+# TAU Engine runtime
+
+The TAU and TUA architecture as machine-readable files, and a small runtime that
+executes the 20 TAU commands against a state that those files describe.
+
+```
+TUA (Identity Layer)  →  TAU Engine (Execution Layer)  →  Operator Interface (Control Layer)
+                         ◎ Inner Torus  8800  (core)
+                         ▲ Apex Engine  7100  (apex_engine)
+                         ∞ Outer Torus  8100  (geometry)
+                         ◯ Shell Layer  8900  (shell)
+```
+
+![TAU architecture](docs/figures/tau_architecture_full.svg)
+
+## Layout
+
+| Folder | Contents |
+|--------|----------|
+| `schemas/` | `tau-architecture-v1.0.0.schema.json`, `tau-architecture-v1.1.0.schema.json`, `tau-state-v1.1.0.schema.json` (JSON Schema 2020-12), and `tau_schema.yaml` (layers, commands, command-to-variable map, diagnostics, overrides) |
+| `openapi/` | `tau-openapi-v1.1.0.yaml`, the TAU Runtime Interface (OpenAPI 3.1) |
+| `docs/` | `TAU_UNIFIED_SCHEMA.md` (the specification), `OPEN_ISSUES.md`, `figures/` (SVG and PNG graphs) |
+| `examples/` | the v1.0.0 instance as written and completed, and five example states |
+| `tau_runtime/` | the runtime package |
+| `tools/` | `validate_tau_state.py` (same command as before) and `render_architecture_svg.py` |
+| `tests/` | schema and runtime tests |
+
+## Install and test
+
+Python 3.10 or later. Dependencies: `jsonschema`, `PyYAML`.
+
+```bash
+cd tau
+pip install -e ".[test]"
+python -m pytest -q
+```
+
+## Validate a state
+
+```bash
+python -m tau_runtime examples/state-nominal.example.json             # VALID
+python -m tau_runtime examples/state-violations.example.json          # C1 to C4
+python tools/validate_tau_state.py STATE.json --context routing
+```
+
+Contexts: `nominal` (C1, C3, C4, C5), `routing` (C2, C3, C4, C5), `always` (C3, C4, C5), `all` (C1 to C5, the default).
+Output is the same as the earlier `validate_tau_state.py`; `always` is the one addition, so the runtime can apply only the rules marked "always".
+
+## Run commands
+
+```python
+from tau_runtime import TauRuntime, TauState, save, load
+
+rt = TauRuntime(TauState.from_file("examples/state-nominal.example.json"))
+rt.execute("INIT_CORE", {"curvature": 1.0, "core_integrity": 0.99})
+rt.execute("LOAD_INVARIANTS", {"invariant_set": ["OMEGA", "SIGMA", "PHI"]})
+rt.execute("CHECK_NUCLEUS")          # read only
+rt.run_diagnostics()                 # Core, Apex, Harmonic, Shell Check
+save(rt, "runs/tau.json")            # state, overrides, flow progress, history
+rt = load("runs/tau.json")
+```
+
+Each call returns an `ExecuteCommandResponse`: `status` (`SUCCESS` or `FAILED`), `state_delta`, `diagnostics`.
+`rt.handle({"command": ..., "payload": ..., "timestamp": ...})` takes an `ExecuteCommandRequest`.
+
+### What the runtime does, and where each rule comes from
+
+| Behaviour | Source |
+|-----------|--------|
+| A command sets only its primary variables, with the values in `payload`. The runtime does not compute values. | Command-to-state table (`tau_schema.yaml`) |
+| `LOAD_INVARIANTS` also accepts `invariants` (Ω Σ Φ objects). | `referenced_by: [LOAD_INVARIANTS, invariant_set]` |
+| `CHECK_NUCLEUS`, `CHECK_GEOMETRY`, `CHECK_BOUNDARY` read and change nothing. | Command names; they list variables to check |
+| The 15 commands in the Command Dependency Graph run only after their predecessor has succeeded once. The other five run at any time. Turn off with `enforce_flow=False`. | Command Dependency Graph (spec section 5) |
+| `ROUTE_SIGNAL` checks C2 on the state before it runs. | C2 "before signal routing" |
+| Every write must leave a state that passes the JSON Schema and the context's rules (default `nominal`). If it does not, the command fails and the state is unchanged. | State schema, C1 to C5 |
+| Writing field_cohesion, geometry_stability or operator_phase also writes Σ.cohesion, Σ.stability or Φ.phase when invariants are present. | Conductor's decision 2026-12-05, rule C5 |
+| An engaged override refuses write commands on its layer until it is released. Checks still run. | **Interpretation, needs confirming** (see below) |
+| Each diagnostic reports the C-rules of its layer, with its corrective command and override. Inputs and thresholds stay `null`. | Diagnostic table; **layer-to-rule link is an interpretation** |
+
+## Not decided yet
+
+These stay open in [`docs/OPEN_ISSUES.md`](docs/OPEN_ISSUES.md) and the runtime does not take a side:
+
+- #1 TAU vs TUA roles, #3 TAU_OP meaning (proposed only)
+- #2 how Einstein Engine operators (SPARK, RISE, TAU_OP, SIGMA, MERGE, FORK, CROWN) relate to TAU commands; the runtime accepts only the 20 TAU commands
+- #7 SIGMA as both invariant and operator
+- #8 OpenAPI covers 5 of 20 commands
+- Ω.identity_id, Ω.continuity_hash and Φ.reference_frame stay untyped; the runtime stores whatever is given
+
+Two runtime choices need the Conductor's confirmation: what an override does while engaged, and whether each diagnostic should be tied to its layer's C-rule.
+
+## License
+
+MIT, James Stanley. See [`../LICENSE`](../LICENSE).

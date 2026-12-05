@@ -1,0 +1,26 @@
+{
+  "version": "1.0.0",
+  "tua": { "identity": {}, "continuity": {}, "orientation": {}, "apex": {} },
+  "tau": {
+    "core": {
+      "id": 8800, "symbol": "◎",
+      "commands": ["INIT_CORE", "LOAD_INVARIANTS", "SPIN_UP", "STABILIZE_CORE", "CHECK_NUCLEUS"],
+      "state": ["curvature", "spin_rate", "core_integrity", "invariant_set"]
+    },
+    "apex_engine": {
+      "id": 7100, "symbol": "▲",
+      "commands": ["PULSE_APEX", "FIELD_UPDATE", "ROUTE_SIGNAL", "SYNC_APEX", "VALIDATE_OPERATOR"],
+      "state": ["pulse_strength", "operator_phase", "field_cohesion", "apex_validity"]
+    },
+    "geometry": {
+      "id": 8100, "symbol": "∞",
+      "commands": ["GENERATE_HARMONICS", "ECHO_GEOMETRY", "PHASE_LOCK", "DAMPEN_WAVES", "CHECK_GEOMETRY"],
+      "state": ["harmonic_profile", "phase_alignment", "geometry_stability", "resonance_load", "identity_cohesion"]
+    },
+    "shell": {
+      "id": 8900, "symbol": "◯",
+      "commands": ["EXPOSE_STATE", "SEAL_BOUNDARY", "BREATH_SHELL", "INTERFACE_UPDATE", "CHECK_BOUNDARY"],
+      "state": ["boundary_pressure", "exposure_level", "interface_status", "shell_integrity"]
+    }
+  }
+}

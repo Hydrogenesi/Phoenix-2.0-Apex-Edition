@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "tau-architecture-v1.0.0.schema.json",
+  "title": "TAU Architecture Specification",
+  "type": "object",
+  "required": ["version", "tua", "tau", "diagnostics", "overrides"],
+  "properties": {
+    "version": { "type": "string", "const": "1.0.0" },
+    "tua": {
+      "type": "object",
+      "required": ["identity", "continuity", "orientation", "apex"],
+      "properties": {
+        "identity": { "type": "object" },
+        "continuity": { "type": "object" },
+        "orientation": { "type": "object" },
+        "apex": { "type": "object" }
+      }
+    },
+    "tau": {
+      "type": "object",
+      "required": ["core", "apex_engine", "geometry", "shell"],
+      "properties": {
+        "core": { "$ref": "#/$defs/layer" },
+        "apex_engine": { "$ref": "#/$defs/layer" },
+        "geometry": { "$ref": "#/$defs/layer" },
+        "shell": { "$ref": "#/$defs/layer" }
+      }
+    },
+    "diagnostics": { "type": "array", "items": { "$ref": "#/$defs/diagnostic" } },
+    "overrides": { "type": "array", "items": { "$ref": "#/$defs/override" } }
+  },
+  "$defs": {
+    "layer": {
+      "type": "object",
+      "required": ["id", "symbol", "commands", "state"],
+      "properties": {
+        "id": { "type": "integer" },
+        "symbol": { "type": "string" },
+        "commands": { "type": "array", "items": { "type": "string" } },
+        "state": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "diagnostic": {
+      "type": "object",
+      "required": ["name", "layer", "corrective_command", "override"]
+    },
+    "override": {
+      "type": "object",
+      "required": ["name", "layer"]
+    }
+  }
+}
