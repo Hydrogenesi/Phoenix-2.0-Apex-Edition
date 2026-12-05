@@ -27,3 +27,11 @@ jobs:
       - run: python -m pytest -q
       - run: python -m tau_runtime examples/state-nominal.example.json
       - run: python tools/validate_tau_state.py examples/state-with-invariants.example.json
+      - name: built wheel carries the schemas
+        shell: bash
+        run: |
+          pip wheel . --no-deps -w dist
+          python -m venv /tmp/wheelcheck
+          WC=/tmp/wheelcheck/bin/python; [ -x "$WC" ] || WC=/tmp/wheelcheck/Scripts/python.exe
+          "$WC" -m pip install dist/*.whl
+          cd /tmp && "$WC" -c "import tau_runtime.spec as s; print(s.SCHEMA_DIR); s.load_spec(); s.load_state_schema()"

@@ -21,7 +21,7 @@ TUA (Identity Layer)  →  TAU Engine (Execution Layer)  →  Operator Interface
 | `openapi/` | `tau-openapi-v1.1.0.yaml`, the TAU Runtime Interface (OpenAPI 3.1) |
 | `docs/` | `TAU_UNIFIED_SCHEMA.md` (the specification), `OPEN_ISSUES.md`, `figures/` (SVG and PNG graphs) |
 | `examples/` | the v1.0.0 instance as written and completed, and five example states |
-| `tau_runtime/` | the runtime package |
+| `tau_runtime/` | the runtime package (a built wheel carries the schemas as `tau_runtime/schemas/`) |
 | `tools/` | `validate_tau_state.py` (same command as before) and `render_architecture_svg.py` |
 | `tests/` | schema and runtime tests |
 
@@ -75,7 +75,9 @@ Each call returns an `ExecuteCommandResponse`: `status` (`SUCCESS` or `FAILED`),
 | Every write must leave a state that passes the JSON Schema and the context's rules (default `nominal`). If it does not, the command fails and the state is unchanged. | State schema, C1 to C5 |
 | Writing field_cohesion, geometry_stability or operator_phase also writes Σ.cohesion, Σ.stability or Φ.phase when invariants are present. | Conductor's decision 2026-12-05, rule C5 |
 | An engaged override refuses write commands on its layer until it is released. Checks still run. | **Interpretation, needs confirming** (see below) |
-| Each diagnostic reports the C-rules of its layer, with its corrective command and override. Inputs and thresholds stay `null`. | Diagnostic table; **layer-to-rule link is an interpretation** |
+| Each diagnostic reports the C-rules of its layer, with its corrective command and `override` (the OpenAPI `Diagnostic` fields). Inputs and thresholds stay `null`. C5 has no diagnostic in the table, so it shows up in `TauState.validate`, not in diagnostics. `diagnose(state)` runs the same checks on any state. | Diagnostic table; **layer-to-rule link is an interpretation** |
+| The starting state must pass the schema and the context's rules, since every later write is held to them. | Same rules |
+| One runtime can be shared between threads; each command, override change, diagnostic run and snapshot runs under one lock. History keeps every payload whole. | Runtime design |
 
 ## Not decided yet
 
