@@ -1,0 +1,100 @@
+# Open Issues: Unified TAU Schema
+
+Status column says what's decided. Anything marked Proposed or Open still needs the Conductor's call.
+
+| # | Issue | Proposed resolution | Status |
+|---|-------|---------------------|--------|
+| 1 | TAU vs TUA role ambiguity | TAU := execution framework; TUA := invariant reference coordinate | Proposed |
+| 2 | TAU Engine commands vs Einstein Engine operators | Not yet proposed; relationship undefined | Open |
+| 3 | TAU_OP meaning conflict | Primary = temporal synchronization; secondary = transit across recursion states | Proposed |
+| 4 | Ω Σ Φ invariants undefined in TAU docs | First-class objects; Σ and Φ.phase typed as aliases. Ω fields and Φ.reference_frame still untyped | **Mostly resolved** (v1.1.0) |
+| 5 | Identity backbone missing from runtime | `identity_cohesion` added to the ∞ Geometry state | **Resolved**: added v1.0.0, typed 0..1 in v1.1.0 |
+| 6 | `invariant_set` doesn't require all of OMEGA, SIGMA, PHI | allOf/contains fix applied | **Resolved** (Ω Σ Φ made first-class) |
+| 7 | SIGMA name collision and omission | Not yet proposed | Open (v1.2.0) |
+| 8 | OpenAPI covers 5 of 20 commands | /diagnostics/ and /override/ added; 15 commands still have no endpoint | Open (v1.1.0) |
+| 9 | Invariant field types | Σ.cohesion = field_cohesion, Σ.stability = geometry_stability, Φ.phase = operator_phase | **Resolved** |
+
+## 1. TAU vs TUA Role Ambiguity
+- TUA_Codex_Grade_README: TUA is the central hinge and operator coordinate.
+- TUA_Master_Plate_Apex_Sequence: TAU appears as a cosmogenic recursion engine; TUA as the center point reached by the recursion loop.
+- Implied (never stated explicitly): TAU = recursion engine, TUA = anchor coordinate.
+
+**Proposed:**
+```
+TAU := execution framework
+TUA := invariant reference coordinate
+```
+
+## 2. Operator Vocabulary Conflict
+- TAU Engine runtime commands (Operator Command Set): INIT_CORE, PULSE_APEX, GENERATE_HARMONICS, SEAL_BOUNDARY, ...
+- Einstein Engine operator family (Triadic operator map, Dispatch-Grade Summary Table, operator-glossary): SPARK, RISE, TAU_OP, SIGMA, MERGE, FORK, CROWN.
+- The relationship between TAU Engine Commands and Einstein Engine Operators is not defined.
+
+**Proposed:** none yet. Decision needed: are Einstein Engine operators a higher-level family that dispatches to TAU commands, a parallel vocabulary, or something else?
+
+## 3. TAU_OP Meaning Conflict
+- Dispatch-Grade Summary Table: TAU_OP is a transit operator.
+- operator-glossary: TAU_OP is a temporal binding operator that synchronizes recursion cycles and memory patterns.
+- Related but not identical behaviors.
+
+**Proposed:**
+```
+TAU_OP:
+  Primary role = temporal synchronization
+  Secondary role = transit across recursion states
+```
+
+## 4. Invariant Definitions (Ω Σ Φ)
+- Referenced by the LOAD_INVARIANTS command (Operator Command Set) and the Hydrogenesis invariant set.
+- Never formally defined inside the TAU operator manual or command set, creating a dependency on Hydrogenesis documentation.
+
+**Proposed for v1.1.0:** define the invariants at schema level so Ω, Σ, Φ are no longer external dependencies:
+```json
+{ "invariants": { "omega": {}, "sigma": {}, "phi": {} } }
+```
+Still undecided: the contents of each invariant. Left empty on purpose.
+
+## 5. Identity Backbone Not Represented in Runtime
+- TUA documents (TUA PRE-ALIGNMENT) elevate ∞ = identity backbone and define the triad `> ∞ <` as a core identity-preserving structure.
+- The ∞ runtime state model has harmonic_profile, phase_alignment, geometry_stability, resonance_load, and no explicit identity-backbone variable.
+- This is the largest architecture gap.
+
+**Adopted (v1.0.0):** `identity_cohesion` is in the ∞ Geometry state in `tau-v1.0.0.json`. `identity_backbone` was not chosen.
+
+**Proposed for v1.1.0:** formalize it:
+```json
+{ "identity_cohesion": { "layer": "geometry", "purpose": "identity backbone preservation" } }
+```
+Still undecided: which command sets it and whether Harmonic Check reads it.
+
+## 6. `invariant_set` constraint is weaker than intended (v1.1.0). RESOLVED: fix below applied 2026-12-05
+As written: `"minItems": 3, "contains": {"enum": ["OMEGA","SIGMA","PHI"]}`. `contains` passes when **at least one** item matches, so `["OMEGA","X","Y"]` is valid. It does not require all three.
+
+Left unchanged in `tau-state-v1.1.0.schema.json`; `validate_tau_state.py` prints a warning when one is missing.
+
+**Possible fix (needs your OK):**
+```json
+"invariant_set": {
+  "type": "array",
+  "items": { "enum": ["OMEGA", "SIGMA", "PHI"] },
+  "uniqueItems": true,
+  "allOf": [
+    { "contains": { "const": "OMEGA" } },
+    { "contains": { "const": "SIGMA" } },
+    { "contains": { "const": "PHI" } }
+  ]
+}
+```
+Drop `items`/`uniqueItems` if other entries are allowed in the set.
+
+## 7. SIGMA: invariant and operator (v1.2.0)
+SIGMA is an invariant (Σ, in `invariant_set`) and an Einstein Engine operator (SPARK, RISE, TAU_OP, SIGMA, MERGE, FORK, CROWN). The v1.2.0 operator list leaves SIGMA out. Decision needed: was that on purpose (Σ is an invariant only), or should the operator schema include SIGMA under a distinct name?
+
+## 8. OpenAPI coverage (v1.1.0)
+`tau-openapi-v1.1.0.yaml` has paths for INIT_CORE, LOAD_INVARIANTS, PULSE_APEX, GENERATE_HARMONICS, SEAL_BOUNDARY only, and the component schemas are empty objects. The recommended `GET /diagnostic/` and `POST /override/` aren't paths yet. Decision needed: expand to all 20 commands and link CoreState etc. to `tau-state-v1.1.0.schema.json`?
+
+## 9. Invariant field types (v1.1.0). RESOLVED 2026-12-05 for Σ and Φ
+Ω, Σ, Φ list required fields (identity_id, continuity_hash, cohesion, stability, reference_frame, phase) but no types or ranges. Also: are Σ.cohesion/stability the same quantities as field_cohesion/geometry_stability, and Φ.phase the same as operator_phase (0–360)?
+
+**Decided by the Conductor (2026-12-05):** Σ.cohesion = field_cohesion, Σ.stability = geometry_stability, Φ.phase = operator_phase. Typed to match (0..1, 0..1, 0..360), linked with `x-tau-alias`, and enforced by rule C5 in `validate_tau_state.py`.
+Still untyped: Ω.identity_id, Ω.continuity_hash, Φ.reference_frame.

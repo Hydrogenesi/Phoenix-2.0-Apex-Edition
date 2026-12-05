@@ -1,0 +1,253 @@
+"""Phase 2: state model, command dispatcher, overrides, diagnostics, persistence."""
+import json
+
+import pytest
+from jsonschema import Draft202012Validator
+
+from tau_runtime import COMMAND_FLOW, FAILED, OFF_FLOW, SUCCESS, TauRuntime, TauState, load, save
+from tau_runtime.spec import load_state_schema
+
+# One payload per write command in the flow; every value keeps the nominal state valid.
+FLOW_PAYLOADS = {
+    "INIT_CORE": {"curvature": 1.0, "core_integrity": 0.99},
+    "LOAD_INVARIANTS": {"invariant_set": ["OMEGA", "SIGMA", "PHI"]},
+    "SPIN_UP": {"spin_rate": 4.0},
+    "STABILIZE_CORE": {"curvature": 1.1, "core_integrity": 0.98},
+    "PULSE_APEX": {"pulse_strength": 0.7},
+    "FIELD_UPDATE": {"field_cohesion": 0.95},
+    "ROUTE_SIGNAL": {"operator_phase": 120},
+    "SYNC_APEX": {"operator_phase": 180},
+    "GENERATE_HARMONICS": {"harmonic_profile": [1, 2, 3, 5]},
+    "ECHO_GEOMETRY": {"geometry_stability": 0.92},
+    "PHASE_LOCK": {"phase_alignment": 0.95},
+    "DAMPEN_WAVES": {"resonance_load": 0.1},
+    "EXPOSE_STATE": {"exposure_level": 0.2},
+    "INTERFACE_UPDATE": {"interface_status": "ACTIVE"},
+    "SEAL_BOUNDARY": {"shell_integrity": 0.99, "boundary_pressure": 1.1},
+}
+RESPONSE = Draft202012Validator(load_state_schema()["$defs"]["ExecuteCommandResponse"])
+
+
+def run_flow(rt, upto=None):
+    for name in COMMAND_FLOW:
+        r = rt.execute(name, FLOW_PAYLOADS[name])
+        assert r["status"] == SUCCESS, (name, r)
+        if name == upto:
+            return
+
+
+def test_flow_and_payloads_cover_all_twenty_commands(nominal):
+    rt = TauRuntime(nominal)
+    assert set(FLOW_PAYLOADS) == set(COMMAND_FLOW)
+    assert len(rt.spec.commands) == 20 and set(COMMAND_FLOW) | set(OFF_FLOW) == set(rt.spec.commands)
+
+
+def test_full_command_flow_succeeds_and_responses_match_schema(nominal):
+    rt = TauRuntime(nominal)
+    run_flow(rt)
+    for rec in rt.history:
+        resp = {k: rec[k] for k in ("status", "state_delta", "diagnostics")}
+        assert list(RESPONSE.iter_errors(resp)) == []
+    assert rt.state.get("shell", "shell_integrity") == 0.99
+    assert rt.state.validate("all") == []
+
+
+def test_state_delta_lists_only_changed_values(nominal):
+    rt = TauRuntime(nominal)
+    r = rt.execute("INIT_CORE", {"curvature": 1.2, "core_integrity": 0.99})
+    assert r["state_delta"] == {"core": {"core_integrity": 0.99}}  # curvature was already 1.2
+
+
+def test_flow_order_is_enforced(nominal):
+    rt = TauRuntime(nominal)
+    r = rt.execute("SPIN_UP", {"spin_rate": 5.0})
+    assert r["status"] == FAILED and r["diagnostics"][0]["error"] == "flow"
+    assert "LOAD_INVARIANTS" in r["diagnostics"][0]["detail"]
+    assert rt.state.get("core", "spin_rate") == 3.0
+
+
+def test_flow_can_be_turned_off(nominal):
+    rt = TauRuntime(nominal, enforce_flow=False)
+    assert rt.execute("SEAL_BOUNDARY", {"shell_integrity": 0.97})["status"] == SUCCESS
+
+
+@pytest.mark.parametrize("name", OFF_FLOW)
+def test_off_flow_commands_need_no_predecessor(nominal, name):
+    rt = TauRuntime(nominal)
+    cmd = rt.spec.commands[name]
+    payload = {} if cmd.read_only else {
+        "VALIDATE_OPERATOR": {"apex_validity": True},
+        "BREATH_SHELL": {"boundary_pressure": 0.9}}[name]
+    assert rt.execute(name, payload)["status"] == SUCCESS
+
+
+def test_check_commands_read_and_change_nothing(nominal):
+    rt = TauRuntime(nominal)
+    before = rt.state
+    r = rt.execute("CHECK_NUCLEUS")
+    assert r["status"] == SUCCESS and r["state_delta"] == {}
+    assert r["diagnostics"][0]["values"]["core"] == {
+        "curvature": 1.2, "spin_rate": 3.0, "core_integrity": 0.97,
+        "invariant_set": ["OMEGA", "SIGMA", "PHI"]}
+    assert rt.state == before
+    assert rt.execute("CHECK_BOUNDARY", {"shell_integrity": 1})["status"] == FAILED
+
+
+def test_command_may_only_set_its_own_variables(nominal):
+    rt = TauRuntime(nominal)
+    r = rt.execute("INIT_CORE", {"spin_rate": 9.0})
+    assert r["status"] == FAILED and r["diagnostics"][0]["error"] == "payload"
+    assert rt.execute("INIT_CORE", {})["status"] == FAILED
+
+
+def test_unknown_command(nominal):
+    r = TauRuntime(nominal).execute("SPARK")
+    assert r["status"] == FAILED and r["diagnostics"][0]["error"] == "unknown_command"
+
+
+def test_schema_violation_is_rejected_and_state_kept(nominal):
+    rt = TauRuntime(nominal)
+    r = rt.execute("INIT_CORE", {"core_integrity": 1.5})
+    assert r["status"] == FAILED and r["diagnostics"][0]["error"] == "schema"
+    assert rt.state.get("core", "core_integrity") == 0.97
+
+
+def test_rule_c1_applies_in_nominal_context(nominal):
+    rt = TauRuntime(nominal)
+    r = rt.execute("INIT_CORE", {"core_integrity": 0.9})
+    assert r["status"] == FAILED and r["diagnostics"][0]["detail"][0].startswith("C1")
+    rt2 = TauRuntime(nominal, context="always")
+    assert rt2.execute("INIT_CORE", {"core_integrity": 0.9})["status"] == SUCCESS
+
+
+def test_rules_c3_c4_always_apply(nominal):
+    rt = TauRuntime(nominal, context="always", enforce_flow=False)
+    assert rt.execute("ECHO_GEOMETRY", {"geometry_stability": 0.99})["diagnostics"][0]["detail"][0].startswith("C3")
+    assert rt.execute("SEAL_BOUNDARY", {"shell_integrity": 0.5})["diagnostics"][0]["detail"][0].startswith("C4")
+
+
+def test_route_signal_checks_c2_first(nominal):
+    rt = TauRuntime(nominal)
+    run_flow(rt, upto="PULSE_APEX")
+    assert rt.execute("FIELD_UPDATE", {"field_cohesion": 0.85})["status"] == SUCCESS
+    r = rt.execute("ROUTE_SIGNAL", {"operator_phase": 10})
+    assert r["status"] == FAILED and r["diagnostics"][0]["error"] == "C2"
+    rt.execute("FIELD_UPDATE", {"field_cohesion": 0.95})
+    assert rt.execute("ROUTE_SIGNAL", {"operator_phase": 10})["status"] == SUCCESS
+
+
+def test_invariant_aliases_follow_runtime_variables(with_invariants):
+    rt = TauRuntime(with_invariants, enforce_flow=False)
+    rt.execute("FIELD_UPDATE", {"field_cohesion": 0.96})
+    rt.execute("ECHO_GEOMETRY", {"geometry_stability": 0.91})
+    rt.execute("SYNC_APEX", {"operator_phase": 270})
+    inv = rt.state.invariants
+    assert inv["sigma"] == {"cohesion": 0.96, "stability": 0.91}
+    assert inv["phi"]["phase"] == 270 and inv["phi"]["reference_frame"] == "TUA"
+    assert rt.state.validate("all") == []
+
+
+def test_load_invariants_sets_omega_sigma_phi(nominal):
+    rt = TauRuntime(nominal)
+    rt.execute("INIT_CORE", {"core_integrity": 0.99})
+    inv = {"omega": {"identity_id": "TUA-0", "continuity_hash": "abc"},
+           "sigma": {"cohesion": 0.93, "stability": 0.9},
+           "phi": {"reference_frame": "TUA", "phase": 90}}
+    r = rt.execute("LOAD_INVARIANTS", {"invariant_set": ["OMEGA", "SIGMA", "PHI"], "invariants": inv})
+    assert r["status"] == SUCCESS and rt.state.invariants == inv
+
+
+def test_load_invariants_rejects_mismatched_alias(nominal):
+    rt = TauRuntime(nominal)
+    rt.execute("INIT_CORE", {"core_integrity": 0.99})
+    inv = {"omega": {"identity_id": "TUA-0", "continuity_hash": "abc"},
+           "sigma": {"cohesion": 0.5, "stability": 0.9},
+           "phi": {"reference_frame": "TUA", "phase": 90}}
+    r = rt.execute("LOAD_INVARIANTS", {"invariant_set": ["OMEGA", "SIGMA", "PHI"], "invariants": inv})
+    assert r["status"] == FAILED and r["diagnostics"][0]["detail"][0].startswith("C5")
+    assert rt.state.invariants is None
+
+
+def test_load_invariants_requires_all_three(nominal):
+    rt = TauRuntime(nominal)
+    rt.execute("INIT_CORE", {"core_integrity": 0.99})
+    r = rt.execute("LOAD_INVARIANTS", {"invariant_set": ["OMEGA", "SIGMA"]})
+    assert r["status"] == FAILED and r["diagnostics"][0]["error"] == "schema"
+
+
+def test_override_blocks_writes_on_its_layer_only(nominal):
+    rt = TauRuntime(nominal, enforce_flow=False)
+    assert rt.engage_override("Core Lockdown")["status"] == SUCCESS
+    r = rt.execute("SPIN_UP", {"spin_rate": 5.0})
+    assert r["status"] == FAILED and r["diagnostics"][0]["error"] == "override"
+    assert rt.execute("CHECK_NUCLEUS")["status"] == SUCCESS
+    assert rt.execute("PULSE_APEX", {"pulse_strength": 0.5})["status"] == SUCCESS
+    rt.release_override("Core Lockdown")
+    assert rt.execute("SPIN_UP", {"spin_rate": 5.0})["status"] == SUCCESS
+    assert rt.engage_override("Total Lockdown")["status"] == FAILED
+
+
+def test_diagnostics_report_layer_rules_with_corrective_command(nominal):
+    state = TauState(nominal).with_updates("shell", {"shell_integrity": 0.5})
+    rt = TauRuntime(state, context="routing")
+    rt.engage_override("Shell HardSeal")
+    diags = {d["name"]: d for d in rt.run_diagnostics()}
+    assert list(diags) == ["Core Check", "Apex Check", "Harmonic Check", "Shell Check"]
+    shell = diags["Shell Check"]
+    assert shell["status"] == "VIOLATION" and shell["violated"] == ["C4"]
+    assert shell["corrective_command"] == "SEAL_BOUNDARY" and shell["escalation_override"] == "Shell HardSeal"
+    assert shell["override_engaged"] is True
+    assert all(diags[n]["status"] == "OK" for n in ("Core Check", "Apex Check", "Harmonic Check"))
+    assert diags["Core Check"]["inputs"] is None and diags["Core Check"]["thresholds"] is None
+
+
+def test_handle_execute_command_request(nominal):
+    rt = TauRuntime(nominal)
+    r = rt.handle({"command": "INIT_CORE", "payload": {"core_integrity": 0.99},
+                   "timestamp": "2026-12-05T23:00:00Z"})
+    assert r["status"] == SUCCESS
+    assert rt.history[-1]["timestamp"] == "2026-12-05T23:00:00Z"
+    bad = rt.handle({"command": "INIT_CORE"})
+    assert bad["status"] == FAILED and bad["diagnostics"][0]["error"] == "request"
+
+
+def test_initial_state_must_match_schema(nominal):
+    nominal["core"]["core_integrity"] = 2
+    with pytest.raises(ValueError):
+        TauRuntime(nominal)
+
+
+def test_history_records_every_attempt(nominal):
+    rt = TauRuntime(nominal)
+    rt.execute("SPIN_UP", {"spin_rate": 1.0})
+    rt.execute("INIT_CORE", {"core_integrity": 0.99})
+    assert [(h["seq"], h["command"], h["status"]) for h in rt.history] == [
+        (1, "SPIN_UP", FAILED), (2, "INIT_CORE", SUCCESS)]
+
+
+def test_state_is_not_shared_with_caller(nominal):
+    rt = TauRuntime(nominal)
+    nominal["core"]["curvature"] = 99
+    assert rt.state.get("core", "curvature") == 1.2
+    rt.state.layer("core")["curvature"] = 99
+    assert rt.state.get("core", "curvature") == 1.2
+
+
+def test_save_and_load_round_trip(nominal, tmp_path):
+    rt = TauRuntime(nominal)
+    run_flow(rt, upto="SYNC_APEX")
+    rt.engage_override("Harmonic Dampening")
+    path = save(rt, tmp_path / "runs" / "tau.json")
+    assert not [p for p in path.parent.iterdir() if p.suffix == ".tmp"]
+    back = load(path)
+    assert back.snapshot() == rt.snapshot()
+    # restored runtime continues the flow where it left off, override still engaged
+    assert back.execute("GENERATE_HARMONICS", {"harmonic_profile": [1]})["diagnostics"][0]["error"] == "override"
+    back.release_override("Harmonic Dampening")
+    assert back.execute("GENERATE_HARMONICS", {"harmonic_profile": [1]})["status"] == SUCCESS
+    json.loads(path.read_text(encoding="utf-8"))
+
+
+def test_restore_rejects_other_json():
+    with pytest.raises(ValueError):
+        TauRuntime.restore({"state": {}})

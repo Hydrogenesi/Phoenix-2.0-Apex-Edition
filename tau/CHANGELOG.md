@@ -1,0 +1,36 @@
+# TAU Architecture Changelog
+
+## tau_runtime 0.1.0 (2026-12-05)
+- Files moved into the Phoenix-2.0-Apex-Edition repository under `tau/`: `schemas/`, `openapi/`, `docs/`, `examples/`, `tools/`. Schema contents unchanged.
+- `validate_tau_state.py` is now `tau_runtime/validator.py` (CLI `python -m tau_runtime`, or `tools/validate_tau_state.py`). Same rules and output; adds context `always` (C3, C4, C5).
+- New runtime: `TauState` (state model), `TauRuntime` (command dispatcher with flow order, C2 precheck, all-or-nothing writes, overrides, diagnostics, history), `save`/`load` (JSON snapshots).
+- Tests (`tests/`) and a GitHub Actions workflow (`.github/workflows/tau.yml`).
+
+## [1.2.0] (proposed roadmap, not decided)
+- ~~Define Ω Σ Φ as first-class invariant objects~~ done in 1.1.0 (see below); fuller field definitions still open.
+- Add a separate operator schema for TAU_OP, SPARK, RISE, MERGE, FORK, CROWN, so the TAU runtime and the Einstein Engine operator vocabulary are linked by explicit contracts instead of inferred relationships (OPEN_ISSUES #2, #3).
+- Note: SIGMA is in the Einstein Engine operator family but not in this list, and SIGMA is also an invariant name (OPEN_ISSUES #7).
+
+## [1.1.0] 2026-12-05
+- `tau-state-v1.1.0.schema.json`: per-layer state constraints (types and ranges) as written by the Conductor.
+- Cross-field and context rules, enforced by `validate_tau_state.py` because JSON Schema can't express them:
+  - C1 core_integrity ≥ 0.95 during nominal operation
+  - C2 field_cohesion > 0.9 before signal routing
+  - C3 identity_cohesion ≥ geometry_stability
+  - C4 shell_integrity ≥ 0.95
+- `identity_cohesion` formalized as number 0..1 on geometry.
+- `tau-openapi-v1.1.0.yaml`: OpenAPI 3.1 TAU Runtime Interface (4 state GETs, 5 command POSTs). Validates with openapi-spec-validator.
+- `tau_architecture.svg`: layer stack plus state dependency chain.
+- `examples/`: one nominal state (valid) and one state that breaks all four rules.
+- Invariants as first-class objects: `omega` (Identity persistence: identity_id, continuity_hash), `sigma` (Structural coherence: cohesion, stability), `phi` (Orientation and apex: reference_frame, phase). In the state schema, `tau-architecture-v1.1.0.schema.json` (defined, not yet required) and OpenAPI.
+- Invariant dependencies: Ω → core_integrity, identity_cohesion; Σ → field_cohesion, geometry_stability, shell_integrity; Φ → operator_phase, phase_alignment, exposure_level; Ω + Σ + Φ → TUA → TAU.
+- `invariant_set` now requires all three of OMEGA, SIGMA, PHI (OPEN_ISSUES #6 resolved).
+- OpenAPI: added ExecuteCommandRequest/Response, invariant schemas, filled CoreState etc. from the state schema, plus GET /invariants/{omega,sigma,phi}, GET /diagnostics/, POST /override/. Diagnostic and OverrideRequest shapes derived from the diagnostic table.
+- Σ.cohesion ≡ field_cohesion, Σ.stability ≡ geometry_stability, Φ.phase ≡ operator_phase (Conductor's decision). Typed, linked via `x-tau-alias`, enforced by new rule C5.
+- `tau_architecture_full.svg` (+ PNG preview, generator `render_architecture_svg.py`): full architecture graph.
+
+## [1.0.0] 2026-12-05
+- JSON Schema `tau-architecture-v1.0.0.schema.json` and canonical instance `tau-v1.0.0.json`.
+- Four TAU layers: core (8800 ◎), apex_engine (7100 ▲), geometry (8100 ∞), shell (8900 ◯).
+- `identity_cohesion` added to geometry state (resolves OPEN_ISSUES #5 by naming).
+- Known gap: `tau-v1.0.0.json` omits the required `diagnostics` and `overrides`; `tau-v1.0.0.complete.json` fills them from the diagnostic table and validates.

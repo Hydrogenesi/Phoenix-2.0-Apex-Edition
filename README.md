@@ -909,3 +909,25 @@ Please cite the software using [`CITATION.cff`](CITATION.cff) (GitHub's **Cite t
 A second engine that would encode the codex's operators and laws directly is
 planned; its draft paper is in
 [`docs/planned/cold-fold-operator-engine/`](docs/planned/cold-fold-operator-engine/).
+
+---
+
+## ◎▲∞◯ TAU Engine runtime
+
+[`tau/`](tau/) holds the TAU and TUA architecture as files you can validate
+against, plus a runtime that executes the TAU commands. It is separate from the
+Cold Fold Engine and does not change it.
+
+- Schemas: [`tau/schemas/`](tau/schemas/) (architecture v1.0.0 and v1.1.0, runtime state v1.1.0, `tau_schema.yaml`)
+- Interface: [`tau/openapi/tau-openapi-v1.1.0.yaml`](tau/openapi/tau-openapi-v1.1.0.yaml)
+- Specification, open issues and graphs: [`tau/docs/`](tau/docs/)
+- Runtime (state model, command dispatcher, diagnostics, overrides, save and load): [`tau/tau_runtime/`](tau/tau_runtime/)
+
+```bash
+cd tau
+pip install -e ".[test]"
+python -m pytest -q                                      # expect: all tests pass
+python -m tau_runtime examples/state-nominal.example.json   # VALID
+```
+
+Full documentation: [`tau/README.md`](tau/README.md).
