@@ -5,7 +5,7 @@
 - `validate_tau_state.py` is now `tau_runtime/validator.py` (CLI `python -m tau_runtime`, or `tools/validate_tau_state.py`). Same rules and output; adds context `always` (C3, C4, C5).
 - New runtime: `TauState` (state model), `TauRuntime` (command dispatcher with flow order, C2 precheck, all-or-nothing writes, overrides, diagnostics, history), `save`/`load` (JSON snapshots).
 - Tests (`tests/`) and a GitHub Actions workflow (`.github/workflows/tau.yml`).
-- The Cold Fold is the root beneath TUA (Conductor's decision 2026-12-06): `ColdFoldRoot` runs the unchanged plate pipeline from `cold-fold-engine/`, and `INIT_CORE` is refused until the fold has formed. Spec section 0 and `root:` in `tau_schema.yaml` record the placement.
+- The Cold Fold is the root beneath TUA (Conductor's decision 2026-12-06): `ColdFoldRoot` runs the unchanged plate pipeline from `cold-fold-engine/`, and `INIT_CORE` is refused until the fold has formed. Tension sets curvature at `INIT_CORE`. Snapshot format 2 carries the Cold Fold run; saved runs are re-proved by re-running the engine. Spec section 0 and `root:` in `tau_schema.yaml` record the placement.
 - From the Conductor's 2026-12-06 draft: `schemas/tau.schema.json` (TAU document with lifecycle state and audit trail; Ω Σ Φ kept as the agreed invariant objects), `contracts/tau-interface.yaml` (recon, maker, executor), `document_errors()`, ruff and coverage in CI, and a pre-commit config at the repository root scoped to `tau/`.
 
 ## [1.2.0] (proposed roadmap, not decided)

@@ -89,3 +89,113 @@ def test_snapshot_from_before_the_root_has_none(nominal):
     snap = TauRuntime(nominal).snapshot()
     del snap["cold_fold"]
     assert TauRuntime.restore(snap).cold_fold is None
+
+
+# --- tension sets curvature (Conductor, 2026-12-06) --------------------------
+
+def test_spec_declares_the_gate_and_the_mapping():
+    from tau_runtime import load_spec
+    assert load_spec().root_gates == ("INIT_CORE",)
+
+
+def test_tension_at_the_fold_step_is_recorded(root):
+    assert root.tension_at_fold == 1
+
+
+def test_init_core_takes_curvature_from_tension(nominal, root):
+    rt = TauRuntime(nominal, cold_fold=root)
+    r = rt.execute("INIT_CORE", {"core_integrity": 0.99})
+    assert r["status"] == SUCCESS
+    assert rt.state.get("core", "curvature") == root.tension_at_fold
+    assert r["diagnostics"] == [{"cold_fold": root.digest, "curvature_from_tension": 1}]
+
+
+def test_payload_cannot_override_curvature(nominal, root):
+    rt = TauRuntime(nominal, cold_fold=root)
+    r = rt.execute("INIT_CORE", {"curvature": 5.0, "core_integrity": 0.99})
+    assert r["status"] == FAILED and "comes from the Cold Fold tension" in r["diagnostics"][0]["detail"]
+    assert rt.state.get("core", "curvature") == 1.2
+    assert rt.execute("INIT_CORE", {"curvature": 1, "core_integrity": 0.99})["status"] == SUCCESS
+
+
+def test_later_core_commands_still_set_curvature(nominal, root):
+    rt = TauRuntime(nominal, cold_fold=root, enforce_flow=False)
+    rt.execute("INIT_CORE", {"core_integrity": 0.99})
+    assert rt.execute("STABILIZE_CORE", {"curvature": 1.4})["status"] == SUCCESS
+
+
+# --- the gate needs a real run ------------------------------------------------
+
+def test_hand_built_root_is_refused(nominal, root):
+    forged = ColdFoldRoot(**root.to_dict())
+    assert forged == root and not forged.backed_by_run
+    r = TauRuntime(nominal, cold_fold=forged).execute("INIT_CORE", {"core_integrity": 0.99})
+    assert r["status"] == FAILED and "not backed by an engine run" in r["diagnostics"][0]["detail"]
+
+
+def test_saved_root_must_match_a_fresh_run(root):
+    assert ColdFoldRoot.from_dict(root.to_dict()).backed_by_run
+    tampered = {**root.to_dict(), "digest": "0" * 64}
+    with pytest.raises(ValueError, match="does not match"):
+        ColdFoldRoot.from_dict(tampered)
+
+
+class _NotTheFoldPlate(cf.Plate):
+    """Labelled StalledFold but not plate 2: must not count as the fold forming."""
+    number = 99
+    label = "StalledFold"
+
+    def check(self, state):
+        return ()
+
+    def apply(self, state):
+        return state.evolve(folded=True)
+
+    def verify(self, before, after):
+        return ()
+
+
+def test_only_plate_2_counts_as_the_fold():
+    trace = cf.CosmogenicEngine(pipeline=(cf.OriginNucleus(), _NotTheFoldPlate())).run(max_passes=1)
+    assert any(rec.source == "plate:99:StalledFold" and rec.state.folded for rec in trace)
+    r = ColdFoldRoot.from_trace(trace)
+    assert not r.fold_formed
+
+
+def test_attachments_are_recorded(nominal, root, unfolded):
+    rt = TauRuntime(nominal)
+    rt.attach_cold_fold(unfolded)
+    rt.attach_cold_fold(root)
+    rows = [(h["command"], h["payload"]["fold_formed"]) for h in rt.history]
+    assert rows == [("ATTACH_COLD_FOLD", False), ("ATTACH_COLD_FOLD", True)]
+    with pytest.raises(TypeError):
+        rt.attach_cold_fold(root.to_dict())
+
+
+# --- snapshot versions ---------------------------------------------------------
+
+def test_snapshot_is_version_2(nominal, root):
+    assert TauRuntime(nominal, cold_fold=root).snapshot()["tau_runtime_snapshot"] == 2
+
+
+def test_version_1_snapshot_with_init_core_done_is_refused(nominal, root):
+    rt = TauRuntime(nominal, cold_fold=root)
+    rt.execute("INIT_CORE", {"core_integrity": 0.99})
+    snap = rt.snapshot()
+    snap["tau_runtime_snapshot"] = 1
+    del snap["cold_fold"]
+    with pytest.raises(ValueError, match="no Cold Fold run"):
+        TauRuntime.restore(snap)
+
+
+def test_version_1_snapshot_before_init_core_still_loads(nominal):
+    snap = TauRuntime(nominal).snapshot()
+    snap["tau_runtime_snapshot"] = 1
+    assert TauRuntime.restore(snap).cold_fold is None
+
+
+def test_unknown_snapshot_version_is_refused(nominal):
+    snap = TauRuntime(nominal).snapshot()
+    snap["tau_runtime_snapshot"] = 3
+    with pytest.raises(ValueError, match="version 3"):
+        TauRuntime.restore(snap)

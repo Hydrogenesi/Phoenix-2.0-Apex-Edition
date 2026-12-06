@@ -45,6 +45,8 @@ from .state import TauState
 from .validator import CONTEXTS, RULES, is_date_time as _is_date_time
 
 SUCCESS, FAILED = "SUCCESS", "FAILED"
+# 2 adds the Cold Fold run. Version 1 snapshots still load if no gated command ran.
+SNAPSHOT_VERSION = 2
 
 
 def _now() -> str:
@@ -91,10 +93,15 @@ class TauRuntime:
         self.history: list[dict] = []          # one record per command, override and release
         self.cold_fold = cold_fold             # the Cold Fold run this runtime stands on
 
-    def attach_cold_fold(self, root: ColdFoldRoot) -> None:
-        """Attach the Cold Fold run that INIT_CORE depends on."""
+    def attach_cold_fold(self, root: ColdFoldRoot, timestamp: str | None = None) -> dict:
+        """Attach the Cold Fold run that the gated commands (INIT_CORE) depend on.
+        Every attachment is recorded in the history with the run's digest."""
         with self._lock:
+            if not isinstance(root, ColdFoldRoot):
+                raise TypeError("expected a ColdFoldRoot")
             self.cold_fold = root
+            return self._record("ATTACH_COLD_FOLD", {"digest": root.digest, "fold_formed": root.fold_formed},
+                                timestamp or _now(), SUCCESS, {}, [])
 
     # commands -----------------------------------------------------------
     def handle(self, request: Mapping[str, Any]) -> dict:
@@ -124,14 +131,30 @@ class TauRuntime:
             return self._fail(command, payload, ts, "unknown_command",
                               f"{command} is not a TAU command")
 
-        if command == "INIT_CORE":
-            if self.cold_fold is None:
+        root_note = []
+        if command in self.spec.root_gates:   # root.gates in tau_schema.yaml
+            root = self.cold_fold
+            if root is None:
                 return self._fail(command, payload, ts, "cold_fold",
-                                  "INIT_CORE needs a Cold Fold run in which the fold has formed; "
+                                  f"{command} needs a Cold Fold run in which the fold has formed; "
                                   "none attached")
-            if not self.cold_fold.fold_formed:
+            if not root.backed_by_run:
                 return self._fail(command, payload, ts, "cold_fold",
-                                  f"the fold has not formed in Cold Fold run {self.cold_fold.digest[:12]}")
+                                  f"Cold Fold record {root.digest[:12]} is not backed by an engine run")
+            if not root.fold_formed:
+                return self._fail(command, payload, ts, "cold_fold",
+                                  f"the fold has not formed in Cold Fold run {root.digest[:12]}")
+            root_note = [{"cold_fold": root.digest}]   # which run opened the gate
+            if command == "INIT_CORE":
+                # Tension sets curvature (Conductor, 2026-12-06): curvature comes from the
+                # Cold Fold, not from the caller.
+                given = payload.get("curvature", root.tension_at_fold)
+                if given != root.tension_at_fold:
+                    return self._fail(command, payload, ts, "cold_fold",
+                                      f"curvature comes from the Cold Fold tension "
+                                      f"({root.tension_at_fold}), not from the payload ({given})")
+                payload = {**payload, "curvature": root.tension_at_fold}
+                root_note[0]["curvature_from_tension"] = root.tension_at_fold
 
         if self.enforce_flow and cmd.predecessor and cmd.predecessor not in self.completed:
             return self._fail(command, payload, ts, "flow",
@@ -166,7 +189,7 @@ class TauRuntime:
         if broken:
             return self._fail(command, payload, ts, "rules",
                               [f"{r}: violated {RULES[r][1]}" for r in broken])
-        return self._ok(command, payload, ts, self.state.diff(new), [], new_state=new)
+        return self._ok(command, payload, ts, self.state.diff(new), root_note, new_state=new)
 
     # overrides ----------------------------------------------------------
     def engage_override(self, name: str, timestamp: str | None = None) -> dict:
@@ -199,7 +222,7 @@ class TauRuntime:
             return self._snapshot()
 
     def _snapshot(self) -> dict:
-        return {"tau_runtime_snapshot": 1, "spec_version": self.spec.version,
+        return {"tau_runtime_snapshot": SNAPSHOT_VERSION, "spec_version": self.spec.version,
                 "context": self.context, "enforce_flow": self.enforce_flow,
                 "state": self.state.to_dict(),
                 "engaged_overrides": sorted(self.engaged_overrides),
@@ -209,9 +232,14 @@ class TauRuntime:
 
     @classmethod
     def restore(cls, snap: Mapping[str, Any]) -> "TauRuntime":
-        if snap.get("tau_runtime_snapshot") != 1:
-            raise ValueError("not a TAU runtime snapshot")
-        root = snap.get("cold_fold")
+        version = snap.get("tau_runtime_snapshot")
+        if version not in (1, SNAPSHOT_VERSION):
+            raise ValueError(f"not a readable TAU runtime snapshot (version {version!r})")
+        root = snap.get("cold_fold") if version == SNAPSHOT_VERSION else None
+        gated_done = sorted(set(snap["completed"]) & set(load_spec().root_gates))
+        if gated_done and root is None:
+            raise ValueError(f"snapshot records {gated_done} as done but carries no Cold Fold run; "
+                             "it was saved before the Cold Fold gate and cannot be restored as is")
         rt = cls(snap["state"], context=snap["context"], enforce_flow=snap["enforce_flow"],
                  cold_fold=ColdFoldRoot.from_dict(root) if root else None)
         rt.engaged_overrides = set(snap["engaged_overrides"])
