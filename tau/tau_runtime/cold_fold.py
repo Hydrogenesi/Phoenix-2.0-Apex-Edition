@@ -10,19 +10,22 @@ formed.
 
 "The fold has formed" is read from the engine itself: plate 2 (StalledFold) is
 the plate that sets ``folded``, so the fold has formed when the run's trace has
-a COMPLETE StalledFold step. Nothing else from the engine is carried into TAU
-state: how tension, band and echo would map to curvature, spin_rate and the
-other core variables is not defined, so the runtime does not guess.
+a COMPLETE StalledFold step.
+
+Tension is the vacuum, the secreting seal of Infinity's division, and it sets
+◎ curvature (Conductor, 2026-12-06). INIT_CORE takes curvature from the
+engine's tension at the step where the fold forms. Band and echo have no
+mapping yet, so nothing else from the engine is carried into TAU state.
 
 The engine is run unchanged. Its trace digest is kept, so a saved runtime can
 prove which Cold Fold run it stands on.
 """
 from __future__ import annotations
 
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, field
 from typing import Any, Mapping
 
-FOLD_PLATE = "StalledFold"
+FOLD_SOURCE = "plate:2:StalledFold"   # the engine's plate 2, the plate that sets ``folded``
 
 
 def _engine():
@@ -44,22 +47,31 @@ class ColdFoldRoot:
     steps: int
     fold_formed: bool
     fold_step: int | None     # trace index of the first COMPLETE StalledFold step
+    tension_at_fold: int | None   # engine tension at that step; sets ◎ curvature (Conductor, 2026-12-06)
     final_status: str         # status of the last trace record
     final_band: str           # e.g. HA-8
     sealed: bool
+    # True only for roots built from a real engine trace (``from_trace``, ``run``)
+    # or re-proved by re-running the engine (``from_dict``). A root built by hand
+    # is not backed by a run, and the runtime will not open the gate for it.
+    backed_by_run: bool = field(default=False, compare=False, repr=False)
 
     @classmethod
     def from_trace(cls, trace: Any) -> "ColdFoldRoot":
         cf = _engine()
-        fold_step = next((r.index for r in trace
-                          if r.source.endswith(f":{FOLD_PLATE}") and r.status is cf.Status.COMPLETE), None)
+        if not isinstance(trace, cf.Trace):
+            raise TypeError("expected a cold_fold_engine Trace")
+        fold = next((r for r in trace
+                     if r.source == FOLD_SOURCE and r.status is cf.Status.COMPLETE and r.state.folded), None)
+        fold_step = fold.index if fold else None
         final = trace.final_state
         if final is None:
             raise ValueError("Cold Fold trace is empty")
         return cls(engine_version=cf.__version__, digest=trace.digest(), steps=len(trace),
-                   fold_formed=fold_step is not None, fold_step=fold_step,
+                   fold_formed=fold is not None, fold_step=fold_step,
+                   tension_at_fold=fold.state.tension if fold else None,
                    final_status=trace.records[-1].status.value, final_band=final.band_id,
-                   sealed=final.sealed)
+                   sealed=final.sealed, backed_by_run=True)
 
     @classmethod
     def run(cls, **engine_kwargs: Any) -> "ColdFoldRoot":
@@ -67,8 +79,20 @@ class ColdFoldRoot:
         return cls.from_trace(_engine().CosmogenicEngine(**engine_kwargs).run())
 
     def to_dict(self) -> dict:
-        return asdict(self)
+        d = asdict(self)
+        d.pop("backed_by_run")
+        return d
 
     @classmethod
     def from_dict(cls, data: Mapping[str, Any]) -> "ColdFoldRoot":
-        return cls(**dict(data))
+        """Rebuild a saved root and prove it by re-running the default pipeline.
+
+        The engine is deterministic, so a genuine default run reproduces the
+        same record and digest. A record that does not match is refused.
+        """
+        claimed = cls(**dict(data))
+        rerun = cls.run()
+        if claimed != rerun:
+            raise ValueError(f"saved Cold Fold run {claimed.digest[:12]} does not match a fresh "
+                             f"run of the engine ({rerun.digest[:12]}); refusing to restore it")
+        return rerun

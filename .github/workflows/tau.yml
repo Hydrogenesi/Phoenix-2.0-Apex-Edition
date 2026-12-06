@@ -34,5 +34,5 @@ jobs:
           pip wheel . --no-deps -w dist
           python -m venv /tmp/wheelcheck
           WC=/tmp/wheelcheck/bin/python; [ -x "$WC" ] || WC=/tmp/wheelcheck/Scripts/python.exe
-          "$WC" -m pip install dist/*.whl
+          "$WC" -m pip install ../cold-fold-engine dist/*.whl
           cd /tmp && "$WC" -c "import tau_runtime.spec as s; print(s.SCHEMA_DIR); s.load_spec(); s.load_state_schema()"
