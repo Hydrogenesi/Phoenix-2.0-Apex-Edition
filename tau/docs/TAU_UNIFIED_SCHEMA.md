@@ -23,6 +23,7 @@ Operator Interface
 
 - The Cold Fold's output feeds the ◎ Inner Torus. `INIT_CORE` is refused until a Cold Fold run shows that the fold has formed.
 - In the runtime, "the fold has formed" means the run's trace has a COMPLETE plate 2 (StalledFold) step, the plate that sets `folded` in the engine. The engine runs unchanged; its trace digest is kept with the runtime.
+- **Tension (Conductor, 2026-12-06):** "the tension is the vacuum, the secreting seal of Infinity's division." In the engine, tension is what the VacuumDynamo plate consumes.
 - Not defined yet: how the engine's outputs (tension, band, echo) map to the ◎ core variables (curvature, spin_rate, core_integrity, invariant_set). Until that is decided, nothing from the engine is copied into TAU state.
 
 ## 1. Three layers of abstraction
