@@ -915,8 +915,9 @@ planned; its draft paper is in
 ## ◎▲∞◯ TAU Engine runtime
 
 [`tau/`](tau/) holds the TAU and TUA architecture as files you can validate
-against, plus a runtime that executes the TAU commands. It is separate from the
-Cold Fold Engine and does not change it.
+against, plus a runtime that executes the TAU commands. The Cold Fold is the
+root beneath TUA: `INIT_CORE` waits until a Cold Fold Engine run shows that the
+fold has formed. The engine itself is used unchanged.
 
 - Schemas: [`tau/schemas/`](tau/schemas/) (architecture v1.0.0 and v1.1.0, runtime state v1.1.0, `tau_schema.yaml`)
 - Interface: [`tau/openapi/tau-openapi-v1.1.0.yaml`](tau/openapi/tau-openapi-v1.1.0.yaml)
@@ -925,7 +926,7 @@ Cold Fold Engine and does not change it.
 
 ```bash
 cd tau
-pip install -e ".[test]"
+pip install -e ../cold-fold-engine -e ".[test]"
 python -m pytest -q                                      # expect: all tests pass
 python -m tau_runtime examples/state-nominal.example.json   # VALID
 ```
