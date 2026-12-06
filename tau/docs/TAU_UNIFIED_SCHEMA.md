@@ -26,6 +26,7 @@ Operator Interface
 - **Tension (Conductor, 2026-12-06):** "the tension is the vacuum, the secreting seal of Infinity's division." In the engine, tension is what the VacuumDynamo plate consumes.
 - **One nucleus, one division (Conductor, 2026-12-06):** "its one nuclei that is the first division it became 3. The void between the Arrested division is our Universe." How "became 3" maps into TAU is not decided.
 - **The absolute dynamo (Conductor, 2026-12-06):** "when the division was arrested there was a void made, that void was sealed and created a vacuum, this is the absolute dynamo." In the engine: plate 1 (DivisionAttempt) stalls because 127 cannot divide evenly and banks the residue as tension; plate 2 (StalledFold) folds the stall and keeps the tension; plate 4 (VacuumDynamo) consumes that tension.
+- **"The fold is the tension" (Conductor, 2026-12-06).**
 - **Tension sets curvature (Conductor, 2026-12-06).** `INIT_CORE` takes ◎ curvature from the engine's tension at the step where the fold forms; a payload cannot set a different curvature.
 - **"Curvature is mirrored" (Conductor, 2026-12-06).** Not a flip ("plates don't mirror"): curvature is the same on both sides of the fold, so the runtime reads it once, from the tension at the fold step.
 - Not defined yet: what band and echo map to. Until that is decided, nothing else from the engine is copied into TAU state.
