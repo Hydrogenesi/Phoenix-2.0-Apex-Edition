@@ -1,0 +1,38 @@
+[build-system]
+requires = ["setuptools>=61", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tau-runtime"
+version = "0.1.0"
+description = "TAU Engine runtime: state model, command dispatcher, diagnostics and persistence on the TAU v1.1.0 schemas"
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "James Stanley" }]
+requires-python = ">=3.10"
+dependencies = ["jsonschema>=4.18", "referencing>=0.28", "PyYAML>=6"]
+
+[project.optional-dependencies]
+test = ["pytest>=7", "pytest-cov>=4", "ruff>=0.8"]
+
+[tool.setuptools]
+packages = ["tau_runtime", "tau_runtime.schemas"]
+
+[tool.setuptools.package-dir]
+"tau_runtime.schemas" = "schemas"
+
+[tool.setuptools.package-data]
+"tau_runtime.schemas" = ["*.json", "*.yaml"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+xfail_strict = true
+
+[tool.ruff]
+line-length = 110
+target-version = "py310"
+# render_architecture_svg.py is the original drawing script, kept as written.
+extend-exclude = ["tools/render_architecture_svg.py"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "B"]

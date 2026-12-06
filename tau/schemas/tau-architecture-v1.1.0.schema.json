@@ -1,0 +1,196 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "tau-architecture-v1.1.0.schema.json",
+  "title": "TAU Architecture Specification",
+  "type": "object",
+  "required": [
+    "version",
+    "tua",
+    "tau",
+    "diagnostics",
+    "overrides"
+  ],
+  "properties": {
+    "version": {
+      "type": "string",
+      "const": "1.1.0"
+    },
+    "tua": {
+      "type": "object",
+      "required": [
+        "identity",
+        "continuity",
+        "orientation",
+        "apex"
+      ],
+      "properties": {
+        "identity": {
+          "type": "object"
+        },
+        "continuity": {
+          "type": "object"
+        },
+        "orientation": {
+          "type": "object"
+        },
+        "apex": {
+          "type": "object"
+        }
+      }
+    },
+    "tau": {
+      "type": "object",
+      "required": [
+        "core",
+        "apex_engine",
+        "geometry",
+        "shell"
+      ],
+      "properties": {
+        "core": {
+          "$ref": "#/$defs/layer"
+        },
+        "apex_engine": {
+          "$ref": "#/$defs/layer"
+        },
+        "geometry": {
+          "$ref": "#/$defs/layer"
+        },
+        "shell": {
+          "$ref": "#/$defs/layer"
+        }
+      }
+    },
+    "diagnostics": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/diagnostic"
+      }
+    },
+    "overrides": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/override"
+      }
+    },
+    "invariants": {
+      "type": "object",
+      "required": [
+        "omega",
+        "sigma",
+        "phi"
+      ],
+      "properties": {
+        "omega": {
+          "$ref": "#/$defs/omega"
+        },
+        "sigma": {
+          "$ref": "#/$defs/sigma"
+        },
+        "phi": {
+          "$ref": "#/$defs/phi"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "layer": {
+      "type": "object",
+      "required": [
+        "id",
+        "symbol",
+        "commands",
+        "state"
+      ],
+      "properties": {
+        "id": {
+          "type": "integer"
+        },
+        "symbol": {
+          "type": "string"
+        },
+        "commands": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "state": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "diagnostic": {
+      "type": "object",
+      "required": [
+        "name",
+        "layer",
+        "corrective_command",
+        "override"
+      ]
+    },
+    "override": {
+      "type": "object",
+      "required": [
+        "name",
+        "layer"
+      ]
+    },
+    "omega": {
+      "title": "Ω (Omega)",
+      "type": "object",
+      "description": "Identity persistence invariant",
+      "required": [
+        "identity_id",
+        "continuity_hash"
+      ]
+    },
+    "sigma": {
+      "title": "Σ (Sigma)",
+      "type": "object",
+      "description": "Structural coherence invariant",
+      "required": [
+        "cohesion",
+        "stability"
+      ],
+      "properties": {
+        "cohesion": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Same value as apex_engine.field_cohesion (decided 2026-12-05)",
+          "x-tau-alias": "apex_engine.field_cohesion"
+        },
+        "stability": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Same value as geometry.geometry_stability (decided 2026-12-05)",
+          "x-tau-alias": "geometry.geometry_stability"
+        }
+      }
+    },
+    "phi": {
+      "title": "Φ (Phi)",
+      "type": "object",
+      "description": "Orientation and apex invariant",
+      "required": [
+        "reference_frame",
+        "phase"
+      ],
+      "properties": {
+        "phase": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 360,
+          "description": "Same value as apex_engine.operator_phase (decided 2026-12-05)",
+          "x-tau-alias": "apex_engine.operator_phase"
+        }
+      }
+    }
+  },
+  "$comment": "v1.1.0: adds first-class invariants (omega, sigma, phi). 'invariants' is defined but not yet required, so instances without invariant values still validate."
+}

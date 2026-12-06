@@ -1,0 +1,115 @@
+"""TAU specification loaded from the schema files in ``tau/schemas/``.
+
+Nothing here defines new TAU content. Layers, commands, command-to-variable
+mappings, diagnostics and overrides all come from ``tau_schema.yaml``; the
+command flow comes from the Command Dependency Graph in
+``docs/TAU_UNIFIED_SCHEMA.md`` (section 5).
+"""
+from __future__ import annotations
+
+import json
+import pathlib
+from dataclasses import dataclass
+from functools import lru_cache
+
+import yaml
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+
+
+def _schema_dir() -> pathlib.Path:
+    """tau/schemas/ in the source tree and editable installs;
+    tau_runtime/schemas/ when installed from a built wheel."""
+    candidates = (ROOT / "schemas", pathlib.Path(__file__).resolve().parent / "schemas")
+    for d in candidates:
+        if (d / "tau_schema.yaml").is_file():
+            return d
+    raise FileNotFoundError(f"TAU schemas not found in {[str(c) for c in candidates]}")
+
+
+SCHEMA_DIR = _schema_dir()
+STATE_SCHEMA_PATH = SCHEMA_DIR / "tau-state-v1.1.0.schema.json"
+SPEC_YAML_PATH = SCHEMA_DIR / "tau_schema.yaml"
+
+# tau_schema.yaml names the apex layer "apex"; the state schema and the
+# v1.0.0/v1.1.0 architecture instances name it "apex_engine".
+STATE_KEY = {"core": "core", "apex": "apex_engine", "geometry": "geometry", "shell": "shell"}
+
+# Command Dependency Graph (TAU_UNIFIED_SCHEMA.md section 5), in order.
+COMMAND_FLOW = (
+    "INIT_CORE", "LOAD_INVARIANTS", "SPIN_UP", "STABILIZE_CORE",
+    "PULSE_APEX", "FIELD_UPDATE", "ROUTE_SIGNAL", "SYNC_APEX",
+    "GENERATE_HARMONICS", "ECHO_GEOMETRY", "PHASE_LOCK", "DAMPEN_WAVES",
+    "EXPOSE_STATE", "INTERFACE_UPDATE", "SEAL_BOUNDARY",
+)
+# "Not in the flow: checks and on-demand commands, placement not yet specified."
+OFF_FLOW = ("CHECK_NUCLEUS", "VALIDATE_OPERATOR", "CHECK_GEOMETRY", "BREATH_SHELL", "CHECK_BOUNDARY")
+
+# Σ and Φ fields that carry the same value as a runtime variable
+# (Conductor's decision 2026-12-05, x-tau-alias in the state schema, rule C5).
+INVARIANT_ALIASES = {
+    ("apex_engine", "field_cohesion"): ("sigma", "cohesion"),
+    ("geometry", "geometry_stability"): ("sigma", "stability"),
+    ("apex_engine", "operator_phase"): ("phi", "phase"),
+}
+
+
+@dataclass(frozen=True)
+class Command:
+    name: str
+    layer: str            # state key: core | apex_engine | geometry | shell
+    symbol: str
+    code: int
+    variables: tuple[str, ...]
+
+    @property
+    def read_only(self) -> bool:
+        """CHECK_* commands read their variables and change nothing."""
+        return self.name.startswith("CHECK_")
+
+    @property
+    def predecessor(self) -> str | None:
+        if self.name not in COMMAND_FLOW:
+            return None
+        i = COMMAND_FLOW.index(self.name)
+        return COMMAND_FLOW[i - 1] if i else None
+
+
+@dataclass(frozen=True)
+class Diagnostic:
+    name: str
+    layer: str
+    corrective_command: str
+    escalation_override: str
+
+
+@dataclass(frozen=True)
+class Spec:
+    version: str
+    layers: dict[str, dict]           # state key -> {symbol, name, code, state}
+    commands: dict[str, Command]
+    diagnostics: tuple[Diagnostic, ...]
+    overrides: dict[str, str]         # override name -> state key
+
+
+@lru_cache(maxsize=1)
+def load_spec() -> Spec:
+    raw = yaml.safe_load(SPEC_YAML_PATH.read_text(encoding="utf-8"))
+    layers, commands = {}, {}
+    for eng in raw["engine"]:
+        key = STATE_KEY[eng["id"]]
+        layers[key] = {"symbol": eng["symbol"], "name": eng["name"], "code": eng["code"],
+                       "state": tuple(eng["state"])}
+        for cname, vars_ in eng["commands"].items():
+            commands[cname] = Command(cname, key, eng["symbol"], eng["code"], tuple(vars_))
+    diags = tuple(Diagnostic(d["name"], STATE_KEY[d["layer"]], d["corrective_command"],
+                             d["escalation_override"]) for d in raw["diagnostics"])
+    overrides = {d.escalation_override: d.layer for d in diags}
+    assert set(overrides) == set(raw["overrides"]), "override list and diagnostic table disagree"
+    assert set(COMMAND_FLOW) | set(OFF_FLOW) == set(commands), "command flow does not cover the command set"
+    return Spec(str(raw["schema_version"]), layers, commands, diags, overrides)
+
+
+@lru_cache(maxsize=1)
+def load_state_schema() -> dict:
+    return json.loads(STATE_SCHEMA_PATH.read_text(encoding="utf-8"))

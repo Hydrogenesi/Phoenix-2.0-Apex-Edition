@@ -1,0 +1,381 @@
+# TAU Runtime Interface v1.1.0 (OpenAPI 3.1)
+# Diagnostic/OverrideRequest shapes are derived from the diagnostic table; adjust if needed.
+openapi: 3.1.0
+info:
+  title: TAU Runtime Interface
+  version: 1.1.0
+paths:
+  /state/core:
+    get:
+      summary: Retrieve core runtime state
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CoreState'
+  /state/apex:
+    get:
+      summary: Retrieve apex runtime state
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApexState'
+  /state/geometry:
+    get:
+      summary: Retrieve geometry runtime state
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GeometryState'
+  /state/shell:
+    get:
+      summary: Retrieve shell runtime state
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ShellState'
+  /invariants/omega:
+    get:
+      summary: Retrieve Ω (Omega) invariant
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OmegaInvariant'
+  /invariants/sigma:
+    get:
+      summary: Retrieve Σ (Sigma) invariant
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SigmaInvariant'
+  /invariants/phi:
+    get:
+      summary: Retrieve Φ (Phi) invariant
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PhiInvariant'
+  /command/init-core:
+    post:
+      summary: Execute INIT_CORE
+      requestBody: &id001
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ExecuteCommandRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExecuteCommandResponse'
+  /command/load-invariants:
+    post:
+      summary: Execute LOAD_INVARIANTS
+      requestBody: *id001
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExecuteCommandResponse'
+  /command/pulse-apex:
+    post:
+      summary: Execute PULSE_APEX
+      requestBody: *id001
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExecuteCommandResponse'
+  /command/generate-harmonics:
+    post:
+      summary: Execute GENERATE_HARMONICS
+      requestBody: *id001
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExecuteCommandResponse'
+  /command/seal-boundary:
+    post:
+      summary: Execute SEAL_BOUNDARY
+      requestBody: *id001
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExecuteCommandResponse'
+  /diagnostics/:
+    get:
+      summary: Retrieve diagnostics
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Diagnostic'
+  /override/:
+    post:
+      summary: Trigger an emergency override
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OverrideRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExecuteCommandResponse'
+components:
+  schemas:
+    CoreState:
+      title: ◎ Core (8800)
+      type: object
+      required:
+      - curvature
+      - spin_rate
+      - core_integrity
+      - invariant_set
+      properties:
+        curvature:
+          type: number
+          minimum: 0
+        spin_rate:
+          type: number
+          minimum: 0
+        core_integrity:
+          type: number
+          minimum: 0
+          maximum: 1
+        invariant_set:
+          type: array
+          items:
+            enum:
+            - OMEGA
+            - SIGMA
+            - PHI
+          uniqueItems: true
+          allOf:
+          - contains:
+              const: OMEGA
+          - contains:
+              const: SIGMA
+          - contains:
+              const: PHI
+    ApexState:
+      title: ▲ Apex Engine (7100)
+      type: object
+      required:
+      - pulse_strength
+      - operator_phase
+      - field_cohesion
+      - apex_validity
+      properties:
+        pulse_strength:
+          type: number
+          minimum: 0
+        operator_phase:
+          type: number
+          minimum: 0
+          maximum: 360
+        field_cohesion:
+          type: number
+          minimum: 0
+          maximum: 1
+        apex_validity:
+          type: boolean
+    GeometryState:
+      title: ∞ Geometry (8100)
+      type: object
+      required:
+      - harmonic_profile
+      - phase_alignment
+      - geometry_stability
+      - resonance_load
+      - identity_cohesion
+      properties:
+        harmonic_profile:
+          type: array
+        phase_alignment:
+          type: number
+          minimum: 0
+          maximum: 1
+        geometry_stability:
+          type: number
+          minimum: 0
+          maximum: 1
+        resonance_load:
+          type: number
+          minimum: 0
+        identity_cohesion:
+          type: number
+          minimum: 0
+          maximum: 1
+    ShellState:
+      title: ◯ Shell (8900)
+      type: object
+      required:
+      - boundary_pressure
+      - exposure_level
+      - interface_status
+      - shell_integrity
+      properties:
+        boundary_pressure:
+          type: number
+          minimum: 0
+        exposure_level:
+          type: number
+          minimum: 0
+          maximum: 1
+        interface_status:
+          enum:
+          - ACTIVE
+          - DEGRADED
+          - OFFLINE
+        shell_integrity:
+          type: number
+          minimum: 0
+          maximum: 1
+    OmegaInvariant:
+      title: Ω (Omega)
+      type: object
+      description: Identity persistence invariant
+      required:
+      - identity_id
+      - continuity_hash
+    SigmaInvariant:
+      title: Σ (Sigma)
+      type: object
+      description: Structural coherence invariant
+      required:
+      - cohesion
+      - stability
+      properties:
+        cohesion:
+          type: number
+          minimum: 0
+          maximum: 1
+          description: Same value as apex_engine.field_cohesion (decided 2026-12-05)
+          x-tau-alias: apex_engine.field_cohesion
+        stability:
+          type: number
+          minimum: 0
+          maximum: 1
+          description: Same value as geometry.geometry_stability (decided 2026-12-05)
+          x-tau-alias: geometry.geometry_stability
+    PhiInvariant:
+      title: Φ (Phi)
+      type: object
+      description: Orientation and apex invariant
+      required:
+      - reference_frame
+      - phase
+      properties:
+        phase:
+          type: number
+          minimum: 0
+          maximum: 360
+          description: Same value as apex_engine.operator_phase (decided 2026-12-05)
+          x-tau-alias: apex_engine.operator_phase
+    ExecuteCommandRequest:
+      type: object
+      required:
+      - command
+      - timestamp
+      properties:
+        command:
+          type: string
+        payload:
+          type: object
+        timestamp:
+          type: string
+          format: date-time
+    ExecuteCommandResponse:
+      type: object
+      required:
+      - status
+      - state_delta
+      properties:
+        status:
+          enum:
+          - SUCCESS
+          - FAILED
+        state_delta:
+          type: object
+        diagnostics:
+          type: array
+    Diagnostic:
+      type: object
+      required:
+      - name
+      - layer
+      - corrective_command
+      - override
+      properties:
+        name:
+          type: string
+        layer:
+          enum:
+          - core
+          - apex_engine
+          - geometry
+          - shell
+        corrective_command:
+          type: string
+        override:
+          type: string
+    OverrideRequest:
+      type: object
+      required:
+      - name
+      - layer
+      properties:
+        name:
+          enum:
+          - Core Lockdown
+          - Apex Freeze
+          - Harmonic Dampening
+          - Shell HardSeal
+        layer:
+          enum:
+          - core
+          - apex_engine
+          - geometry
+          - shell

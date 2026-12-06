@@ -1,0 +1,235 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1620" height="1060" viewBox="0 0 1620 1060" font-family="Inter, Helvetica, Arial, 'DejaVu Sans', sans-serif" xmlns:c2pa="http://c2pa.org/manifest">
+<defs><marker id="ma" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#555"/></marker><marker id="momega" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7b4fd0"/></marker><marker id="msigma" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0f8b8d"/></marker><marker id="mphi" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#d9771b"/></marker><marker id="mr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#c0392b"/></marker></defs>
+<rect x="0" y="0" width="1620" height="1060" rx="0" fill="#fbfaf7" stroke="none" stroke-width="1.2"/>
+<text x="40" y="44" font-size="24" font-weight="bold" fill="#111" text-anchor="start">TAU Architecture v1.1.0</text>
+<text x="40" y="66" font-size="13" font-weight="normal" fill="#666" text-anchor="start">Invariants, TUA root, four runtime layers, command endpoints, request/response models, diagnostics</text>
+<rect x="60" y="120" width="300" height="116" rx="12" fill="#efe7ff" stroke="#7b4fd0" stroke-width="2"/>
+<text x="76" y="150" font-size="18" font-weight="bold" fill="#7b4fd0" text-anchor="start"><tspan font-family="'DejaVu Sans', 'Segoe UI Symbol', sans-serif">Ω</tspan> Omega</text>
+<text x="346" y="150" font-size="11" font-weight="normal" fill="#555" text-anchor="end" font-family="'JetBrains Mono', monospace">GET /invariants/omega</text>
+<text x="76" y="172" font-size="13" font-weight="normal" fill="#333" text-anchor="start">Identity persistence invariant</text>
+<text x="76" y="192" font-size="11" font-weight="normal" fill="#777" text-anchor="start">required:</text>
+<text x="76" y="210" font-size="12" font-weight="normal" fill="#222" text-anchor="start" font-family="'JetBrains Mono', monospace">identity_id</text>
+<text x="76" y="226" font-size="12" font-weight="normal" fill="#222" text-anchor="start" font-family="'JetBrains Mono', monospace">continuity_hash</text>
+<rect x="420" y="120" width="300" height="116" rx="12" fill="#dff5f4" stroke="#0f8b8d" stroke-width="2"/>
+<text x="436" y="150" font-size="18" font-weight="bold" fill="#0f8b8d" text-anchor="start"><tspan font-family="'DejaVu Sans', 'Segoe UI Symbol', sans-serif">Σ</tspan> Sigma</text>
+<text x="706" y="150" font-size="11" font-weight="normal" fill="#555" text-anchor="end" font-family="'JetBrains Mono', monospace">GET /invariants/sigma</text>
+<text x="436" y="172" font-size="13" font-weight="normal" fill="#333" text-anchor="start">Structural coherence invariant</text>
+<text x="436" y="192" font-size="11" font-weight="normal" fill="#777" text-anchor="start">required:</text>
+<text x="436" y="210" font-size="12" font-weight="normal" fill="#222" text-anchor="start" font-family="'JetBrains Mono', monospace">cohesion  ≡ field_cohesion</text>
+<text x="436" y="226" font-size="12" font-weight="normal" fill="#222" text-anchor="start" font-family="'JetBrains Mono', monospace">stability  ≡ geometry_stability</text>
+<rect x="780" y="120" width="300" height="116" rx="12" fill="#fff0dd" stroke="#d9771b" stroke-width="2"/>
+<text x="796" y="150" font-size="18" font-weight="bold" fill="#d9771b" text-anchor="start"><tspan font-family="'DejaVu Sans', 'Segoe UI Symbol', sans-serif">Φ</tspan> Phi</text>
+<text x="1066" y="150" font-size="11" font-weight="normal" fill="#555" text-anchor="end" font-family="'JetBrains Mono', monospace">GET /invariants/phi</text>
+<text x="796" y="172" font-size="13" font-weight="normal" fill="#333" text-anchor="start">Orientation and apex invariant</text>
+<text x="796" y="192" font-size="11" font-weight="normal" fill="#777" text-anchor="start">required:</text>
+<text x="796" y="210" font-size="12" font-weight="normal" fill="#222" text-anchor="start" font-family="'JetBrains Mono', monospace">reference_frame</text>
+<text x="796" y="226" font-size="12" font-weight="normal" fill="#222" text-anchor="start" font-family="'JetBrains Mono', monospace">phase  ≡ operator_phase</text>
+<line x1="210.0" y1="120" x2="210.0" y2="98" stroke="#555" stroke-width="1.6"/>
+<line x1="570.0" y1="120" x2="570.0" y2="98" stroke="#555" stroke-width="1.6"/>
+<line x1="930.0" y1="120" x2="930.0" y2="98" stroke="#555" stroke-width="1.6"/>
+<line x1="210.0" y1="98" x2="1150" y2="98" stroke="#555" stroke-width="1.6"/>
+<path d="M1150,98 L1150,160 L1198,160" fill="none" stroke="#555" stroke-width="1.6" opacity="1" marker-end="url(#ma)"/>
+<text x="1125" y="92" font-size="12" font-weight="bold" fill="#555" text-anchor="end"><tspan font-family="'DejaVu Sans', 'Segoe UI Symbol', sans-serif">Ω</tspan> + <tspan font-family="'DejaVu Sans', 'Segoe UI Symbol', sans-serif">Σ</tspan> + <tspan font-family="'DejaVu Sans', 'Segoe UI Symbol', sans-serif">Φ</tspan></text>
+<rect x="1200" y="86" width="380" height="160" rx="12" fill="#f2edf9" stroke="#5b3f8f" stroke-width="2"/>
+<text x="1216" y="114" font-size="20" font-weight="bold" fill="#3b2a66" text-anchor="start">TUA</text>
+<text x="1272" y="114" font-size="12" font-weight="normal" fill="#555" text-anchor="start">Identity Layer · invariant reference coordinate</text>
+<rect x="1216" y="130" width="168" height="40" rx="7" fill="#fff" stroke="#5b3f8f" stroke-width="1"/>
+<text x="1300" y="155" font-size="14" font-weight="normal" fill="#3b2a66" text-anchor="middle">identity</text>
+<rect x="1396" y="130" width="168" height="40" rx="7" fill="#fff" stroke="#5b3f8f" stroke-width="1"/>
+<text x="1480" y="155" font-size="14" font-weight="normal" fill="#3b2a66" text-anchor="middle">continuity</text>
+<rect x="1216" y="182" width="168" height="40" rx="7" fill="#fff" stroke="#5b3f8f" stroke-width="1"/>
+<text x="1300" y="207" font-size="14" font-weight="normal" fill="#3b2a66" text-anchor="middle">orientation</text>
+<rect x="1396" y="182" width="168" height="40" rx="7" fill="#fff" stroke="#5b3f8f" stroke-width="1"/>
+<text x="1480" y="207" font-size="14" font-weight="normal" fill="#3b2a66" text-anchor="middle">apex</text>
+<rect x="30" y="300" width="1230" height="520" rx="14" fill="#ffffff" stroke="#444" stroke-width="1.6"/>
+<text x="46" y="326" font-size="18" font-weight="bold" fill="#111" text-anchor="start">TAU Engine</text>
+<text x="162" y="326" font-size="12" font-weight="normal" fill="#666" text-anchor="start">Execution Layer · execution framework</text>
+<path d="M1240,246 L1240,272 L1220,272 L1220,298" fill="none" stroke="#555" stroke-width="1.6" opacity="1" marker-end="url(#ma)"/>
+<text x="1248" y="266" font-size="11" font-weight="normal" fill="#555" text-anchor="start">TUA → TAU</text>
+<rect x="50" y="344" width="272" height="460" rx="10" fill="#e7f0fc" stroke="#2f6fbf" stroke-width="1.6"/>
+<text x="64" y="372" font-size="17" font-weight="bold" fill="#2f6fbf" text-anchor="start"><tspan font-family="'DejaVu Sans', 'Segoe UI Symbol', sans-serif">◎</tspan> Core (8800)</text>
+<text x="64" y="392" font-size="11" font-weight="normal" fill="#555" text-anchor="start" font-family="'JetBrains Mono', monospace">GET /state/core</text>
+<text x="64" y="416" font-size="10" font-weight="bold" fill="#888" text-anchor="start">STATE</text>
+<rect x="62" y="424" width="248" height="24" rx="5" fill="#fff" stroke="#bbb" stroke-width="1"/>
+<text x="72" y="440" font-size="12" font-weight="normal" fill="#222" text-anchor="start" font-family="'JetBrains Mono', monospace">curvature</text>
+<rect x="62" y="453" width="248" height="24" rx="5" fill="#fff" stroke="#bbb" stroke-width="1"/>
+<text x="72" y="469" font-size="12" font-weight="normal" fill="#222" text-anchor="start" font-family="'JetBrains Mono', monospace">spin_rate</text>
+<rect x="62" y="482" width="248" height="24" rx="5" fill="#fff" stroke="#bbb" stroke-width="1"/>
+<text x="72" y="498" font-size="12" font-weight="normal" fill="#222" text-anchor="start" font-family="'JetBrains Mono', monospace">core_integrity</text>
+<rect x="62" y="511" width="248" height="24" rx="5" fill="#fff" stroke="#bbb" stroke-width="1"/>
+<text x="72" y="527" font-size="12" font-weight="normal" fill="#222" text-anchor="start" font-family="'JetBrains Mono', monospace">invariant_set</text>
+<text x="64" y="576" font-size="10" font-weight="bold" fill="#888" text-anchor="start">COMMANDS</text>
+<rect x="62" y="584" width="248" height="34" rx="5" fill="#fff" stroke="#bbb" stroke-width="1"/>
+<text x="72" y="599" font-size="12" font-weight="bold" fill="#222" text-anchor="start" font-family="'JetBrains Mono', monospace">INIT_CORE</text>
+<text x="72" y="613" font-size="10" font-weight="normal" fill="#2f6fbf" text-anchor="start" font-family="'JetBrains Mono', monospace">POST /command/init-core</text>
+<rect x="62" y="624" width="248" height="34" rx="5" fill="#fff" stroke="#bbb" stroke-width="1"/>
+<text x="72" y="639" font-size="12" font-weight="bold" fill="#222" text-anchor="start" font-family="'JetBrains Mono', monospace">LOAD_INVARIANTS</text>
+<text x="72" y="653" font-size="10" font-weight="normal" fill="#2f6fbf" text-anchor="start" font-family="'JetBrains Mono', monospace">POST /command/load-invariants</text>
+<rect x="62" y="664" width="248" height="34" rx="5" fill="#fff" stroke="#bbb" stroke-width="1"/>
+<text x="72" y="679" font-size="12" font-weight="bold" fill="#222" text-anchor="start" font-family="'JetBrains Mono', monospace">SPIN_UP</text>
+<text x="72" y="693" font-size="10" font-weight="normal" fill="#aaa" text-anchor="start" font-style="italic">no endpoint yet</text>
+<rect x="62" y="704" width="248" height="34" rx="5" fill="#fff" stroke="#c0392b" stroke-width="2"/>
+<text x="72" y="719" font-size="12" font-weight="bold" fill="#222" text-anchor="start" font-family="'JetBrains Mono', monospace">STABILIZE_CORE</text>
+<text x="72" y="733" font-size="10" font-weight="normal" fill="#aaa" text-anchor="start" font-style="italic">no endpoint yet</text>
+<rect x="62" y="744" width="248" height="34" rx="5" fill="#fff" stroke="#bbb" stroke-width="1"/>
+<text x="72" y="759" font-size="12" font-weight="bold" fill="#222" text-anchor="start" font-family="'JetBrains Mono', monospace">CHECK_NUCLEUS</text>
+<text x="72" y="773" font-size="10" font-weight="normal" fill="#aaa" text-anchor="start" font-style="italic">no endpoint yet</text>
+<path d="M324,366 L353,366" fill="none" stroke="#555" stroke-width="2" opacity="1" marker-end="url(#ma)"/>
+<rect x="356" y="344" width="272" height="460" rx="10" fill="#fdf3e1" stroke="#b7791f" stroke-width="1.6"/>
+<text x="370" y="372" font-size="17" font-weight="bold" fill="#b7791f" text-anchor="start"><tspan font-family="'DejaVu Sans', 'Segoe UI Symbol', sans-serif">▲</tspan> Apex Engine (7100)</text>
+<text x="370" y="392" font-size="11" font-weight="normal" fill="#555" text-anchor="start" font-family="'JetBrains Mono', monospace">GET /state/apex</text>
+<text x="370" y="416" font-size="10" font-weight="bold" fill="#888" text-anchor="start">STATE</text>
+<rect x="368" y="424" width="248" height="24" rx="5" fill="#fff" stroke="#bbb" stroke-width="1"/>
+<text x="378" y="440" font-size="12" font-weight="normal" fill="#222" text-anchor="start" font-family="'JetBrains Mono', monospace">pulse_strength</text>
+<rect x="368" y="453" width="248" height="24" rx="5" fill="#fff" stroke="#bbb" stroke-width="1"/>
+<text x="378" y="469" font-size="12" font-weight="normal" fill="#222" text-anchor="start" font-family="'JetBrains Mono', monospace">operator_phase</text>
+<rect x="368" y="482" width="248" height="24" rx="5" fill="#fff" stroke="#bbb" stroke-width="1"/>
+<text x="378" y="498" font-size="12" font-weight="normal" fill="#222" text-anchor="start" font-family="'JetBrains Mono', monospace">field_cohesion</text>
+<rect x="368" y="511" width="248" height="24" rx="5" fill="#fff" stroke="#bbb" stroke-width="1"/>
+<text x="378" y="527" font-size="12" font-weight="normal" fill="#222" text-anchor="start" font-family="'JetBrains Mono', monospace">apex_validity</text>
+<text x="370" y="576" font-size="10" font-weight="bold" fill="#888" text-anchor="start">COMMANDS</text>
+<rect x="368" y="584" width="248" height="34" rx="5" fill="#fff" stroke="#bbb" stroke-width="1"/>
+<text x="378" y="599" font-size="12" font-weight="bold" fill="#222" text-anchor="start" font-family="'JetBrains Mono', monospace">PULSE_APEX</text>
+<text x="378" y="613" font-size="10" font-weight="normal" fill="#b7791f" text-anchor="start" font-family="'JetBrains Mono', monospace">POST /command/pulse-apex</text>
+<rect x="368" y="624" width="248" height="34" rx="5" fill="#fff" stroke="#bbb" stroke-width="1"/>
+<text x="378" y="639" font-size="12" font-weight="bold" fill="#222" text-anchor="start" font-family="'JetBrains Mono', monospace">FIELD_UPDATE</text>
+<text x="378" y="653" font-size="10" font-weight="normal" fill="#aaa" text-anchor="start" font-style="italic">no endpoint yet</text>
+<rect x="368" y="664" width="248" height="34" rx="5" fill="#fff" stroke="#bbb" stroke-width="1"/>
+<text x="378" y="679" font-size="12" font-weight="bold" fill="#222" text-anchor="start" font-family="'JetBrains Mono', monospace">ROUTE_SIGNAL</text>
+<text x="378" y="693" font-size="10" font-weight="normal" fill="#aaa" text-anchor="start" font-style="italic">no endpoint yet</text>
+<rect x="368" y="704" width="248" height="34" rx="5" fill="#fff" stroke="#c0392b" stroke-width="2"/>
+<text x="378" y="719" font-size="12" font-weight="bold" fill="#222" text-anchor="start" font-family="'JetBrains Mono', monospace">SYNC_APEX</text>
+<text x="378" y="733" font-size="10" font-weight="normal" fill="#aaa" text-anchor="start" font-style="italic">no endpoint yet</text>
+<rect x="368" y="744" width="248" height="34" rx="5" fill="#fff" stroke="#bbb" stroke-width="1"/>
+<text x="378" y="759" font-size="12" font-weight="bold" fill="#222" text-anchor="start" font-family="'JetBrains Mono', monospace">VALIDATE_OPERATOR</text>
+<text x="378" y="773" font-size="10" font-weight="normal" fill="#aaa" text-anchor="start" font-style="italic">no endpoint yet</text>
+<path d="M630,366 L659,366" fill="none" stroke="#555" stroke-width="2" opacity="1" marker-end="url(#ma)"/>
+<rect x="662" y="344" width="272" height="460" rx="10" fill="#e4f5ea" stroke="#2e8b57" stroke-width="1.6"/>
+<text x="676" y="372" font-size="17" font-weight="bold" fill="#2e8b57" text-anchor="start"><tspan font-family="'DejaVu Sans', 'Segoe UI Symbol', sans-serif">∞</tspan> Geometry (8100)</text>
+<text x="676" y="392" font-size="11" font-weight="normal" fill="#555" text-anchor="start" font-family="'JetBrains Mono', monospace">GET /state/geometry</text>
+<text x="676" y="416" font-size="10" font-weight="bold" fill="#888" text-anchor="start">STATE</text>
+<rect x="674" y="424" width="248" height="24" rx="5" fill="#fff" stroke="#bbb" stroke-width="1"/>
+<text x="684" y="440" font-size="12" font-weight="normal" fill="#222" text-anchor="start" font-family="'JetBrains Mono', monospace">harmonic_profile</text>
+<rect x="674" y="453" width="248" height="24" rx="5" fill="#fff" stroke="#bbb" stroke-width="1"/>
+<text x="684" y="469" font-size="12" font-weight="normal" fill="#222" text-anchor="start" font-family="'JetBrains Mono', monospace">phase_alignment</text>
+<rect x="674" y="482" width="248" height="24" rx="5" fill="#fff" stroke="#bbb" stroke-width="1"/>
+<text x="684" y="498" font-size="12" font-weight="normal" fill="#222" text-anchor="start" font-family="'JetBrains Mono', monospace">geometry_stability</text>
+<rect x="674" y="511" width="248" height="24" rx="5" fill="#fff" stroke="#bbb" stroke-width="1"/>
+<text x="684" y="527" font-size="12" font-weight="normal" fill="#222" text-anchor="start" font-family="'JetBrains Mono', monospace">resonance_load</text>
+<rect x="674" y="540" width="248" height="24" rx="5" fill="#fff" stroke="#bbb" stroke-width="1"/>
+<text x="684" y="556" font-size="12" font-weight="normal" fill="#222" text-anchor="start" font-family="'JetBrains Mono', monospace">identity_cohesion</text>
+<text x="676" y="576" font-size="10" font-weight="bold" fill="#888" text-anchor="start">COMMANDS</text>
+<rect x="674" y="584" width="248" height="34" rx="5" fill="#fff" stroke="#bbb" stroke-width="1"/>
+<text x="684" y="599" font-size="12" font-weight="bold" fill="#222" text-anchor="start" font-family="'JetBrains Mono', monospace">GENERATE_HARMONICS</text>
+<text x="684" y="613" font-size="10" font-weight="normal" fill="#2e8b57" text-anchor="start" font-family="'JetBrains Mono', monospace">POST /command/generate-harmonics</text>
+<rect x="674" y="624" width="248" height="34" rx="5" fill="#fff" stroke="#bbb" stroke-width="1"/>
+<text x="684" y="639" font-size="12" font-weight="bold" fill="#222" text-anchor="start" font-family="'JetBrains Mono', monospace">ECHO_GEOMETRY</text>
+<text x="684" y="653" font-size="10" font-weight="normal" fill="#aaa" text-anchor="start" font-style="italic">no endpoint yet</text>
+<rect x="674" y="664" width="248" height="34" rx="5" fill="#fff" stroke="#bbb" stroke-width="1"/>
+<text x="684" y="679" font-size="12" font-weight="bold" fill="#222" text-anchor="start" font-family="'JetBrains Mono', monospace">PHASE_LOCK</text>
+<text x="684" y="693" font-size="10" font-weight="normal" fill="#aaa" text-anchor="start" font-style="italic">no endpoint yet</text>
+<rect x="674" y="704" width="248" height="34" rx="5" fill="#fff" stroke="#c0392b" stroke-width="2"/>
+<text x="684" y="719" font-size="12" font-weight="bold" fill="#222" text-anchor="start" font-family="'JetBrains Mono', monospace">DAMPEN_WAVES</text>
+<text x="684" y="733" font-size="10" font-weight="normal" fill="#aaa" text-anchor="start" font-style="italic">no endpoint yet</text>
+<rect x="674" y="744" width="248" height="34" rx="5" fill="#fff" stroke="#bbb" stroke-width="1"/>
+<text x="684" y="759" font-size="12" font-weight="bold" fill="#222" text-anchor="start" font-family="'JetBrains Mono', monospace">CHECK_GEOMETRY</text>
+<text x="684" y="773" font-size="10" font-weight="normal" fill="#aaa" text-anchor="start" font-style="italic">no endpoint yet</text>
+<path d="M936,366 L965,366" fill="none" stroke="#555" stroke-width="2" opacity="1" marker-end="url(#ma)"/>
+<rect x="968" y="344" width="272" height="460" rx="10" fill="#fbe8e7" stroke="#c0504d" stroke-width="1.6"/>
+<text x="982" y="372" font-size="17" font-weight="bold" fill="#c0504d" text-anchor="start"><tspan font-family="'DejaVu Sans', 'Segoe UI Symbol', sans-serif">◯</tspan> Shell (8900)</text>
+<text x="982" y="392" font-size="11" font-weight="normal" fill="#555" text-anchor="start" font-family="'JetBrains Mono', monospace">GET /state/shell</text>
+<text x="982" y="416" font-size="10" font-weight="bold" fill="#888" text-anchor="start">STATE</text>
+<rect x="980" y="424" width="248" height="24" rx="5" fill="#fff" stroke="#bbb" stroke-width="1"/>
+<text x="990" y="440" font-size="12" font-weight="normal" fill="#222" text-anchor="start" font-family="'JetBrains Mono', monospace">boundary_pressure</text>
+<rect x="980" y="453" width="248" height="24" rx="5" fill="#fff" stroke="#bbb" stroke-width="1"/>
+<text x="990" y="469" font-size="12" font-weight="normal" fill="#222" text-anchor="start" font-family="'JetBrains Mono', monospace">exposure_level</text>
+<rect x="980" y="482" width="248" height="24" rx="5" fill="#fff" stroke="#bbb" stroke-width="1"/>
+<text x="990" y="498" font-size="12" font-weight="normal" fill="#222" text-anchor="start" font-family="'JetBrains Mono', monospace">interface_status</text>
+<rect x="980" y="511" width="248" height="24" rx="5" fill="#fff" stroke="#bbb" stroke-width="1"/>
+<text x="990" y="527" font-size="12" font-weight="normal" fill="#222" text-anchor="start" font-family="'JetBrains Mono', monospace">shell_integrity</text>
+<text x="982" y="576" font-size="10" font-weight="bold" fill="#888" text-anchor="start">COMMANDS</text>
+<rect x="980" y="584" width="248" height="34" rx="5" fill="#fff" stroke="#bbb" stroke-width="1"/>
+<text x="990" y="599" font-size="12" font-weight="bold" fill="#222" text-anchor="start" font-family="'JetBrains Mono', monospace">EXPOSE_STATE</text>
+<text x="990" y="613" font-size="10" font-weight="normal" fill="#aaa" text-anchor="start" font-style="italic">no endpoint yet</text>
+<rect x="980" y="624" width="248" height="34" rx="5" fill="#fff" stroke="#c0392b" stroke-width="2"/>
+<text x="990" y="639" font-size="12" font-weight="bold" fill="#222" text-anchor="start" font-family="'JetBrains Mono', monospace">SEAL_BOUNDARY</text>
+<text x="990" y="653" font-size="10" font-weight="normal" fill="#c0504d" text-anchor="start" font-family="'JetBrains Mono', monospace">POST /command/seal-boundary</text>
+<rect x="980" y="664" width="248" height="34" rx="5" fill="#fff" stroke="#bbb" stroke-width="1"/>
+<text x="990" y="679" font-size="12" font-weight="bold" fill="#222" text-anchor="start" font-family="'JetBrains Mono', monospace">BREATH_SHELL</text>
+<text x="990" y="693" font-size="10" font-weight="normal" fill="#aaa" text-anchor="start" font-style="italic">no endpoint yet</text>
+<rect x="980" y="704" width="248" height="34" rx="5" fill="#fff" stroke="#bbb" stroke-width="1"/>
+<text x="990" y="719" font-size="12" font-weight="bold" fill="#222" text-anchor="start" font-family="'JetBrains Mono', monospace">INTERFACE_UPDATE</text>
+<text x="990" y="733" font-size="10" font-weight="normal" fill="#aaa" text-anchor="start" font-style="italic">no endpoint yet</text>
+<rect x="980" y="744" width="248" height="34" rx="5" fill="#fff" stroke="#bbb" stroke-width="1"/>
+<text x="990" y="759" font-size="12" font-weight="bold" fill="#222" text-anchor="start" font-family="'JetBrains Mono', monospace">CHECK_BOUNDARY</text>
+<text x="990" y="773" font-size="10" font-weight="normal" fill="#aaa" text-anchor="start" font-style="italic">no endpoint yet</text>
+<path d="M120,236 C120,272.0 41.0,272.0 41.0,302.0 L41.0,486 Q41.0,494 49.0,494 L61,494" fill="none" stroke="#7b4fd0" stroke-width="1.7" opacity="0.9" stroke-dasharray="5 3" marker-end="url(#momega)"/>
+<path d="M210,236 C210,272.0 653,272.0 653,302.0 L653,544 Q653,552 661,552 L673,552" fill="none" stroke="#7b4fd0" stroke-width="1.7" opacity="0.9" stroke-dasharray="5 3" marker-end="url(#momega)"/>
+<path d="M480,236 C480,284.0 339,284.0 339,314.0 L339,486 Q339,494 347,494 L367,494" fill="none" stroke="#0f8b8d" stroke-width="1.7" opacity="0.9" stroke-dasharray="5 3" marker-end="url(#msigma)"/>
+<path d="M570,236 C570,284.0 645,284.0 645,314.0 L645,486 Q645,494 653,494 L673,494" fill="none" stroke="#0f8b8d" stroke-width="1.7" opacity="0.9" stroke-dasharray="5 3" marker-end="url(#msigma)"/>
+<path d="M660,236 C660,284.0 951,284.0 951,314.0 L951,515 Q951,523 959,523 L979,523" fill="none" stroke="#0f8b8d" stroke-width="1.7" opacity="0.9" stroke-dasharray="5 3" marker-end="url(#msigma)"/>
+<path d="M840,236 C840,296.0 331,296.0 331,326.0 L331,457 Q331,465 339,465 L367,465" fill="none" stroke="#d9771b" stroke-width="1.7" opacity="0.9" stroke-dasharray="5 3" marker-end="url(#mphi)"/>
+<path d="M930,236 C930,296.0 637,296.0 637,326.0 L637,457 Q637,465 645,465 L673,465" fill="none" stroke="#d9771b" stroke-width="1.7" opacity="0.9" stroke-dasharray="5 3" marker-end="url(#mphi)"/>
+<path d="M1020,236 C1020,296.0 943,296.0 943,326.0 L943,457 Q943,465 951,465 L979,465" fill="none" stroke="#d9771b" stroke-width="1.7" opacity="0.9" stroke-dasharray="5 3" marker-end="url(#mphi)"/>
+<text x="40" y="842" font-size="11" font-weight="bold" fill="#888" text-anchor="start">DIAGNOSTICS</text>
+<text x="160" y="842" font-size="11" font-weight="normal" fill="#555" text-anchor="start" font-family="'JetBrains Mono', monospace">GET /diagnostics/  ·  POST /override/</text>
+<rect x="50" y="850" width="272" height="92" rx="10" fill="#fff" stroke="#c0392b" stroke-width="1.4" stroke-dasharray="4 3"/>
+<text x="64" y="874" font-size="14" font-weight="bold" fill="#c0392b" text-anchor="start">Core Check</text>
+<text x="64" y="896" font-size="11" font-weight="normal" fill="#222" text-anchor="start" font-family="'JetBrains Mono', monospace">corrective: STABILIZE_CORE</text>
+<text x="64" y="916" font-size="11" font-weight="bold" fill="#7a1f16" text-anchor="start">override: Core Lockdown</text>
+<text x="64" y="932" font-size="10" font-weight="normal" fill="#888" text-anchor="start" font-style="italic">escalates via POST /override/</text>
+<path d="M322,874 L336,874 L336,721 L312,721" fill="none" stroke="#c0392b" stroke-width="1.6" opacity="1" stroke-dasharray="4 3" marker-end="url(#mr)"/>
+<rect x="356" y="850" width="272" height="92" rx="10" fill="#fff" stroke="#c0392b" stroke-width="1.4" stroke-dasharray="4 3"/>
+<text x="370" y="874" font-size="14" font-weight="bold" fill="#c0392b" text-anchor="start">Apex Check</text>
+<text x="370" y="896" font-size="11" font-weight="normal" fill="#222" text-anchor="start" font-family="'JetBrains Mono', monospace">corrective: SYNC_APEX</text>
+<text x="370" y="916" font-size="11" font-weight="bold" fill="#7a1f16" text-anchor="start">override: Apex Freeze</text>
+<text x="370" y="932" font-size="10" font-weight="normal" fill="#888" text-anchor="start" font-style="italic">escalates via POST /override/</text>
+<path d="M628,874 L642,874 L642,721 L618,721" fill="none" stroke="#c0392b" stroke-width="1.6" opacity="1" stroke-dasharray="4 3" marker-end="url(#mr)"/>
+<rect x="662" y="850" width="272" height="92" rx="10" fill="#fff" stroke="#c0392b" stroke-width="1.4" stroke-dasharray="4 3"/>
+<text x="676" y="874" font-size="14" font-weight="bold" fill="#c0392b" text-anchor="start">Harmonic Check</text>
+<text x="676" y="896" font-size="11" font-weight="normal" fill="#222" text-anchor="start" font-family="'JetBrains Mono', monospace">corrective: DAMPEN_WAVES</text>
+<text x="676" y="916" font-size="11" font-weight="bold" fill="#7a1f16" text-anchor="start">override: Harmonic Dampening</text>
+<text x="676" y="932" font-size="10" font-weight="normal" fill="#888" text-anchor="start" font-style="italic">escalates via POST /override/</text>
+<path d="M934,874 L948,874 L948,721 L924,721" fill="none" stroke="#c0392b" stroke-width="1.6" opacity="1" stroke-dasharray="4 3" marker-end="url(#mr)"/>
+<rect x="968" y="850" width="272" height="92" rx="10" fill="#fff" stroke="#c0392b" stroke-width="1.4" stroke-dasharray="4 3"/>
+<text x="982" y="874" font-size="14" font-weight="bold" fill="#c0392b" text-anchor="start">Shell Check</text>
+<text x="982" y="896" font-size="11" font-weight="normal" fill="#222" text-anchor="start" font-family="'JetBrains Mono', monospace">corrective: SEAL_BOUNDARY</text>
+<text x="982" y="916" font-size="11" font-weight="bold" fill="#7a1f16" text-anchor="start">override: Shell HardSeal</text>
+<text x="982" y="932" font-size="10" font-weight="normal" fill="#888" text-anchor="start" font-style="italic">escalates via POST /override/</text>
+<path d="M1240,874 L1254,874 L1254,641 L1230,641" fill="none" stroke="#c0392b" stroke-width="1.6" opacity="1" stroke-dasharray="4 3" marker-end="url(#mr)"/>
+<text x="1290" y="330" font-size="11" font-weight="bold" fill="#888" text-anchor="start">COMMAND MODELS</text>
+<text x="1290" y="346" font-size="11" font-weight="normal" fill="#555" text-anchor="start" font-family="'JetBrains Mono', monospace">POST /command/*</text>
+<rect x="1290" y="360" width="300" height="106" rx="10" fill="#f7f7fb" stroke="#2f6fbf" stroke-width="1.6"/>
+<text x="1304" y="386" font-size="14" font-weight="bold" fill="#2f6fbf" text-anchor="start">ExecuteCommandRequest</text>
+<text x="1304" y="410" font-size="12" font-weight="bold" fill="#222" text-anchor="start" font-family="'JetBrains Mono', monospace">● command</text>
+<text x="1576" y="410" font-size="11" font-weight="normal" fill="#666" text-anchor="end" font-family="'JetBrains Mono', monospace">string</text>
+<text x="1304" y="432" font-size="12" font-weight="normal" fill="#222" text-anchor="start" font-family="'JetBrains Mono', monospace">○ payload</text>
+<text x="1576" y="432" font-size="11" font-weight="normal" fill="#666" text-anchor="end" font-family="'JetBrains Mono', monospace">object</text>
+<text x="1304" y="454" font-size="12" font-weight="bold" fill="#222" text-anchor="start" font-family="'JetBrains Mono', monospace">● timestamp</text>
+<text x="1576" y="454" font-size="11" font-weight="normal" fill="#666" text-anchor="end" font-family="'JetBrains Mono', monospace">date-time</text>
+<path d="M1440.0,468 L1440.0,506" fill="none" stroke="#555" stroke-width="1.6" opacity="1" marker-end="url(#ma)"/>
+<text x="1448.0" y="492" font-size="11" font-weight="normal" fill="#555" text-anchor="start">executes command</text>
+<rect x="1290" y="508" width="300" height="106" rx="10" fill="#f7f7fb" stroke="#2e8b57" stroke-width="1.6"/>
+<text x="1304" y="534" font-size="14" font-weight="bold" fill="#2e8b57" text-anchor="start">ExecuteCommandResponse</text>
+<text x="1304" y="558" font-size="12" font-weight="bold" fill="#222" text-anchor="start" font-family="'JetBrains Mono', monospace">● status</text>
+<text x="1576" y="558" font-size="11" font-weight="normal" fill="#666" text-anchor="end" font-family="'JetBrains Mono', monospace">SUCCESS | FAILED</text>
+<text x="1304" y="580" font-size="12" font-weight="bold" fill="#222" text-anchor="start" font-family="'JetBrains Mono', monospace">● state_delta</text>
+<text x="1576" y="580" font-size="11" font-weight="normal" fill="#666" text-anchor="end" font-family="'JetBrains Mono', monospace">object</text>
+<text x="1304" y="602" font-size="12" font-weight="normal" fill="#222" text-anchor="start" font-family="'JetBrains Mono', monospace">○ diagnostics</text>
+<text x="1576" y="602" font-size="11" font-weight="normal" fill="#666" text-anchor="end" font-family="'JetBrains Mono', monospace">array</text>
+<text x="1290" y="636" font-size="11" font-weight="normal" fill="#777" text-anchor="start">● required   ○ optional</text>
+<path d="M1288,420 L1264,420" fill="none" stroke="#555" stroke-width="1.4" opacity="1" stroke-dasharray="3 3" marker-end="url(#ma)"/>
+<text x="1290" y="674" font-size="11" font-weight="normal" fill="#777" text-anchor="start">The response's diagnostics</text>
+<text x="1290" y="690" font-size="11" font-weight="normal" fill="#777" text-anchor="start">feed the diagnostics row below.</text>
+<line x1="40" y1="1000" x2="74" y2="1000" stroke="#555" stroke-width="2"/>
+<text x="82" y="1004" font-size="12" font-weight="normal" fill="#333" text-anchor="start">layer flow / TUA → TAU</text>
+<line x1="310" y1="1000" x2="344" y2="1000" stroke="#7b4fd0" stroke-width="2" stroke-dasharray="5 3"/>
+<text x="352" y="1004" font-size="12" font-weight="normal" fill="#333" text-anchor="start"><tspan font-family="'DejaVu Sans', 'Segoe UI Symbol', sans-serif">Ω</tspan> dependency</text>
+<line x1="490" y1="1000" x2="524" y2="1000" stroke="#0f8b8d" stroke-width="2" stroke-dasharray="5 3"/>
+<text x="532" y="1004" font-size="12" font-weight="normal" fill="#333" text-anchor="start"><tspan font-family="'DejaVu Sans', 'Segoe UI Symbol', sans-serif">Σ</tspan> dependency</text>
+<line x1="670" y1="1000" x2="704" y2="1000" stroke="#d9771b" stroke-width="2" stroke-dasharray="5 3"/>
+<text x="712" y="1004" font-size="12" font-weight="normal" fill="#333" text-anchor="start"><tspan font-family="'DejaVu Sans', 'Segoe UI Symbol', sans-serif">Φ</tspan> dependency</text>
+<line x1="850" y1="1000" x2="884" y2="1000" stroke="#c0392b" stroke-width="2" stroke-dasharray="4 3"/>
+<text x="892" y="1004" font-size="12" font-weight="normal" fill="#333" text-anchor="start">diagnostic → corrective command (red outline)</text>
+<text x="40" y="1034" font-size="11" font-weight="normal" fill="#777" text-anchor="start">Rules: core_integrity ≥ 0.95 (nominal) · field_cohesion &gt; 0.9 (before routing) · identity_cohesion ≥ geometry_stability · shell_integrity ≥ 0.95 · invariant_set <tspan font-family="'DejaVu Sans', 'Segoe UI Symbol', sans-serif">⊇</tspan> {OMEGA, SIGMA, PHI}</text>
+<metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTpmMTdlZmUxMS1mNDE0LTQzMzAtOWY3My1jZDIwYWI2ZTNhMTEAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaBrSMO4xo6b2NgrFch9DuZoAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDoxOTc2ZmJmNC0xMjMwLTQ1NjEtYTJhYy02OGEzMWUwYzYwNDhscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNo0VeP4evhl4TKjQduuW0vAwAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggWlFpKppsGwsDa3apzo7CrwMQh+XQQJVeML1GmPRLqcKkZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaNrzIhF0qFoT7XwNBETgRDAAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYIDJcMS25m/krnePgEiyNinTN0fgYlGV055q/xa7+zMLJZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GX3lZmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOmYxN2VmZTExLWY0MTQtNDMzMC05ZjczLWNkMjBhYjZlM2ExMS9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOmE2ZWM2OGFhLWMxY2MtNGI1Ny1hY2YwLTQ1OTVhOWYwNzUwMHJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCBaUWkqmmwbCwNrdqnOjsKvAxCH5dBAlV4wvUaY9EupwqJjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFggYvEYtP/ix2w1F3317kbHVu4jXQlIaPnJRwJ3KlEctRuiY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFgg7W0S/1ibqh8KnQOBIEJ1FBkcfEuyhDFpY/BKP4cI38d0Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQDJScMTmzEHF5XcVV/GCwOJ99aEqipMeUhk5oQd8RW80TY5qkdzN3Djj6I+4yKHc+ykpMNKdGdm/sQE7NmJHqXo=</c2pa:manifest></metadata></svg>
