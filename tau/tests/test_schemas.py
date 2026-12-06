@@ -12,7 +12,7 @@ from tau_runtime.validator import validate
 SCHEMAS = TAU / "schemas"
 
 
-@pytest.mark.parametrize("name", ["tau-architecture-v1.0.0.schema.json",
+@pytest.mark.parametrize("name", ["tau.schema.json", "tau-architecture-v1.0.0.schema.json",
                                   "tau-architecture-v1.1.0.schema.json",
                                   "tau-state-v1.1.0.schema.json"])
 def test_schema_files_are_valid_draft_2020_12(name):
@@ -104,4 +104,5 @@ def test_examples_folder_has_no_stray_files():
     assert sorted(p.name for p in EXAMPLES.iterdir()) == sorted([
         "state-alias-mismatch.example.json", "state-missing-invariant.example.json",
         "state-nominal.example.json", "state-violations.example.json",
-        "state-with-invariants.example.json", "tau-v1.0.0.json", "tau-v1.0.0.complete.json"])
+        "state-with-invariants.example.json", "tau-document.example.json", "tau-v1.0.0.json",
+        "tau-v1.0.0.complete.json"])

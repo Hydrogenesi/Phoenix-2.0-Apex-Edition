@@ -127,8 +127,10 @@ def test_rule_c1_applies_in_nominal_context(nominal):
 
 def test_rules_c3_c4_always_apply(nominal):
     rt = TauRuntime(nominal, context="always", enforce_flow=False)
-    assert rt.execute("ECHO_GEOMETRY", {"geometry_stability": 0.99})["diagnostics"][0]["detail"][0].startswith("C3")
-    assert rt.execute("SEAL_BOUNDARY", {"shell_integrity": 0.5})["diagnostics"][0]["detail"][0].startswith("C4")
+    r3 = rt.execute("ECHO_GEOMETRY", {"geometry_stability": 0.99})
+    r4 = rt.execute("SEAL_BOUNDARY", {"shell_integrity": 0.5})
+    assert r3["diagnostics"][0]["detail"][0].startswith("C3")
+    assert r4["diagnostics"][0]["detail"][0].startswith("C4")
 
 
 def test_route_signal_checks_c2_first(nominal):
@@ -277,7 +279,8 @@ def test_save_and_load_round_trip(nominal, tmp_path):
     back = load(path)
     assert back.snapshot() == rt.snapshot()
     # restored runtime continues the flow where it left off, override still engaged
-    assert back.execute("GENERATE_HARMONICS", {"harmonic_profile": [1]})["diagnostics"][0]["error"] == "override"
+    blocked = back.execute("GENERATE_HARMONICS", {"harmonic_profile": [1]})
+    assert blocked["diagnostics"][0]["error"] == "override"
     back.release_override("Harmonic Dampening")
     assert back.execute("GENERATE_HARMONICS", {"harmonic_profile": [1]})["status"] == SUCCESS
     json.loads(path.read_text(encoding="utf-8"))

@@ -1,0 +1,18 @@
+# Pre-commit hooks for the TAU runtime (tau/). Install once: pip install pre-commit && pre-commit install
+# Scoped to tau/ so the rest of the repository is not reformatted.
+files: ^tau/
+exclude: ^tau/(docs/figures/|tools/render_architecture_svg\.py)
+repos:
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.8.0
+    hooks:
+      - id: ruff
+        args: [--config, tau/pyproject.toml]
+
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
+    hooks:
+      - id: check-json
+      - id: check-yaml
+      - id: end-of-file-fixer
+      - id: trailing-whitespace
