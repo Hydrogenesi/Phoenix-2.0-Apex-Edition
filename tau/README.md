@@ -97,7 +97,7 @@ Each call returns an `ExecuteCommandResponse`: `status` (`SUCCESS` or `FAILED`),
 
 | Behaviour | Source |
 |-----------|--------|
-| The Cold Fold is the root beneath TUA. `INIT_CORE` is refused until an attached Cold Fold run shows the fold has formed (a COMPLETE StalledFold step). Nothing from the engine is copied into TAU state; that mapping is not defined yet. | Conductor's decision 2026-12-06; spec section 0 |
+| The Cold Fold is the root beneath TUA. `INIT_CORE` is refused until an attached Cold Fold run shows the fold has formed (a COMPLETE plate 2 StalledFold step, from a real engine run). Tension sets curvature: `INIT_CORE` takes curvature from the engine's tension at the fold step. Band and echo are not mapped yet. Each attachment and the run that opened the gate are recorded in the history. | Conductor's decisions 2026-12-06; spec section 0 |
 | A command sets only its primary variables, with the values in `payload`. The runtime does not compute values. | Command-to-state table (`tau_schema.yaml`) |
 | `LOAD_INVARIANTS` also accepts `invariants` (Ω Σ Φ objects). | `referenced_by: [LOAD_INVARIANTS, invariant_set]` |
 | `CHECK_NUCLEUS`, `CHECK_GEOMETRY`, `CHECK_BOUNDARY` read and change nothing. | Command names; they list variables to check |
