@@ -11,6 +11,10 @@ root:   # decided 2026-12-06: the Cold Fold is the root beneath TUA, not a TAU m
   feeds: core
   gates:
     INIT_CORE: fold formed    # trace has a COMPLETE StalledFold (plate 2) step
+  outputs:
+    tension: "the vacuum, the secreting seal of Infinity's division"   # Conductor, 2026-12-06
+    band: null    # meaning not recorded yet
+    echo: null    # meaning not recorded yet
   output_to_core_mapping: null   # not defined yet; nothing is copied into TAU state
 
 layers:
