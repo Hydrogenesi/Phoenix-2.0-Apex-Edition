@@ -25,6 +25,8 @@ What a command does here is limited to what the schema says:
   HardSeal) refuses write commands on its layer until it is released.
 * The starting state must already pass the schema and the context's rules,
   because every later write is held to the same rules.
+* The Cold Fold is the root beneath TUA: INIT_CORE is refused until a Cold
+  Fold run (``ColdFoldRoot``) shows that the fold has formed.
 * One runtime can be shared between threads: commands, overrides, diagnostics
   and snapshots each run under one lock.
 """
@@ -37,6 +39,7 @@ from typing import Any, Mapping
 
 from jsonschema import Draft202012Validator
 
+from .cold_fold import ColdFoldRoot
 from .spec import load_spec, load_state_schema
 from .state import TauState
 from .validator import CONTEXTS, RULES, is_date_time as _is_date_time
@@ -72,7 +75,7 @@ def diagnose(state: TauState, context: str = "all", engaged_overrides=()) -> lis
 
 class TauRuntime:
     def __init__(self, state: TauState | Mapping[str, Any], *, context: str = "nominal",
-                 enforce_flow: bool = True):
+                 enforce_flow: bool = True, cold_fold: ColdFoldRoot | None = None):
         if context not in CONTEXTS:
             raise ValueError(f"unknown context {context!r}; expected one of {CONTEXTS}")
         self.spec = load_spec()
@@ -86,6 +89,12 @@ class TauRuntime:
         self.engaged_overrides: set[str] = set()
         self.completed: set[str] = set()       # commands that have succeeded at least once
         self.history: list[dict] = []          # one record per command, override and release
+        self.cold_fold = cold_fold             # the Cold Fold run this runtime stands on
+
+    def attach_cold_fold(self, root: ColdFoldRoot) -> None:
+        """Attach the Cold Fold run that INIT_CORE depends on."""
+        with self._lock:
+            self.cold_fold = root
 
     # commands -----------------------------------------------------------
     def handle(self, request: Mapping[str, Any]) -> dict:
@@ -114,6 +123,15 @@ class TauRuntime:
         if cmd is None:
             return self._fail(command, payload, ts, "unknown_command",
                               f"{command} is not a TAU command")
+
+        if command == "INIT_CORE":
+            if self.cold_fold is None:
+                return self._fail(command, payload, ts, "cold_fold",
+                                  "INIT_CORE needs a Cold Fold run in which the fold has formed; "
+                                  "none attached")
+            if not self.cold_fold.fold_formed:
+                return self._fail(command, payload, ts, "cold_fold",
+                                  f"the fold has not formed in Cold Fold run {self.cold_fold.digest[:12]}")
 
         if self.enforce_flow and cmd.predecessor and cmd.predecessor not in self.completed:
             return self._fail(command, payload, ts, "flow",
@@ -186,13 +204,16 @@ class TauRuntime:
                 "state": self.state.to_dict(),
                 "engaged_overrides": sorted(self.engaged_overrides),
                 "completed": sorted(self.completed),
-                "history": copy.deepcopy(self.history)}
+                "history": copy.deepcopy(self.history),
+                "cold_fold": self.cold_fold.to_dict() if self.cold_fold else None}
 
     @classmethod
     def restore(cls, snap: Mapping[str, Any]) -> "TauRuntime":
         if snap.get("tau_runtime_snapshot") != 1:
             raise ValueError("not a TAU runtime snapshot")
-        rt = cls(snap["state"], context=snap["context"], enforce_flow=snap["enforce_flow"])
+        root = snap.get("cold_fold")
+        rt = cls(snap["state"], context=snap["context"], enforce_flow=snap["enforce_flow"],
+                 cold_fold=ColdFoldRoot.from_dict(root) if root else None)
         rt.engaged_overrides = set(snap["engaged_overrides"])
         rt.completed = set(snap["completed"])
         rt.history = copy.deepcopy(list(snap["history"]))

@@ -4,6 +4,25 @@ Status: draft, compiled 2026-12-05 from the Conductor's unified schema analysis.
 Source documents (OneDrive: TUA_Codex_Grade_README, TUA_Hinge_Plate, TAU Engine operator manual, Operator Command Set, motion profile, TUA_Master_Plate_Apex_Sequence, operator-glossary, Dispatch-Grade Summary Table, Triadic operator map, TUA PRE-ALIGNMENT, Hydrogenesis invariant set) were not opened here; this file records the analysis as written.
 Machine-readable copy: `../schemas/tau_schema.yaml`. Unresolved boundaries: `OPEN_ISSUES.md`. In this repository the JSON schemas are in `tau/schemas/`, the OpenAPI file in `tau/openapi/`, the examples in `tau/examples/`, and `validate_tau_state.py` is now `tau_runtime/validator.py` (CLI: `python -m tau_runtime STATE.json`, or `python tools/validate_tau_state.py STATE.json`).
 
+## 0. Root: the Cold Fold (decided 2026-12-06)
+
+The Cold Fold is not a module inside TAU. It is the source underneath the whole stack: "The Actual Universe would not be without the cold fold" (Conductor, 2026-12-06).
+
+```
+Cold Fold (cold-fold-engine/)      root: seam seals → fold forms → vacuum → spin → force on fold → secretion
+    │                              "no secretion, no accretion, no ignition, no universe"
+    ▼
+TUA (Identity Layer)
+    ▼
+TAU Engine (◎ 8800 → ▲ 7100 → ∞ 8100 → ◯ 8900)
+    ▼
+Operator Interface
+```
+
+- The Cold Fold's output feeds the ◎ Inner Torus. `INIT_CORE` is refused until a Cold Fold run shows that the fold has formed.
+- In the runtime, "the fold has formed" means the run's trace has a COMPLETE plate 2 (StalledFold) step, the plate that sets `folded` in the engine. The engine runs unchanged; its trace digest is kept with the runtime.
+- Not defined yet: how the engine's outputs (tension, band, echo) map to the ◎ core variables (curvature, spin_rate, core_integrity, invariant_set). Until that is decided, nothing from the engine is copied into TAU state.
+
 ## 1. Three layers of abstraction
 
 | # | Layer | Role | Defines |
