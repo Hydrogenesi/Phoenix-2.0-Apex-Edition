@@ -21,6 +21,7 @@ Operator Interface
 
 **Alpha and Omega (Conductor, 2026-12-06).** The Cold Fold is the Alpha, the source everything starts from. Ω (Omega) is the identity that persists through the whole chain, from the Cold Fold through TUA and TAU. This is framing only; it changes no schema.
 
+- **Only the secretions link the Cold Fold to TAU (Conductor, 2026-12-06):** "The cold fold secretes the nuclei that form the hydrogen that accretes. Everything is independent from the cold fold. Except for the secretions." TAU does not decide anything about the Cold Fold.
 - The Cold Fold's output feeds the ◎ Inner Torus. `INIT_CORE` is refused until a Cold Fold run shows that the fold has formed.
 - In the runtime, "the fold has formed" means the run's trace has a COMPLETE plate 2 (StalledFold) step, the plate that sets `folded` in the engine. The engine runs unchanged; its trace digest is kept with the runtime.
 - **Tension (Conductor, 2026-12-06):** "the tension is the vacuum, the secreting seal of Infinity's division." In the engine, tension is what the VacuumDynamo plate consumes.
@@ -29,7 +30,7 @@ Operator Interface
 - **"The fold is the tension" (Conductor, 2026-12-06).**
 - **Tension sets curvature (Conductor, 2026-12-06).** `INIT_CORE` takes ◎ curvature from the engine's tension at the step where the fold forms; a payload cannot set a different curvature.
 - **"Curvature is mirrored" (Conductor, 2026-12-06).** Not a flip ("plates don't mirror"): curvature is the same on both sides of the fold, so the runtime reads it once, from the tension at the fold step.
-- **The flip is the division (Conductor, 2026-12-06):** "on the cold side its frozen at half way through the flip, on the elliptic side it gets half way and twist instead of flips." There is no full flip, so curvature stays ≥ 0. Which side a run is on is decided by "cold or hot" (Conductor, 2026-12-06): cold → frozen at the half-flip; hot → elliptic, half-flip then twist. The engine carries no temperature, so how a run is marked cold or hot is not decided yet.
+- **The flip is the division (Conductor, 2026-12-06):** "on the cold side its frozen at half way through the flip, on the elliptic side it gets half way and twist instead of flips." There is no full flip, so curvature stays ≥ 0. Which side a run is on is decided by "cold or hot" (Conductor, 2026-12-06): cold → frozen at the half-flip; hot → elliptic, half-flip then twist. TAU does not decide the side and records no side.
 - Not defined yet: what band and echo map to. Until that is decided, nothing else from the engine is copied into TAU state.
 
 ## 1. Three layers of abstraction
