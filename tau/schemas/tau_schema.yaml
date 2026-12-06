@@ -2,6 +2,17 @@
 # Companion to TAU_UNIFIED_SCHEMA.md. Items marked status: proposed are not decided (see OPEN_ISSUES.md).
 schema_version: 1.1.0  # structure mirrors tau-v1.0.0.json; value constraints in tau-state-v1.1.0.schema.json
 
+root:   # decided 2026-12-06: the Cold Fold is the root beneath TUA, not a TAU module
+  id: COLD_FOLD
+  name: Cold Fold
+  source: cold-fold-engine/   # plate-pipeline engine, run unchanged
+  sequence: [seam seals, fold forms, vacuum, spin, force on fold, secretion]
+  principle: "no secretion, no accretion, no ignition, no universe"
+  feeds: core
+  gates:
+    INIT_CORE: fold formed    # trace has a COMPLETE StalledFold (plate 2) step
+  output_to_core_mapping: null   # not defined yet; nothing is copied into TAU state
+
 layers:
   - id: TUA
     name: TUA
