@@ -90,6 +90,7 @@ class Spec:
     commands: dict[str, Command]
     diagnostics: tuple[Diagnostic, ...]
     overrides: dict[str, str]         # override name -> state key
+    root_gates: tuple[str, ...] = ()  # commands that wait for the Cold Fold (root.gates)
 
 
 @lru_cache(maxsize=1)
@@ -107,7 +108,11 @@ def load_spec() -> Spec:
     overrides = {d.escalation_override: d.layer for d in diags}
     assert set(overrides) == set(raw["overrides"]), "override list and diagnostic table disagree"
     assert set(COMMAND_FLOW) | set(OFF_FLOW) == set(commands), "command flow does not cover the command set"
-    return Spec(str(raw["schema_version"]), layers, commands, diags, overrides)
+    gates = (raw.get("root") or {}).get("gates") or {}
+    for gated, condition in gates.items():
+        assert gated in commands, f"root gate names unknown command {gated}"
+        assert condition == "fold formed", f"unsupported root gate condition {condition!r}"
+    return Spec(str(raw["schema_version"]), layers, commands, diags, overrides, tuple(gates))
 
 
 @lru_cache(maxsize=1)

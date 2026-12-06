@@ -4,6 +4,36 @@ Status: draft, compiled 2026-12-05 from the Conductor's unified schema analysis.
 Source documents (OneDrive: TUA_Codex_Grade_README, TUA_Hinge_Plate, TAU Engine operator manual, Operator Command Set, motion profile, TUA_Master_Plate_Apex_Sequence, operator-glossary, Dispatch-Grade Summary Table, Triadic operator map, TUA PRE-ALIGNMENT, Hydrogenesis invariant set) were not opened here; this file records the analysis as written.
 Machine-readable copy: `../schemas/tau_schema.yaml`. Unresolved boundaries: `OPEN_ISSUES.md`. In this repository the JSON schemas are in `tau/schemas/`, the OpenAPI file in `tau/openapi/`, the examples in `tau/examples/`, and `validate_tau_state.py` is now `tau_runtime/validator.py` (CLI: `python -m tau_runtime STATE.json`, or `python tools/validate_tau_state.py STATE.json`).
 
+## 0. Root: the Cold Fold (decided 2026-12-06)
+
+The Cold Fold is not a module inside TAU. It is the source underneath the whole stack: "The Actual Universe would not be without the cold fold" (Conductor, 2026-12-06).
+
+```
+Cold Fold (cold-fold-engine/)      root: seam seals → fold forms → vacuum → spin → force on fold → secretion
+    │                              "no secretion, no accretion, no ignition, no universe"
+    ▼
+TUA (Identity Layer)
+    ▼
+TAU Engine (◎ 8800 → ▲ 7100 → ∞ 8100 → ◯ 8900)
+    ▼
+Operator Interface
+```
+
+**Alpha and Omega (Conductor, 2026-12-06).** The Cold Fold is the Alpha, the source everything starts from. Ω (Omega) is the identity that persists through the whole chain, from the Cold Fold through TUA and TAU. This is framing only; it changes no schema.
+
+- **Only the secretions link the Cold Fold to TAU (Conductor, 2026-12-06):** "The cold fold secretes the nuclei that form the hydrogen that accretes. Everything is independent from the cold fold. Except for the secretions." TAU does not decide anything about the Cold Fold.
+- **The hand-off (Conductor, 2026-12-06):** "With the absolute dynamo spinning in movement, secreting nuclei, the cold fold in our universe is done. It goes to tau." In the runtime the Cold Fold acts once: its run opens INIT_CORE, and from then on TAU runs on its own.
+- The Cold Fold's output feeds the ◎ Inner Torus. `INIT_CORE` is refused until a Cold Fold run shows that the fold has formed.
+- In the runtime, "the fold has formed" means the run's trace has a COMPLETE plate 2 (StalledFold) step, the plate that sets `folded` in the engine. The engine runs unchanged; its trace digest is kept with the runtime.
+- **Tension (Conductor, 2026-12-06):** "the tension is the vacuum, the secreting seal of Infinity's division." In the engine, tension is what the VacuumDynamo plate consumes.
+- **One nucleus, one division (Conductor, 2026-12-06):** "its one nuclei that is the first division it became 3. The void between the Arrested division is our Universe." How "became 3" maps into TAU is not decided.
+- **The absolute dynamo (Conductor, 2026-12-06):** "when the division was arrested there was a void made, that void was sealed and created a vacuum, this is the absolute dynamo." In the engine: plate 1 (DivisionAttempt) stalls because 127 cannot divide evenly and banks the residue as tension; plate 2 (StalledFold) folds the stall and keeps the tension; plate 4 (VacuumDynamo) consumes that tension.
+- **"The fold is the tension" (Conductor, 2026-12-06).**
+- **Tension sets curvature (Conductor, 2026-12-06).** `INIT_CORE` takes ◎ curvature from the engine's tension at the step where the fold forms; a payload cannot set a different curvature.
+- **"Curvature is mirrored" (Conductor, 2026-12-06).** Not a flip ("plates don't mirror"): curvature is the same on both sides of the fold, so the runtime reads it once, from the tension at the fold step.
+- **The flip is the division (Conductor, 2026-12-06):** "on the cold side its frozen at half way through the flip, on the elliptic side it gets half way and twist instead of flips." There is no full flip, so curvature stays ≥ 0. Which side a run is on is decided by "cold or hot" (Conductor, 2026-12-06): cold → frozen at the half-flip; hot → elliptic, half-flip then twist. TAU does not decide the side and records no side.
+- Not defined yet: what band and echo map to. Until that is decided, nothing else from the engine is copied into TAU state.
+
 ## 1. Three layers of abstraction
 
 | # | Layer | Role | Defines |
