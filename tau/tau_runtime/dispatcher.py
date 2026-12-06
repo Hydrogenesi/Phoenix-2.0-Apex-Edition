@@ -32,7 +32,6 @@ from __future__ import annotations
 
 import copy
 import datetime as _dt
-import re
 import threading
 from typing import Any, Mapping
 
@@ -40,30 +39,13 @@ from jsonschema import Draft202012Validator
 
 from .spec import load_spec, load_state_schema
 from .state import TauState
-from .validator import CONTEXTS, RULES
+from .validator import CONTEXTS, RULES, is_date_time as _is_date_time
 
 SUCCESS, FAILED = "SUCCESS", "FAILED"
 
 
 def _now() -> str:
     return _dt.datetime.now(_dt.timezone.utc).isoformat()
-
-
-_RFC3339 = re.compile(r"(\d{4}-\d{2}-\d{2})[Tt](\d{2}:\d{2}:\d{2})(\.\d+)?([Zz]|[+-]\d{2}:\d{2})")
-
-
-def _is_date_time(value: Any) -> bool:
-    """RFC 3339 date-time with a time zone (the request schema's ``format: date-time``)."""
-    m = _RFC3339.fullmatch(value) if isinstance(value, str) else None
-    if not m:
-        return False
-    try:
-        _dt.datetime.strptime(f"{m[1]}T{m[2]}", "%Y-%m-%dT%H:%M:%S")
-        if m[4] not in "Zz":
-            _dt.datetime.strptime(m[4][1:], "%H:%M")
-    except ValueError:
-        return False
-    return True
 
 
 def diagnose(state: TauState, context: str = "all", engaged_overrides=()) -> list[dict]:

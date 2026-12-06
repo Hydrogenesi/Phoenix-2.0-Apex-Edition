@@ -24,7 +24,8 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
       - run: pip install -e ".[test]"
-      - run: python -m pytest -q
+      - run: ruff check .
+      - run: python -m pytest -q --cov=tau_runtime --cov-report=term
       - run: python -m tau_runtime examples/state-nominal.example.json
       - run: python tools/validate_tau_state.py examples/state-with-invariants.example.json
       - name: built wheel carries the schemas

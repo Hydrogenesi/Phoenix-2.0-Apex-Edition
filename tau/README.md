@@ -17,10 +17,11 @@ TUA (Identity Layer)  →  TAU Engine (Execution Layer)  →  Operator Interface
 
 | Folder | Contents |
 |--------|----------|
-| `schemas/` | `tau-architecture-v1.0.0.schema.json`, `tau-architecture-v1.1.0.schema.json`, `tau-state-v1.1.0.schema.json` (JSON Schema 2020-12), and `tau_schema.yaml` (layers, commands, command-to-variable map, diagnostics, overrides) |
+| `schemas/` | `tau.schema.json` (TAU document: id, timestamp, Ω Σ Φ, lifecycle state, audit trail), `tau-architecture-v1.0.0.schema.json`, `tau-architecture-v1.1.0.schema.json`, `tau-state-v1.1.0.schema.json` (JSON Schema 2020-12), and `tau_schema.yaml` (layers, commands, command-to-variable map, diagnostics, overrides) |
+| `contracts/` | `tau-interface.yaml`, the TAU Interface Contract (recon → maker → executor; Ω required, audit and checkpoint required) |
 | `openapi/` | `tau-openapi-v1.1.0.yaml`, the TAU Runtime Interface (OpenAPI 3.1) |
 | `docs/` | `TAU_UNIFIED_SCHEMA.md` (the specification), `OPEN_ISSUES.md`, `figures/` (SVG and PNG graphs) |
-| `examples/` | the v1.0.0 instance as written and completed, and five example states |
+| `examples/` | the v1.0.0 instance as written and completed, five example states, and `tau-document.example.json` |
 | `tau_runtime/` | the runtime package (a built wheel carries the schemas as `tau_runtime/schemas/`) |
 | `tools/` | `validate_tau_state.py` (same command as before) and `render_architecture_svg.py` |
 | `tests/` | schema and runtime tests |
@@ -45,6 +46,30 @@ python tools/validate_tau_state.py STATE.json --context routing
 
 Contexts: `nominal` (C1, C3, C4, C5), `routing` (C2, C3, C4, C5), `always` (C3, C4, C5), `all` (C1 to C5, the default).
 Output is the same as the earlier `validate_tau_state.py`; `always` is the one addition, so the runtime can apply only the rules marked "always".
+
+## Validate a TAU document
+
+`schemas/tau.schema.json` describes one TAU document: `version`, `id` (UUID), `timestamp`,
+`omega`, `sigma`, `phi`, a lifecycle `state` (initialized, validated, executing, persisted,
+archived) and an optional `auditTrail`. Ω Σ Φ point to the agreed invariant objects in the
+state schema (Conductor's decision 2026-12-06), so Σ and Φ keep their ranges.
+
+```python
+from tau_runtime import document_errors
+document_errors(json.load(open("examples/tau-document.example.json")))   # []
+```
+
+`document_errors` also checks the `uuid` and `date-time` formats, which jsonschema skips by default.
+The runtime does not yet produce these documents or move them through the lifecycle states;
+how runtime commands map to those states is not defined.
+
+## Lint and pre-commit
+
+```bash
+ruff check .                                   # config in pyproject.toml
+python -m pytest -q --cov=tau_runtime          # coverage
+pip install pre-commit && pre-commit install   # from the repository root; hooks run on tau/ only
+```
 
 ## Run commands
 
