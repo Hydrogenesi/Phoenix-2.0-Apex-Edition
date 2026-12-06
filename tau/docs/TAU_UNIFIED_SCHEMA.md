@@ -22,6 +22,7 @@ Operator Interface
 **Alpha and Omega (Conductor, 2026-12-06).** The Cold Fold is the Alpha, the source everything starts from. Ω (Omega) is the identity that persists through the whole chain, from the Cold Fold through TUA and TAU. This is framing only; it changes no schema.
 
 - **Only the secretions link the Cold Fold to TAU (Conductor, 2026-12-06):** "The cold fold secretes the nuclei that form the hydrogen that accretes. Everything is independent from the cold fold. Except for the secretions." TAU does not decide anything about the Cold Fold.
+- **The hand-off (Conductor, 2026-12-06):** "With the absolute dynamo spinning in movement, secreting nuclei, the cold fold in our universe is done. It goes to tau." In the runtime the Cold Fold acts once: its run opens INIT_CORE, and from then on TAU runs on its own.
 - The Cold Fold's output feeds the ◎ Inner Torus. `INIT_CORE` is refused until a Cold Fold run shows that the fold has formed.
 - In the runtime, "the fold has formed" means the run's trace has a COMPLETE plate 2 (StalledFold) step, the plate that sets `folded` in the engine. The engine runs unchanged; its trace digest is kept with the runtime.
 - **Tension (Conductor, 2026-12-06):** "the tension is the vacuum, the secreting seal of Infinity's division." In the engine, tension is what the VacuumDynamo plate consumes.
