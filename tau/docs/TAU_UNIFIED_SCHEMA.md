@@ -19,6 +19,8 @@ TAU Engine (◎ 8800 → ▲ 7100 → ∞ 8100 → ◯ 8900)
 Operator Interface
 ```
 
+**Alpha and Omega (Conductor, 2026-12-06).** The Cold Fold is the Alpha, the source everything starts from. Ω (Omega) is the identity that persists through the whole chain, from the Cold Fold through TUA and TAU. This is framing only; it changes no schema.
+
 - The Cold Fold's output feeds the ◎ Inner Torus. `INIT_CORE` is refused until a Cold Fold run shows that the fold has formed.
 - In the runtime, "the fold has formed" means the run's trace has a COMPLETE plate 2 (StalledFold) step, the plate that sets `folded` in the engine. The engine runs unchanged; its trace digest is kept with the runtime.
 - Not defined yet: how the engine's outputs (tension, band, echo) map to the ◎ core variables (curvature, spin_rate, core_integrity, invariant_set). Until that is decided, nothing from the engine is copied into TAU state.
