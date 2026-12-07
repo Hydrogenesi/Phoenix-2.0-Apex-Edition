@@ -95,7 +95,9 @@ def test_snapshot_from_before_the_root_has_none(nominal):
 
 def test_spec_declares_the_gate_and_the_mapping():
     from tau_runtime import load_spec
-    assert load_spec().root_gates == ("INIT_CORE",)
+    spec = load_spec()
+    assert spec.root_gates == ("INIT_CORE",)
+    assert spec.root_handoff == (("tension", "curvature"), ("echo", "spin_rate"))
 
 
 def test_tension_at_the_fold_step_is_recorded(root):
@@ -107,7 +109,8 @@ def test_init_core_takes_curvature_from_tension(nominal, root):
     r = rt.execute("INIT_CORE", {"core_integrity": 0.99})
     assert r["status"] == SUCCESS
     assert rt.state.get("core", "curvature") == root.tension_at_fold
-    assert r["diagnostics"] == [{"cold_fold": root.digest, "curvature_from_tension": 1}]
+    assert r["diagnostics"] == [{"cold_fold": root.digest, "curvature_from_tension": 1,
+                                 "spin_rate_from_echo": 1}]
 
 
 def test_payload_cannot_override_curvature(nominal, root):
@@ -122,6 +125,47 @@ def test_later_core_commands_still_set_curvature(nominal, root):
     rt = TauRuntime(nominal, cold_fold=root, enforce_flow=False)
     rt.execute("INIT_CORE", {"core_integrity": 0.99})
     assert rt.execute("STABILIZE_CORE", {"curvature": 1.4})["status"] == SUCCESS
+
+
+# --- echo sets spin_rate (Conductor, 2026-12-07) -------------------------------
+
+def test_echo_at_the_fold_step_is_recorded(root):
+    assert root.echo_at_fold == 1
+
+
+def test_init_core_takes_spin_rate_from_echo(nominal, root):
+    rt = TauRuntime(nominal, cold_fold=root)
+    assert rt.execute("INIT_CORE", {"core_integrity": 0.99})["status"] == SUCCESS
+    assert rt.state.get("core", "spin_rate") == root.echo_at_fold
+
+
+def test_payload_cannot_override_spin_rate_at_the_handoff(nominal, root):
+    rt = TauRuntime(nominal, cold_fold=root)
+    r = rt.execute("INIT_CORE", {"spin_rate": 9.0, "core_integrity": 0.99})
+    assert r["status"] == FAILED and "comes from the Cold Fold echo" in r["diagnostics"][0]["detail"]
+    assert rt.state.get("core", "spin_rate") == 3.0
+    assert rt.execute("INIT_CORE", {"spin_rate": 1, "core_integrity": 0.99})["status"] == SUCCESS
+
+
+def test_spin_up_still_changes_spin_rate_after_the_handoff(nominal, root):
+    rt = TauRuntime(nominal, cold_fold=root, enforce_flow=False)
+    rt.execute("INIT_CORE", {"core_integrity": 0.99})
+    assert rt.execute("SPIN_UP", {"spin_rate": 4.0})["status"] == SUCCESS
+    assert rt.state.get("core", "spin_rate") == 4.0
+
+
+def test_root_saved_before_echo_handoff_still_restores(root):
+    old = root.to_dict()
+    del old["echo_at_fold"]
+    assert ColdFoldRoot.from_dict(old) == root
+    old["tension_at_fold"] = 7
+    with pytest.raises(ValueError):
+        ColdFoldRoot.from_dict(old)
+
+
+def test_root_with_unknown_fields_is_refused(root):
+    with pytest.raises(ValueError, match="unknown fields"):
+        ColdFoldRoot.from_dict({**root.to_dict(), "band_at_fold": "HA-2"})
 
 
 # --- the gate needs a real run ------------------------------------------------

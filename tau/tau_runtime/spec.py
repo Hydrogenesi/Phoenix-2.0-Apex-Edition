@@ -91,6 +91,9 @@ class Spec:
     diagnostics: tuple[Diagnostic, ...]
     overrides: dict[str, str]         # override name -> state key
     root_gates: tuple[str, ...] = ()  # commands that wait for the Cold Fold (root.gates)
+    # Cold Fold output -> ◎ core variable, handed over once at INIT_CORE
+    # (root.output_to_core_mapping; null entries are not mapped yet)
+    root_handoff: tuple[tuple[str, str], ...] = ()
 
 
 @lru_cache(maxsize=1)
@@ -112,7 +115,12 @@ def load_spec() -> Spec:
     for gated, condition in gates.items():
         assert gated in commands, f"root gate names unknown command {gated}"
         assert condition == "fold formed", f"unsupported root gate condition {condition!r}"
-    return Spec(str(raw["schema_version"]), layers, commands, diags, overrides, tuple(gates))
+    mapping = (raw.get("root") or {}).get("output_to_core_mapping") or {}
+    handoff = tuple((out, var) for out, var in mapping.items() if var is not None)
+    for out, var in handoff:
+        assert var in layers["core"]["state"], f"root output {out} maps to unknown core variable {var}"
+    assert len({var for _, var in handoff}) == len(handoff), "two root outputs map to one core variable"
+    return Spec(str(raw["schema_version"]), layers, commands, diags, overrides, tuple(gates), handoff)
 
 
 @lru_cache(maxsize=1)

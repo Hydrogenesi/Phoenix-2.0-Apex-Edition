@@ -32,7 +32,8 @@ Operator Interface
 - **Tension sets curvature (Conductor, 2026-12-06).** `INIT_CORE` takes ◎ curvature from the engine's tension at the step where the fold forms; a payload cannot set a different curvature.
 - **"Curvature is mirrored" (Conductor, 2026-12-06).** Not a flip ("plates don't mirror"): curvature is the same on both sides of the fold, so the runtime reads it once, from the tension at the fold step.
 - **The flip is the division (Conductor, 2026-12-06):** "on the cold side its frozen at half way through the flip, on the elliptic side it gets half way and twist instead of flips." There is no full flip, so curvature stays ≥ 0. Which side a run is on is decided by "cold or hot" (Conductor, 2026-12-06): cold → frozen at the half-flip; hot → elliptic, half-flip then twist. TAU does not decide the side and records no side.
-- Not defined yet: what band and echo map to. Until that is decided, nothing else from the engine is copied into TAU state.
+- **Echo sets spin_rate (Conductor, 2026-12-07).** Echo is the count the vacuum dynamo (plate 4) makes from tension; the sequence has the vacuum creating spin. `INIT_CORE` takes ◎ spin_rate from the engine's echo at the fold step (1, "point", in the default run), once, at the hand-off. A payload cannot set a different spin_rate there; `SPIN_UP` can still change it afterwards.
+- Not defined yet: what band maps to. Until that is decided, nothing else from the engine is copied into TAU state.
 
 ## 1. Three layers of abstraction
 
