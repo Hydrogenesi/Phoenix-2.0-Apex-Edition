@@ -68,15 +68,20 @@ class ColdFoldRoot:
     sealed: bool
     # Added 2026-12-07 with defaults, after the original fields, so the earlier
     # constructor shape still works.
+    echo_at_fold: int | None = None   # engine echo at the fold step: the starting value, before the
+                                      # dynamo runs. Recorded only; not handed over (Conductor,
+                                      # 2026-12-07: "After dynamo spins")
+    band_at_fold: str | None = None   # engine band rung at the fold step, e.g. HA-2; recorded only,
+                                      # sets no core variable (Conductor, 2026-12-07)
     dynamo_step: int | None = None        # trace index of the first COMPLETE VacuumDynamo step
     echo_after_dynamo: int | None = None  # engine echo at that step; sets ◎ spin_rate ("After dynamo
                                           # spins", Conductor, 2026-12-07)
-    band_at_fold: str | None = None   # engine band rung at the fold step, e.g. HA-2; recorded only,
-                                      # sets no core variable (Conductor, 2026-12-07)
     # True only for roots built from a real engine trace (``from_trace``, ``run``)
-    # or re-proved by re-running the engine (``from_dict``). A root built by hand
-    # is not backed by a run, and the runtime will not open the gate for it.
-    backed_by_run: bool = field(default=False, compare=False, repr=False)
+    # or re-proved by re-running the engine (``from_dict``). It is not a constructor
+    # argument, so a root built by hand or copied with ``dataclasses.replace`` (even
+    # from a genuine root) is not backed by a run, and the runtime will not open the
+    # gate for it.
+    backed_by_run: bool = field(default=False, init=False, compare=False, repr=False)
 
     @classmethod
     def from_trace(cls, trace: Any) -> "ColdFoldRoot":
@@ -96,16 +101,21 @@ class ColdFoldRoot:
         return cls(engine_version=cf.__version__, digest=trace.digest(), steps=len(trace),
                    fold_formed=fold is not None, fold_step=fold_step,
                    tension_at_fold=fold.state.tension if fold else None,
+                   echo_at_fold=fold.state.echo if fold else None,
                    dynamo_step=dynamo.index if dynamo else None,
                    echo_after_dynamo=dynamo.state.echo if dynamo else None,
                    band_at_fold=fold.state.band_id if fold else None,
                    final_status=trace.records[-1].status.value, final_band=final.band_id,
-                   sealed=final.sealed, backed_by_run=True)
+                   sealed=final.sealed)._backed()
 
     @classmethod
     def run(cls, **engine_kwargs: Any) -> "ColdFoldRoot":
         """Run the plate pipeline (``CosmogenicEngine().run()``) and keep the result."""
         return cls.from_trace(_engine().CosmogenicEngine(**engine_kwargs).run())
+
+    def _backed(self) -> "ColdFoldRoot":
+        object.__setattr__(self, "backed_by_run", True)
+        return self
 
     def handoff_value(self, output: str) -> Any:
         """The value this run hands to TAU for one Cold Fold output (HANDOFF_FIELDS)."""
@@ -124,10 +134,6 @@ class ColdFoldRoot:
         same record and digest. A record that does not match is refused.
         """
         saved = dict(data)
-        # Format 3 records (2026-12-07, before "After dynamo spins") carried the
-        # fold-step echo as echo_at_fold. It is no longer handed over; the fresh
-        # run supplies echo_after_dynamo.
-        saved.pop("echo_at_fold", None)
         rerun = cls.run()
         fresh = rerun.to_dict()
         unknown = set(saved) - set(fresh)
@@ -135,7 +141,7 @@ class ColdFoldRoot:
             raise ValueError(f"saved Cold Fold record has unknown fields {sorted(unknown)}")
         # Records saved before these fields existed (2026-12-07) lack them; every
         # field they do carry must still match the fresh run.
-        for added in ("dynamo_step", "echo_after_dynamo", "band_at_fold"):
+        for added in ("echo_at_fold", "band_at_fold", "dynamo_step", "echo_after_dynamo"):
             saved.setdefault(added, fresh[added])
         claimed = cls(**saved)
         if claimed != rerun:
