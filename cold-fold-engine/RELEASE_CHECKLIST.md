@@ -123,6 +123,9 @@ commit SHA.
      -o cold-fold-engine-v7.2.0.zip "$RELEASE_SHA:cold-fold-engine"
    ```
 
+   The `cold-fold-dist` artifact of that run also holds `manifest.json`, the
+   SHA-256 and size of each built file, if you want to attach it to the release.
+
 3. Upload the zip as a **New version** of the existing Zenodo record, so every
    version stays under one main DOI. Fill in the version, paste the release
    notes, and put the commit SHA in the description. A Zenodo record can't be

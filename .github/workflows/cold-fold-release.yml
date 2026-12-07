@@ -1,7 +1,8 @@
 name: cold-fold release check
 # Builds the package and tests the built wheel -- the artifact users install.
-# The built wheel and sdist are kept as a workflow artifact (cold-fold-dist) on
-# one job, downloadable from the run page. Nothing is published to PyPI;
+# The built wheel and sdist, with their manifest, are kept as a workflow
+# artifact (cold-fold-dist) on one job. Every job also keeps its result files
+# (cold-fold-reports-*), even when a check fails. Nothing is published to PyPI;
 # that is a separate, later step.
 on:
   push:
@@ -33,6 +34,9 @@ jobs:
       # Build first, then validate the metadata.
       - run: python -m build --outdir dist .
       - run: twine check --strict dist/*
+      # Record each built file's SHA-256 and size, before anything else touches dist/.
+      - name: Generate artifact manifest
+        run: python ci/generate_manifest.py dist --out "$RUNNER_TEMP/reports/manifest.json" --commit "$GITHUB_SHA"
       # Install the wheel into a clean venv.
       - name: Install built wheel
         run: |
@@ -66,8 +70,35 @@ jobs:
       - name: Examples run against built wheel
         run: |
           for f in examples/0*.py; do echo "== $f"; python -I "$f"; done
+      # The checks below each write a result file before exiting, and run even
+      # when an earlier step failed, so every result is recorded.
+      - name: Verify artifact manifest
+        if: ${{ !cancelled() }}
+        run: |
+          python ci/verify_manifest.py "$RUNNER_TEMP/reports/manifest.json" --dir dist \
+            --expect-version "$(python -c "import json; print(json.load(open('ci/golden.json'))['version'])")" \
+            --report "$RUNNER_TEMP/reports/manifest_verification.json"
       - name: Reference digests reproduce
-        run: python -I ci/verify_run.py
+        if: ${{ !cancelled() }}
+        run: python -I ci/verify_run.py --report "$RUNNER_TEMP/reports/digest_verification.json"
+      - name: Merge gate
+        if: ${{ !cancelled() }}
+        run: |
+          python ci/merge_gate.py \
+            "$RUNNER_TEMP/reports/manifest_verification.json" \
+            "$RUNNER_TEMP/reports/digest_verification.json" \
+            --out "$RUNNER_TEMP/reports/merge_gate_result.json"
+      - name: Keep result files
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f  # v6.0.0
+        with:
+          name: cold-fold-reports-${{ matrix.os }}-py${{ matrix.python-version }}
+          path: ${{ runner.temp }}/reports/
+          if-no-files-found: warn
+      # The manifest goes in only after it has been checked against dist/.
+      - name: Add manifest to dist
+        if: matrix.os == 'ubuntu-latest' && matrix.python-version == '3.14'
+        run: cp "$RUNNER_TEMP/reports/manifest.json" dist/manifest.json
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f  # v6.0.0
         if: matrix.os == 'ubuntu-latest' && matrix.python-version == '3.14'
         with:
