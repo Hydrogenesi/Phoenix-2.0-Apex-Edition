@@ -98,6 +98,7 @@ def test_spec_declares_the_gate_and_the_mapping():
     spec = load_spec()
     assert spec.root_gates == ("INIT_CORE",)
     assert spec.root_handoff == (("tension", "curvature"), ("echo", "spin_rate"))
+    assert spec.root_recorded == ("band",)
 
 
 def test_tension_at_the_fold_step_is_recorded(root):
@@ -110,7 +111,7 @@ def test_init_core_takes_curvature_from_tension(nominal, root):
     assert r["status"] == SUCCESS
     assert rt.state.get("core", "curvature") == root.tension_at_fold
     assert r["diagnostics"] == [{"cold_fold": root.digest, "curvature_from_tension": 1,
-                                 "spin_rate_from_echo": 1}]
+                                 "spin_rate_from_echo": 1, "band_at_fold": "HA-2"}]
 
 
 def test_payload_cannot_override_curvature(nominal, root):
@@ -156,7 +157,7 @@ def test_spin_up_still_changes_spin_rate_after_the_handoff(nominal, root):
 
 def test_root_saved_before_echo_handoff_still_restores(root):
     old = root.to_dict()
-    del old["echo_at_fold"]
+    del old["echo_at_fold"], old["band_at_fold"]
     assert ColdFoldRoot.from_dict(old) == root
     old["tension_at_fold"] = 7
     with pytest.raises(ValueError):
@@ -165,7 +166,22 @@ def test_root_saved_before_echo_handoff_still_restores(root):
 
 def test_root_with_unknown_fields_is_refused(root):
     with pytest.raises(ValueError, match="unknown fields"):
-        ColdFoldRoot.from_dict({**root.to_dict(), "band_at_fold": "HA-2"})
+        ColdFoldRoot.from_dict({**root.to_dict(), "spin_at_fold": 1})
+
+
+# --- band is recorded, not mapped (Conductor, 2026-12-07) --------------------
+
+def test_band_at_the_fold_step_is_recorded(root):
+    assert root.band_at_fold == "HA-2"
+
+
+def test_band_touches_no_core_variable(nominal, root):
+    rt = TauRuntime(nominal, cold_fold=root)
+    before = rt.state.layer("core")
+    r = rt.execute("INIT_CORE", {"core_integrity": before["core_integrity"]})
+    assert r["status"] == SUCCESS and r["diagnostics"][0]["band_at_fold"] == "HA-2"
+    assert set(r["state_delta"]["core"]) == {"curvature", "spin_rate"}
+    assert rt.state.get("core", "invariant_set") == before["invariant_set"]
 
 
 # --- the gate needs a real run ------------------------------------------------

@@ -16,8 +16,10 @@ Tension is the vacuum, the secreting seal of Infinity's division, and it sets
 ◎ curvature (Conductor, 2026-12-06). INIT_CORE takes curvature from the
 engine's tension at the step where the fold forms. Echo, the count the
 vacuum dynamo makes from tension, sets ◎ spin_rate the same way, once, at the
-fold step (Conductor, 2026-12-07: the vacuum creates spin). Band has no
-mapping yet, so nothing else from the engine is carried into TAU state.
+fold step (Conductor, 2026-12-07: the vacuum creates spin). Band, the rung
+on the HA-0..HA-8 ladder, is recorded at the fold step and handed over in
+INIT_CORE's record, but it sets no core variable (Conductor, 2026-12-07).
+Nothing else from the engine is carried into TAU state.
 
 The engine is run unchanged. Its trace digest is kept, so a saved runtime can
 prove which Cold Fold run it stands on.
@@ -51,6 +53,8 @@ class ColdFoldRoot:
     fold_step: int | None     # trace index of the first COMPLETE StalledFold step
     tension_at_fold: int | None   # engine tension at that step; sets ◎ curvature (Conductor, 2026-12-06)
     echo_at_fold: int | None      # engine echo at that step; sets ◎ spin_rate (Conductor, 2026-12-07)
+    band_at_fold: str | None      # engine band rung at that step, e.g. HA-2; recorded only, sets no
+                                  # core variable (Conductor, 2026-12-07)
     final_status: str         # status of the last trace record
     final_band: str           # e.g. HA-8
     sealed: bool
@@ -74,6 +78,7 @@ class ColdFoldRoot:
                    fold_formed=fold is not None, fold_step=fold_step,
                    tension_at_fold=fold.state.tension if fold else None,
                    echo_at_fold=fold.state.echo if fold else None,
+                   band_at_fold=fold.state.band_id if fold else None,
                    final_status=trace.records[-1].status.value, final_band=final.band_id,
                    sealed=final.sealed, backed_by_run=True)
 
@@ -100,9 +105,10 @@ class ColdFoldRoot:
         unknown = set(saved) - set(fresh)
         if unknown:
             raise ValueError(f"saved Cold Fold record has unknown fields {sorted(unknown)}")
-        # Records saved before echo was handed over (2026-12-07) have no echo_at_fold;
-        # every field they do carry must still match the fresh run.
-        saved.setdefault("echo_at_fold", fresh["echo_at_fold"])
+        # Records saved before echo and band were handed over (2026-12-07) have no
+        # echo_at_fold or band_at_fold; every field they do carry must still match.
+        for added in ("echo_at_fold", "band_at_fold"):
+            saved.setdefault(added, fresh[added])
         claimed = cls(**saved)
         if claimed != rerun:
             raise ValueError(f"saved Cold Fold run {claimed.digest[:12]} does not match a fresh "
