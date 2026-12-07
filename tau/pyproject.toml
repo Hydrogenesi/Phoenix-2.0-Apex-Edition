@@ -8,7 +8,7 @@ version = "0.1.0"
 description = "TAU Engine runtime: state model, command dispatcher, diagnostics and persistence on the TAU v1.1.0 schemas"
 readme = "README.md"
 license = { text = "MIT" }
-authors = [{ name = "James Stanley" }]
+authors = [{ name = "James Paul Stanley Jr." }]
 requires-python = ">=3.10"
 # cold-fold-engine is not on PyPI: install it from ../cold-fold-engine first (see README).
 dependencies = ["jsonschema>=4.18", "referencing>=0.28", "PyYAML>=6", "cold-fold-engine>=7.1"]

@@ -7,8 +7,8 @@ tags:
   - reproducibility
   - design by contract
 authors:
-  - name: 'James Stanley'
-    orcid: '[ORCID]'
+  - name: 'James Paul Stanley Jr.'
+    orcid: '0000-0003-1898-6907'
     affiliation: 1
 affiliations:
   - name: Independent Researcher, United States

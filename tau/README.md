@@ -125,4 +125,4 @@ Both runtime choices are decided (2026-12-07): an engaged override blocks writes
 
 ## License
 
-MIT, James Stanley. See [`../LICENSE`](../LICENSE).
+MIT, James Paul Stanley Jr. See [`../LICENSE`](../LICENSE).

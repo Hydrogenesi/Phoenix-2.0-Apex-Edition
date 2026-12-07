@@ -8,7 +8,7 @@ version = "0.1.0"
 description = "Phoenix 2.0 Apex Edition (the Cold Fold Engine is packaged separately in cold-fold-engine/)"
 readme = "README.md"
 license = { text = "MIT" }
-authors = [{ name = "James Stanley" }]
+authors = [{ name = "James Paul Stanley Jr." }]
 requires-python = ">=3.13"
 dependencies = ["numpy", "scipy"]
 

@@ -6,6 +6,8 @@ date-released: 2026-10-18
 license: MIT
 repository-code: "https://github.com/Hydrogenesi/Phoenix-2.0-Apex-Edition/tree/main/cold-fold-engine"
 authors:
-  - name: "James Stanley"
-    orcid: "https://orcid.org/[ORCID]"
+  - family-names: Stanley
+    given-names: James Paul
+    name-suffix: Jr.
+    orcid: "https://orcid.org/0000-0003-1898-6907"
 keywords: [deterministic systems, finite-state machines, reproducibility, design by contract, Cold Fold]

@@ -7,8 +7,8 @@ tags:
   - theory testing
   - verification
 authors:
-  - name: James Stanley
-    orcid: 0000-0000-0000-0000   # [FILL] your ORCID iD (free at orcid.org) — JOSS strongly expects one
+  - name: James Paul Stanley Jr.
+    orcid: 0000-0003-1898-6907
     affiliation: 1
 affiliations:
   - name: Independent Researcher, United States   # [CONFIRM] city/state if you want it shown

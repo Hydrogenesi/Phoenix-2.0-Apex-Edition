@@ -4,7 +4,7 @@ Checked 27 November 2026; engine, tests and paper rows updated 29 November 2026 
 
 | Requirement | Status | Notes |
 |---|---|---|
-| OSI license | ✅ | MIT, © 2026 James Stanley |
+| OSI license | ✅ | MIT, © 2026 James Paul Stanley Jr. |
 | **Public for 6+ months** | ✅ | Public since 3 Feb 2026 (almost 10 months) |
 | Active development across that period | ⚠️ | 249 commits, but no commits in April or August 2026. Keep committing regularly from now on |
 | Automated tests + CI | ✅ | 89 pass, 9 strict xfails; CI on Linux and Windows |
