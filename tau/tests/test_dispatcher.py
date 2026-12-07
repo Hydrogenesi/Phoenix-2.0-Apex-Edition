@@ -317,3 +317,43 @@ def test_concurrent_commands_are_all_recorded(nominal):
     assert all(h["status"] == SUCCESS for h in rt.history)
     last = rt.history[-1]["payload"]["pulse_strength"]
     assert rt.state.get("apex_engine", "pulse_strength") == last
+
+
+# Conductor's decision 2026-12-07: diagnostic <-> layer <-> C-rule, checked in CI.
+def test_every_c_rule_is_bound_or_listed_with_a_reason():
+    from tau_runtime.spec import check_rule_binding, load_spec
+    from tau_runtime.validator import RULES
+    spec = load_spec()
+    bound = {r: d.name for d in spec.diagnostics for r in d.rules}
+    assert bound == {"C1": "Core Check", "C2": "Apex Check", "C3": "Harmonic Check", "C4": "Shell Check"}
+    assert dict(spec.unbound_rules).keys() == {"C5"}
+    check_rule_binding(spec.diagnostics, dict(spec.unbound_rules), RULES)   # does not raise
+
+
+def test_rule_binding_check_rejects_gaps_and_wrong_layers():
+    import pytest
+    from tau_runtime.spec import Diagnostic, check_rule_binding
+    from tau_runtime.validator import RULES
+    ok = (Diagnostic("Core Check", "core", "STABILIZE_CORE", "Core Lockdown", ("C1",)),
+          Diagnostic("Apex Check", "apex_engine", "SYNC_APEX", "Apex Freeze", ("C2",)),
+          Diagnostic("Harmonic Check", "geometry", "DAMPEN_WAVES", "Harmonic Dampening", ("C3",)),
+          Diagnostic("Shell Check", "shell", "SEAL_BOUNDARY", "Shell HardSeal", ("C4",)))
+    check_rule_binding(ok, {"C5": "spans two layers"}, RULES)
+    with pytest.raises(AssertionError, match="no diagnostic and no recorded reason"):
+        check_rule_binding(ok, {}, RULES)                                   # C5 forgotten
+    wrong = (Diagnostic("Core Check", "core", "STABILIZE_CORE", "Core Lockdown", ("C1", "C4")),) + ok[1:3]
+    with pytest.raises(AssertionError, match="cannot own C4"):
+        check_rule_binding(wrong, {"C5": "x"}, RULES)                       # rule on another layer
+    with pytest.raises(AssertionError, match="more than one diagnostic"):
+        check_rule_binding(ok + (Diagnostic("Extra", "core", "X", "Y", ("C1",)),), {"C5": "x"}, RULES)
+    with pytest.raises(AssertionError, match="needs a reason"):
+        check_rule_binding(ok, {"C5": ""}, RULES)
+
+
+def test_override_leaves_checks_diagnostics_and_other_layers_running(nominal):
+    rt = rt_with_root(nominal, enforce_flow=False)
+    rt.engage_override("Core Lockdown")
+    assert rt.execute("CHECK_NUCLEUS")["status"] == SUCCESS                # read-only check
+    assert len(rt.run_diagnostics()) == 4                                  # diagnostics
+    assert rt.execute("PULSE_APEX", {"pulse_strength": 0.5})["status"] == SUCCESS   # other layer
+    assert rt.execute("SPIN_UP", {"spin_rate": 5.0})["status"] == FAILED   # own-layer write

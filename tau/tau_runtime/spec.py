@@ -81,6 +81,7 @@ class Diagnostic:
     layer: str
     corrective_command: str
     escalation_override: str
+    rules: tuple[str, ...] = ()       # C-rules bound to this diagnostic (tau_schema.yaml)
 
 
 @dataclass(frozen=True)
@@ -97,6 +98,30 @@ class Spec:
     # Cold Fold outputs recorded in INIT_CORE's hand-off record without setting
     # any core variable (root.recorded_at_handoff)
     root_recorded: tuple[str, ...] = ()
+    # C-rules deliberately bound to no diagnostic, with the reason (unbound_rules)
+    unbound_rules: tuple[tuple[str, str], ...] = ()
+
+
+OVERRIDE_SEMANTICS = {"blocks": "write_commands_on_own_layer",
+                      "allows": ["read_only_checks", "diagnostics", "other_layers"],
+                      "ends_with": "release_override"}
+
+
+def check_rule_binding(diags, unbound: dict, rules: dict) -> None:
+    """Every C-rule is bound to exactly one diagnostic of its own layer, or listed
+    in ``unbound`` with a reason. ``rules`` is ``validator.RULES``."""
+    bound = [r for d in diags for r in d.rules]
+    assert len(bound) == len(set(bound)), f"a C-rule is bound to more than one diagnostic: {bound}"
+    for d in diags:
+        for r in d.rules:
+            assert r in rules, f"{d.name} names unknown rule {r}"
+            assert rules[r][0] == d.layer, f"{d.name} ({d.layer}) cannot own {r} ({rules[r][0]})"
+    for r, why in unbound.items():
+        assert r in rules, f"unbound_rules names unknown rule {r}"
+        assert why, f"unbound rule {r} needs a reason"
+    assert not set(bound) & set(unbound), f"rule both bound and unbound: {set(bound) & set(unbound)}"
+    missing = set(rules) - set(bound) - set(unbound)
+    assert not missing, f"C-rule(s) with no diagnostic and no recorded reason: {sorted(missing)}"
 
 
 @lru_cache(maxsize=1)
@@ -110,7 +135,13 @@ def load_spec() -> Spec:
         for cname, vars_ in eng["commands"].items():
             commands[cname] = Command(cname, key, eng["symbol"], eng["code"], tuple(vars_))
     diags = tuple(Diagnostic(d["name"], STATE_KEY[d["layer"]], d["corrective_command"],
-                             d["escalation_override"]) for d in raw["diagnostics"])
+                             d["escalation_override"], tuple(d.get("rules") or ()))
+                  for d in raw["diagnostics"])
+    unbound = dict(raw.get("unbound_rules") or {})
+    from .validator import RULES          # local import: validator imports this module
+    check_rule_binding(diags, unbound, RULES)
+    assert raw.get("override_semantics") == OVERRIDE_SEMANTICS, \
+        "override_semantics in tau_schema.yaml no longer matches what the dispatcher does"
     overrides = {d.escalation_override: d.layer for d in diags}
     assert set(overrides) == set(raw["overrides"]), "override list and diagnostic table disagree"
     assert set(COMMAND_FLOW) | set(OFF_FLOW) == set(commands), "command flow does not cover the command set"
@@ -131,7 +162,7 @@ def load_spec() -> Spec:
         assert out in FOLD_OUTPUTS, f"root.recorded_at_handoff names unknown output {out!r}"
     assert not set(recorded) & {out for out, _ in handoff}, "a root output is both mapped and recorded-only"
     return Spec(str(raw["schema_version"]), layers, commands, diags, overrides, tuple(gates), handoff,
-                recorded)
+                recorded, tuple(unbound.items()))
 
 
 @lru_cache(maxsize=1)

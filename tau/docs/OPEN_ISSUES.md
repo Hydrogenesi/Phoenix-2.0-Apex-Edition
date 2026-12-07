@@ -13,6 +13,7 @@ Status column says what's decided. Anything marked Proposed or Open still needs 
 | 7 | SIGMA name collision and omission | Not yet proposed | Open (v1.2.0) |
 | 8 | OpenAPI covers 5 of 20 commands | /diagnostics/ and /override/ added; 15 commands still have no endpoint | Open (v1.1.0) |
 | 9 | Invariant field types | Σ.cohesion = field_cohesion, Σ.stability = geometry_stability, Φ.phase = operator_phase | **Resolved** |
+| 10 | Runtime choices: override semantics; diagnostic ↔ C-rule link | Override blocks writes on its own layer only; each diagnostic bound to its layer's C-rule, enforced at spec load. C5 owner still open | **Decided** (Conductor, 2026-12-07); C5 open |
 
 ## 1. TAU vs TUA Role Ambiguity
 - TUA_Codex_Grade_README: TUA is the central hinge and operator coordinate.
@@ -116,3 +117,8 @@ SIGMA is an invariant (Σ, in `invariant_set`) and an Einstein Engine operator (
 
 **Decided by the Conductor (2026-12-05):** Σ.cohesion = field_cohesion, Σ.stability = geometry_stability, Φ.phase = operator_phase. Typed to match (0..1, 0..1, 0..360), linked with `x-tau-alias`, and enforced by rule C5 in `validate_tau_state.py`.
 Still untyped: Ω.identity_id, Ω.continuity_hash, Φ.reference_frame.
+
+## 10. Runtime choices (decided 2026-12-07)
+- **Override semantics ("keep current"):** an engaged override (Core Lockdown, Apex Freeze, Harmonic Dampening, Shell HardSeal) refuses write commands on its own layer until it is released. Read-only checks, diagnostics and other layers keep running. Recorded as `override_semantics` in `tau_schema.yaml`; the spec loader refuses the file if that record and the dispatcher disagree.
+- **Diagnostic ↔ layer ↔ C-rule ("bind them"):** Core Check → C1, Apex Check → C2, Harmonic Check → C3, Shell Check → C4, declared as `rules:` on each diagnostic. Every C-rule must be bound to the diagnostic of its own layer or listed under `unbound_rules` with a reason; otherwise the spec does not load and the tests fail in CI.
+- **Still open: C5.** C5 (invariant aliases match runtime state) spans two layers: Σ ties to apex_engine and geometry, Φ to apex_engine. It is listed as unbound until the Conductor decides which diagnostic owns it, or whether it needs one of its own.
