@@ -114,8 +114,9 @@ Each call returns an `ExecuteCommandResponse`: `status` (`SUCCESS` or `FAILED`),
 
 These stay open in [`docs/OPEN_ISSUES.md`](docs/OPEN_ISSUES.md) and the runtime does not take a side:
 
-- #3 TAU_OP meaning (proposed only). #1 is decided: TUA and TAU are the same and reversible
-- #2 how Einstein Engine operators (SPARK, RISE, TAU_OP, SIGMA, MERGE, FORK, CROWN) relate to TAU commands; the runtime accepts only the 20 TAU commands
+- #2 which TAU commands each Einstein Engine operator (SPARK, RISE, TAU_OP, SIGMA, MERGE, FORK, CROWN) invokes. The relationship is decided: the operators sit above TAU and dispatch to TAU commands. Until the mapping exists, the runtime accepts only the 20 TAU commands
+- #3 TAU_OP's role (proposed only); it is an Einstein Engine operator, so it dispatches to TAU commands
+- Decided: #1 TUA and TAU are the same and reversible
 - #7 SIGMA as both invariant and operator
 - #8 OpenAPI covers 5 of 20 commands
 - Ω.identity_id, Ω.continuity_hash and Φ.reference_frame stay untyped; the runtime stores whatever is given
