@@ -69,7 +69,8 @@ def test_state_delta_lists_only_changed_values(nominal):
     rt = rt_with_root(nominal)
     r = rt.execute("INIT_CORE", {"core_integrity": 0.97})
     # core_integrity was already 0.97; curvature comes from the Cold Fold tension (1)
-    assert r["state_delta"] == {"core": {"curvature": 1}}
+    # and spin_rate from its echo (1)
+    assert r["state_delta"] == {"core": {"curvature": 1, "spin_rate": 1}}
 
 
 def test_flow_order_is_enforced(nominal):
@@ -109,7 +110,7 @@ def test_check_commands_read_and_change_nothing(nominal):
 
 def test_command_may_only_set_its_own_variables(nominal):
     rt = rt_with_root(nominal)
-    r = rt.execute("INIT_CORE", {"spin_rate": 9.0})
+    r = rt.execute("INIT_CORE", {"invariant_set": ["OMEGA", "SIGMA", "PHI"]})
     assert r["status"] == FAILED and r["diagnostics"][0]["error"] == "payload"
     assert rt_with_root(nominal, enforce_flow=False).execute("SPIN_UP", {})["status"] == FAILED
 

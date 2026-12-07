@@ -14,7 +14,9 @@ a COMPLETE StalledFold step.
 
 Tension is the vacuum, the secreting seal of Infinity's division, and it sets
 ◎ curvature (Conductor, 2026-12-06). INIT_CORE takes curvature from the
-engine's tension at the step where the fold forms. Band and echo have no
+engine's tension at the step where the fold forms. Echo, the count the
+vacuum dynamo makes from tension, sets ◎ spin_rate the same way, once, at the
+fold step (Conductor, 2026-12-07: the vacuum creates spin). Band has no
 mapping yet, so nothing else from the engine is carried into TAU state.
 
 The engine is run unchanged. Its trace digest is kept, so a saved runtime can
@@ -48,6 +50,7 @@ class ColdFoldRoot:
     fold_formed: bool
     fold_step: int | None     # trace index of the first COMPLETE StalledFold step
     tension_at_fold: int | None   # engine tension at that step; sets ◎ curvature (Conductor, 2026-12-06)
+    echo_at_fold: int | None      # engine echo at that step; sets ◎ spin_rate (Conductor, 2026-12-07)
     final_status: str         # status of the last trace record
     final_band: str           # e.g. HA-8
     sealed: bool
@@ -70,6 +73,7 @@ class ColdFoldRoot:
         return cls(engine_version=cf.__version__, digest=trace.digest(), steps=len(trace),
                    fold_formed=fold is not None, fold_step=fold_step,
                    tension_at_fold=fold.state.tension if fold else None,
+                   echo_at_fold=fold.state.echo if fold else None,
                    final_status=trace.records[-1].status.value, final_band=final.band_id,
                    sealed=final.sealed, backed_by_run=True)
 
@@ -90,8 +94,16 @@ class ColdFoldRoot:
         The engine is deterministic, so a genuine default run reproduces the
         same record and digest. A record that does not match is refused.
         """
-        claimed = cls(**dict(data))
+        saved = dict(data)
         rerun = cls.run()
+        fresh = rerun.to_dict()
+        unknown = set(saved) - set(fresh)
+        if unknown:
+            raise ValueError(f"saved Cold Fold record has unknown fields {sorted(unknown)}")
+        # Records saved before echo was handed over (2026-12-07) have no echo_at_fold;
+        # every field they do carry must still match the fresh run.
+        saved.setdefault("echo_at_fold", fresh["echo_at_fold"])
+        claimed = cls(**saved)
         if claimed != rerun:
             raise ValueError(f"saved Cold Fold run {claimed.digest[:12]} does not match a fresh "
                              f"run of the engine ({rerun.digest[:12]}); refusing to restore it")

@@ -14,11 +14,11 @@ root:   # decided 2026-12-06: the Cold Fold is the root beneath TUA, not a TAU m
   outputs:
     tension: "the vacuum, the secreting seal of Infinity's division"   # Conductor, 2026-12-06
     band: null    # meaning not recorded yet
-    echo: null    # meaning not recorded yet
+    echo: "the count the vacuum dynamo makes from tension (plate 4); 1 (point) at the fold"
   output_to_core_mapping:
     tension: curvature   # Conductor, 2026-12-06; INIT_CORE takes the tension at the fold step
     band: null           # not defined yet
-    echo: null           # not defined yet
+    echo: spin_rate      # Conductor, 2026-12-07; INIT_CORE takes the echo at the fold step, once
 
 layers:
   - id: TUA

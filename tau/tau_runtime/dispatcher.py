@@ -132,6 +132,7 @@ class TauRuntime:
                               f"{command} is not a TAU command")
 
         root_note = []
+        handoff: dict[str, Any] = {}   # core values the Cold Fold hands over at INIT_CORE
         if command in self.spec.root_gates:   # root.gates in tau_schema.yaml
             root = self.cold_fold
             if root is None:
@@ -146,15 +147,19 @@ class TauRuntime:
                                   f"the fold has not formed in Cold Fold run {root.digest[:12]}")
             root_note = [{"cold_fold": root.digest}]   # which run opened the gate
             if command == "INIT_CORE":
-                # Tension sets curvature (Conductor, 2026-12-06): curvature comes from the
-                # Cold Fold, not from the caller.
-                given = payload.get("curvature", root.tension_at_fold)
-                if given != root.tension_at_fold:
-                    return self._fail(command, payload, ts, "cold_fold",
-                                      f"curvature comes from the Cold Fold tension "
-                                      f"({root.tension_at_fold}), not from the payload ({given})")
-                payload = {**payload, "curvature": root.tension_at_fold}
-                root_note[0]["curvature_from_tension"] = root.tension_at_fold
+                # The hand-off (root.output_to_core_mapping): tension sets curvature and
+                # echo sets spin_rate (Conductor, 2026-12-06 / 2026-12-07). Each value is
+                # read once, at the fold step, and comes from the Cold Fold, not the caller.
+                for output, var in self.spec.root_handoff:
+                    value = getattr(root, f"{output}_at_fold")
+                    given = payload.get(var, value)
+                    if given != value:
+                        return self._fail(command, payload, ts, "cold_fold",
+                                          f"{var} comes from the Cold Fold {output} "
+                                          f"({value}), not from the payload ({given})")
+                    handoff[var] = value
+                    root_note[0][f"{var}_from_{output}"] = value
+                payload = {**payload, **handoff}
 
         if self.enforce_flow and cmd.predecessor and cmd.predecessor not in self.completed:
             return self._fail(command, payload, ts, "flow",
@@ -176,7 +181,7 @@ class TauRuntime:
 
         values = dict(payload)   # payload itself is kept whole for the history
         invariants = values.pop("invariants", None) if command == "LOAD_INVARIANTS" else None
-        unknown = set(values) - set(cmd.variables)
+        unknown = set(values) - set(cmd.variables) - set(handoff)
         if unknown or (not values and invariants is None):
             return self._fail(command, payload, ts, "payload",
                               f"{command} sets {list(cmd.variables)}; got {sorted(payload)}")

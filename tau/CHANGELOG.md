@@ -1,5 +1,8 @@
 # TAU Architecture Changelog
 
+## Unreleased
+- Echo sets spin_rate (Conductor's decision 2026-12-07): `INIT_CORE` takes ◎ spin_rate from the Cold Fold engine's echo at the fold step, once, alongside curvature from tension. `ColdFoldRoot` records `echo_at_fold`. The hand-off is read from `root.output_to_core_mapping` in `tau_schema.yaml`. Cold Fold records saved before this change still restore. Band is not mapped yet.
+
 ## tau_runtime 0.1.0 (2026-12-05)
 - Files moved into the Phoenix-2.0-Apex-Edition repository under `tau/`: `schemas/`, `openapi/`, `docs/`, `examples/`, `tools/`. Schema contents unchanged.
 - `validate_tau_state.py` is now `tau_runtime/validator.py` (CLI `python -m tau_runtime`, or `tools/validate_tau_state.py`). Same rules and output; adds context `always` (C3, C4, C5).
