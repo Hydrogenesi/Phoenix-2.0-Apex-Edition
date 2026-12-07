@@ -15,8 +15,11 @@ a COMPLETE StalledFold step.
 Tension is the vacuum, the secreting seal of Infinity's division, and it sets
 ◎ curvature (Conductor, 2026-12-06). INIT_CORE takes curvature from the
 engine's tension at the step where the fold forms. Echo, the count the
-vacuum dynamo makes from tension, sets ◎ spin_rate the same way, once, at the
-fold step (Conductor, 2026-12-07: the vacuum creates spin). Band, the rung
+vacuum dynamo makes from tension, sets ◎ spin_rate, once, taken after the
+dynamo first spins: at the first COMPLETE VacuumDynamo (plate 4) step
+(Conductor, 2026-12-07: "After dynamo spins"; "with the absolute dynamo
+spinning in movement, secreting nuclei, the cold fold in our universe is
+done. It goes to tau."). Band, the rung
 on the HA-0..HA-8 ladder, is recorded at the fold step and handed over in
 INIT_CORE's record, but it sets no core variable (Conductor, 2026-12-07).
 Nothing else from the engine is carried into TAU state.
@@ -30,8 +33,14 @@ from dataclasses import asdict, dataclass, field
 from typing import Any, Mapping
 
 FOLD_SOURCE = "plate:2:StalledFold"   # the engine's plate 2, the plate that sets ``folded``
-# Cold Fold outputs read at the fold step; each is kept as ``<output>_at_fold``.
-FOLD_OUTPUTS = ("tension", "echo", "band")
+DYNAMO_SOURCE = "plate:4:VacuumDynamo"   # the engine's plate 4, which turns tension into echo
+# Cold Fold output -> the ColdFoldRoot field that carries its hand-off value
+HANDOFF_FIELDS = {
+    "tension": "tension_at_fold",     # at the fold step
+    "echo": "echo_after_dynamo",      # after the dynamo first spins (Conductor, 2026-12-07)
+    "band": "band_at_fold",           # at the fold step
+}
+FOLD_OUTPUTS = tuple(HANDOFF_FIELDS)
 
 
 def _engine():
@@ -59,7 +68,9 @@ class ColdFoldRoot:
     sealed: bool
     # Added 2026-12-07 with defaults, after the original fields, so the earlier
     # constructor shape still works.
-    echo_at_fold: int | None = None   # engine echo at the fold step; sets ◎ spin_rate (Conductor, 2026-12-07)
+    dynamo_step: int | None = None        # trace index of the first COMPLETE VacuumDynamo step
+    echo_after_dynamo: int | None = None  # engine echo at that step; sets ◎ spin_rate ("After dynamo
+                                          # spins", Conductor, 2026-12-07)
     band_at_fold: str | None = None   # engine band rung at the fold step, e.g. HA-2; recorded only,
                                       # sets no core variable (Conductor, 2026-12-07)
     # True only for roots built from a real engine trace (``from_trace``, ``run``)
@@ -75,13 +86,18 @@ class ColdFoldRoot:
         fold = next((r for r in trace
                      if r.source == FOLD_SOURCE and r.status is cf.Status.COMPLETE and r.state.folded), None)
         fold_step = fold.index if fold else None
+        # The first time the dynamo spins after the fold has formed.
+        dynamo = next((r for r in trace
+                       if fold and r.index > fold.index and r.source == DYNAMO_SOURCE
+                       and r.status is cf.Status.COMPLETE), None)
         final = trace.final_state
         if final is None:
             raise ValueError("Cold Fold trace is empty")
         return cls(engine_version=cf.__version__, digest=trace.digest(), steps=len(trace),
                    fold_formed=fold is not None, fold_step=fold_step,
                    tension_at_fold=fold.state.tension if fold else None,
-                   echo_at_fold=fold.state.echo if fold else None,
+                   dynamo_step=dynamo.index if dynamo else None,
+                   echo_after_dynamo=dynamo.state.echo if dynamo else None,
                    band_at_fold=fold.state.band_id if fold else None,
                    final_status=trace.records[-1].status.value, final_band=final.band_id,
                    sealed=final.sealed, backed_by_run=True)
@@ -90,6 +106,10 @@ class ColdFoldRoot:
     def run(cls, **engine_kwargs: Any) -> "ColdFoldRoot":
         """Run the plate pipeline (``CosmogenicEngine().run()``) and keep the result."""
         return cls.from_trace(_engine().CosmogenicEngine(**engine_kwargs).run())
+
+    def handoff_value(self, output: str) -> Any:
+        """The value this run hands to TAU for one Cold Fold output (HANDOFF_FIELDS)."""
+        return getattr(self, HANDOFF_FIELDS[output])
 
     def to_dict(self) -> dict:
         d = asdict(self)
@@ -104,14 +124,18 @@ class ColdFoldRoot:
         same record and digest. A record that does not match is refused.
         """
         saved = dict(data)
+        # Format 3 records (2026-12-07, before "After dynamo spins") carried the
+        # fold-step echo as echo_at_fold. It is no longer handed over; the fresh
+        # run supplies echo_after_dynamo.
+        saved.pop("echo_at_fold", None)
         rerun = cls.run()
         fresh = rerun.to_dict()
         unknown = set(saved) - set(fresh)
         if unknown:
             raise ValueError(f"saved Cold Fold record has unknown fields {sorted(unknown)}")
-        # Records saved before echo and band were handed over (2026-12-07) have no
-        # echo_at_fold or band_at_fold; every field they do carry must still match.
-        for added in ("echo_at_fold", "band_at_fold"):
+        # Records saved before these fields existed (2026-12-07) lack them; every
+        # field they do carry must still match the fresh run.
+        for added in ("dynamo_step", "echo_after_dynamo", "band_at_fold"):
             saved.setdefault(added, fresh[added])
         claimed = cls(**saved)
         if claimed != rerun:

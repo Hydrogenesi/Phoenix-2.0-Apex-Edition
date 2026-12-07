@@ -39,14 +39,16 @@ from typing import Any, Mapping
 
 from jsonschema import Draft202012Validator
 
-from .cold_fold import ColdFoldRoot
+from .cold_fold import HANDOFF_FIELDS, ColdFoldRoot
 from .spec import load_spec, load_state_schema
 from .state import TauState
 from .validator import CONTEXTS, RULES, is_date_time as _is_date_time
 
 SUCCESS, FAILED = "SUCCESS", "FAILED"
 # 2 adds the Cold Fold run. Version 1 snapshots still load if no gated command ran.
-SNAPSHOT_VERSION = 3   # 3: the Cold Fold record carries echo_at_fold and band_at_fold
+# 3: the Cold Fold record carries echo_at_fold and band_at_fold
+# 4: echo is taken after the dynamo spins (dynamo_step, echo_after_dynamo)
+SNAPSHOT_VERSION = 4
 
 
 def _now() -> str:
@@ -149,9 +151,14 @@ class TauRuntime:
             if command == "INIT_CORE":
                 # The hand-off (root.output_to_core_mapping): tension sets curvature and
                 # echo sets spin_rate (Conductor, 2026-12-06 / 2026-12-07). Each value is
-                # read once, at the fold step, and comes from the Cold Fold, not the caller.
+                # read once and comes from the Cold Fold, not the caller: tension at the
+                # fold step, echo after the dynamo first spins.
                 for output, var in self.spec.root_handoff:
-                    value = getattr(root, f"{output}_at_fold")
+                    value = root.handoff_value(output)
+                    if value is None:
+                        return self._fail(command, payload, ts, "cold_fold",
+                                          f"Cold Fold run {root.digest[:12]} has no {output} to hand "
+                                          f"over ({HANDOFF_FIELDS[output]} is empty)")
                     given = payload.get(var, value)
                     if given != value:
                         return self._fail(command, payload, ts, "cold_fold",
@@ -161,7 +168,7 @@ class TauRuntime:
                     root_note[0][f"{var}_from_{output}"] = value
                 # Recorded only, no core variable: band (Conductor, 2026-12-07).
                 for output in self.spec.root_recorded:
-                    root_note[0][f"{output}_at_fold"] = getattr(root, f"{output}_at_fold")
+                    root_note[0][HANDOFF_FIELDS[output]] = root.handoff_value(output)
                 payload = {**payload, **handoff}
 
         if self.enforce_flow and cmd.predecessor and cmd.predecessor not in self.completed:
@@ -241,7 +248,7 @@ class TauRuntime:
     @classmethod
     def restore(cls, snap: Mapping[str, Any]) -> "TauRuntime":
         version = snap.get("tau_runtime_snapshot")
-        if version not in (1, 2, SNAPSHOT_VERSION):
+        if version not in (1, 2, 3, SNAPSHOT_VERSION):
             raise ValueError(f"not a readable TAU runtime snapshot (version {version!r})")
         root = snap.get("cold_fold") if version >= 2 else None   # version 1 had no Cold Fold
         gated_done = sorted(set(snap["completed"]) & set(load_spec().root_gates))
