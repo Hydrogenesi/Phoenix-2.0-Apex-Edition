@@ -12,6 +12,12 @@ from tau_runtime import FAILED, SUCCESS, ColdFoldRoot, TauRuntime, load, save
 GOLDEN = json.loads((TAU.parent / "cold-fold-engine" / "ci" / "golden.json").read_text(encoding="utf-8"))
 
 
+def _as_if_run(root):
+    """Test-only: mark a hand-altered root as engine-backed, to reach the hand-off logic."""
+    object.__setattr__(root, "backed_by_run", True)
+    return root
+
+
 @pytest.fixture(scope="module")
 def root():
     return ColdFoldRoot.run()
@@ -145,7 +151,7 @@ def test_echo_is_taken_after_the_dynamo_first_spins(root):
 
 
 def test_init_core_fails_if_the_dynamo_never_spun(nominal, root):
-    unspun = dataclasses.replace(root, dynamo_step=None, echo_after_dynamo=None)
+    unspun = _as_if_run(dataclasses.replace(root, dynamo_step=None, echo_after_dynamo=None))
     rt = TauRuntime(nominal, cold_fold=unspun)
     r = rt.execute("INIT_CORE", {"core_integrity": 0.99})
     assert r["status"] == FAILED and "no echo to hand over" in r["diagnostics"][0]["detail"]
@@ -169,13 +175,14 @@ def test_payload_cannot_override_spin_rate_at_the_handoff(nominal, root):
 def test_spin_up_still_changes_spin_rate_after_the_handoff(nominal, root):
     rt = TauRuntime(nominal, cold_fold=root, enforce_flow=False)
     rt.execute("INIT_CORE", {"core_integrity": 0.99})
-    assert rt.execute("SPIN_UP", {"spin_rate": 4.0})["status"] == SUCCESS
-    assert rt.state.get("core", "spin_rate") == 4.0
+    assert rt.state.get("core", "spin_rate") == 4   # from echo
+    assert rt.execute("SPIN_UP", {"spin_rate": 5.0})["status"] == SUCCESS
+    assert rt.state.get("core", "spin_rate") == 5.0
 
 
 def test_root_saved_before_echo_handoff_still_restores(root):
     old = root.to_dict()
-    del old["dynamo_step"], old["echo_after_dynamo"], old["band_at_fold"]
+    del old["echo_at_fold"], old["band_at_fold"], old["dynamo_step"], old["echo_after_dynamo"]
     assert ColdFoldRoot.from_dict(old) == root
     old["tension_at_fold"] = 7
     with pytest.raises(ValueError):
@@ -190,7 +197,7 @@ def test_root_with_unknown_fields_is_refused(root):
 def test_spin_rate_follows_echo_not_tension(nominal, root):
     # In the default run tension and echo are both 1 at the fold; use a root where
     # they differ so the test shows which one spin_rate comes from.
-    differing = dataclasses.replace(root, tension_at_fold=2, echo_after_dynamo=3)
+    differing = _as_if_run(dataclasses.replace(root, tension_at_fold=2, echo_after_dynamo=3))
     rt = TauRuntime(nominal, cold_fold=differing)
     r = rt.execute("INIT_CORE", {"core_integrity": 0.99})
     assert r["status"] == SUCCESS
@@ -236,6 +243,13 @@ def test_band_touches_no_core_variable(nominal, root):
 def test_hand_built_root_is_refused(nominal, root):
     forged = ColdFoldRoot(**root.to_dict())
     assert forged == root and not forged.backed_by_run
+    r = TauRuntime(nominal, cold_fold=forged).execute("INIT_CORE", {"core_integrity": 0.99})
+    assert r["status"] == FAILED and "not backed by an engine run" in r["diagnostics"][0]["detail"]
+
+
+def test_replaced_copy_of_a_genuine_root_is_refused(nominal, root):
+    forged = dataclasses.replace(root, echo_after_dynamo=9)
+    assert not forged.backed_by_run
     r = TauRuntime(nominal, cold_fold=forged).execute("INIT_CORE", {"core_integrity": 0.99})
     assert r["status"] == FAILED and "not backed by an engine run" in r["diagnostics"][0]["detail"]
 
@@ -289,8 +303,7 @@ def test_version_3_snapshot_with_fold_step_echo_still_loads(nominal, root):
     snap = TauRuntime(nominal, cold_fold=root).snapshot()
     snap["tau_runtime_snapshot"] = 3
     cf_rec = snap["cold_fold"]
-    del cf_rec["dynamo_step"], cf_rec["echo_after_dynamo"]
-    cf_rec["echo_at_fold"] = 1   # what format 3 saved
+    del cf_rec["dynamo_step"], cf_rec["echo_after_dynamo"]   # format 3 had echo_at_fold only
     assert TauRuntime.restore(snap).cold_fold == root
 
 
@@ -299,14 +312,14 @@ def test_version_2_snapshot_without_echo_and_band_still_loads(nominal, root):
     rt.execute("INIT_CORE", {"core_integrity": 0.99})
     snap = rt.snapshot()
     snap["tau_runtime_snapshot"] = 2
-    for added in ("dynamo_step", "echo_after_dynamo", "band_at_fold"):
+    for added in ("echo_at_fold", "band_at_fold", "dynamo_step", "echo_after_dynamo"):
         del snap["cold_fold"][added]
     assert TauRuntime.restore(snap).cold_fold == root
 
 
 def test_old_constructor_shape_still_works(root):
     d = root.to_dict()
-    added = ("dynamo_step", "echo_after_dynamo", "band_at_fold")
+    added = ("echo_at_fold", "band_at_fold", "dynamo_step", "echo_after_dynamo")
     old = {k: v for k, v in d.items() if k not in added}
     assert ColdFoldRoot(*old.values()).echo_after_dynamo is None
 

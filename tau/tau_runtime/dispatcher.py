@@ -47,7 +47,7 @@ from .validator import CONTEXTS, RULES, is_date_time as _is_date_time
 SUCCESS, FAILED = "SUCCESS", "FAILED"
 # 2 adds the Cold Fold run. Version 1 snapshots still load if no gated command ran.
 # 3: the Cold Fold record carries echo_at_fold and band_at_fold
-# 4: echo is taken after the dynamo spins (dynamo_step, echo_after_dynamo)
+# 4: echo is taken after the dynamo spins (adds dynamo_step, echo_after_dynamo)
 SNAPSHOT_VERSION = 4
 
 
