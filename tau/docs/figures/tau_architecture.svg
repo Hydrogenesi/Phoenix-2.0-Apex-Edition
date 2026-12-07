@@ -6,7 +6,7 @@
 <text x="680" y="78" text-anchor="middle" font-size="15" fill="#555">State dependencies</text>
 <rect x="60" y="95" width="340" height="150" rx="12" fill="#efe6ff" stroke="#6b4fa8" stroke-width="2"/>
 <text x="230" y="122" text-anchor="middle" font-size="18" font-weight="bold" fill="#3b2a66">TUA</text>
-<text x="230" y="140" text-anchor="middle" font-size="11" fill="#555">Identity Layer · invariant reference coordinate</text>
+<text x="230" y="140" text-anchor="middle" font-size="11" fill="#555">Identity Layer · TUA ⇄ TAU, the same, reversible</text>
 <rect x="75" y="152" width="150" height="34" rx="7" fill="#fff" stroke="#6b4fa8"/>
 <text x="150" y="174" text-anchor="middle" font-size="14" fill="#3b2a66">Identity</text>
 <rect x="235" y="152" width="150" height="34" rx="7" fill="#fff" stroke="#6b4fa8"/>

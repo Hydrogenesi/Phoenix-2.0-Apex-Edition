@@ -4,7 +4,7 @@ Status column says what's decided. Anything marked Proposed or Open still needs 
 
 | # | Issue | Proposed resolution | Status |
 |---|-------|---------------------|--------|
-| 1 | TAU vs TUA role ambiguity | TAU := execution framework; TUA := invariant reference coordinate | Proposed |
+| 1 | TAU vs TUA role ambiguity | TUA ⇄ TAU: the same, reversible; not a one-way TUA → TAU flow | **Decided** (Conductor, 2026-12-07) |
 | 2 | TAU Engine commands vs Einstein Engine operators | Not yet proposed; relationship undefined | Open |
 | 3 | TAU_OP meaning conflict | Primary = temporal synchronization; secondary = transit across recursion states | Proposed |
 | 4 | Ω Σ Φ invariants undefined in TAU docs | First-class objects; Σ and Φ.phase typed as aliases. Ω fields and Φ.reference_frame still untyped | **Mostly resolved** (v1.1.0) |
@@ -19,11 +19,15 @@ Status column says what's decided. Anything marked Proposed or Open still needs 
 - TUA_Master_Plate_Apex_Sequence: TAU appears as a cosmogenic recursion engine; TUA as the center point reached by the recursion loop.
 - Implied (never stated explicitly): TAU = recursion engine, TUA = anchor coordinate.
 
-**Proposed:**
+**Earlier proposal (superseded):** TAU := execution framework; TUA := invariant reference coordinate. That split made TUA → TAU a one-way flow with two different roles.
+
+**Decided by the Conductor (2026-12-07):** TUA and TAU are the same, and the relationship is reversible. It is not a one-way TUA → TAU flow.
 ```
-TAU := execution framework
-TUA := invariant reference coordinate
+TUA ⇄ TAU
 ```
+Applied: the stack diagrams (README, spec section 0), the invariant chain (spec, state schema), `tau_schema.yaml` (moved out of `proposed_definitions` into `decided_definitions`), the `cold_fold.py` docstring and both architecture figures now show TUA ⇄ TAU.
+Unchanged: the Cold Fold stays the root beneath both (Cold Fold → TUA ⇄ TAU); the runtime's behaviour does not change.
+Still open: whether the labels "Identity Layer" and "Execution Layer" stay as names for the two views.
 
 ## 2. Operator Vocabulary Conflict
 - TAU Engine runtime commands (Operator Command Set): INIT_CORE, PULSE_APEX, GENERATE_HARMONICS, SEAL_BOUNDARY, ...

@@ -13,7 +13,7 @@ Cold Fold (cold-fold-engine/)      root: seam seals → fold forms → vacuum �
     │                              "no secretion, no accretion, no ignition, no universe"
     ▼
 TUA (Identity Layer)
-    ▼
+    ⇅                              TUA ⇄ TAU: the same, reversible (Conductor, 2026-12-07)
 TAU Engine (◎ 8800 → ▲ 7100 → ∞ 8100 → ◯ 8900)
     ▼
 Operator Interface
@@ -301,7 +301,7 @@ Shell Integrity
 | Σ Sigma | Structural coherence | cohesion, stability | field_cohesion, geometry_stability, shell_integrity |
 | Φ Phi | Orientation and apex | reference_frame, phase | operator_phase, phase_alignment, exposure_level |
 
-Ω + Σ + Φ → TUA → TAU. `invariant_set` must contain all three.
+Ω + Σ + Φ → TUA ⇄ TAU. `invariant_set` must contain all three.
 
 Endpoints: `GET /state/{core,apex,geometry,shell}`, `GET /invariants/{omega,sigma,phi}`, `POST /command/{init-core,load-invariants,pulse-apex,generate-harmonics,seal-boundary}` (ExecuteCommandRequest → ExecuteCommandResponse), `GET /diagnostics/`, `POST /override/`.
 

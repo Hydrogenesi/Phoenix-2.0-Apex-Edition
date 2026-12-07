@@ -338,6 +338,6 @@
       "geometry.phase_alignment",
       "shell.exposure_level"
     ],
-    "chain": "Ω + Σ + Φ -> TUA -> TAU"
+    "chain": "Ω + Σ + Φ -> TUA <-> TAU"
   }
 }
