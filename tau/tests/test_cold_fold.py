@@ -2,6 +2,8 @@
 import json
 
 import cold_fold_engine as cf
+import dataclasses
+
 import pytest
 from conftest import TAU
 
@@ -169,6 +171,35 @@ def test_root_with_unknown_fields_is_refused(root):
         ColdFoldRoot.from_dict({**root.to_dict(), "spin_at_fold": 1})
 
 
+def test_spin_rate_follows_echo_not_tension(nominal, root):
+    # In the default run tension and echo are both 1 at the fold; use a root where
+    # they differ so the test shows which one spin_rate comes from.
+    differing = dataclasses.replace(root, tension_at_fold=2, echo_at_fold=3)
+    rt = TauRuntime(nominal, cold_fold=differing)
+    r = rt.execute("INIT_CORE", {"core_integrity": 0.99})
+    assert r["status"] == SUCCESS
+    assert rt.state.get("core", "curvature") == 2 and rt.state.get("core", "spin_rate") == 3
+    assert r["diagnostics"][0]["curvature_from_tension"] == 2
+    assert r["diagnostics"][0]["spin_rate_from_echo"] == 3
+
+
+def test_spec_refuses_unknown_root_output(monkeypatch, tmp_path):
+    import yaml
+    from tau_runtime import spec as spec_mod
+    raw = yaml.safe_load(spec_mod.SPEC_YAML_PATH.read_text(encoding="utf-8"))
+    raw["root"]["output_to_core_mapping"]["ecko"] = "core_integrity"
+    bad = tmp_path / "tau_schema.yaml"
+    bad.write_text(yaml.safe_dump(raw, allow_unicode=True), encoding="utf-8")
+    monkeypatch.setattr(spec_mod, "SPEC_YAML_PATH", bad)
+    spec_mod.load_spec.cache_clear()
+    try:
+        with pytest.raises(AssertionError, match="unknown output 'ecko'"):
+            spec_mod.load_spec()
+    finally:
+        monkeypatch.undo()
+        spec_mod.load_spec.cache_clear()
+
+
 # --- band is recorded, not mapped (Conductor, 2026-12-07) --------------------
 
 def test_band_at_the_fold_step_is_recorded(root):
@@ -234,8 +265,23 @@ def test_attachments_are_recorded(nominal, root, unfolded):
 
 # --- snapshot versions ---------------------------------------------------------
 
-def test_snapshot_is_version_2(nominal, root):
-    assert TauRuntime(nominal, cold_fold=root).snapshot()["tau_runtime_snapshot"] == 2
+def test_snapshot_is_version_3(nominal, root):
+    assert TauRuntime(nominal, cold_fold=root).snapshot()["tau_runtime_snapshot"] == 3
+
+
+def test_version_2_snapshot_without_echo_and_band_still_loads(nominal, root):
+    rt = TauRuntime(nominal, cold_fold=root)
+    rt.execute("INIT_CORE", {"core_integrity": 0.99})
+    snap = rt.snapshot()
+    snap["tau_runtime_snapshot"] = 2
+    del snap["cold_fold"]["echo_at_fold"], snap["cold_fold"]["band_at_fold"]
+    assert TauRuntime.restore(snap).cold_fold == root
+
+
+def test_old_constructor_shape_still_works(root):
+    d = root.to_dict()
+    old = {k: v for k, v in d.items() if k not in ("echo_at_fold", "band_at_fold")}
+    assert ColdFoldRoot(*old.values()).echo_at_fold is None
 
 
 def test_version_1_snapshot_with_init_core_done_is_refused(nominal, root):
@@ -256,6 +302,6 @@ def test_version_1_snapshot_before_init_core_still_loads(nominal):
 
 def test_unknown_snapshot_version_is_refused(nominal):
     snap = TauRuntime(nominal).snapshot()
-    snap["tau_runtime_snapshot"] = 3
-    with pytest.raises(ValueError, match="version 3"):
+    snap["tau_runtime_snapshot"] = 4
+    with pytest.raises(ValueError, match="version 4"):
         TauRuntime.restore(snap)

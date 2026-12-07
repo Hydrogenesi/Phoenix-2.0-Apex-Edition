@@ -118,12 +118,17 @@ def load_spec() -> Spec:
     for gated, condition in gates.items():
         assert gated in commands, f"root gate names unknown command {gated}"
         assert condition == "fold formed", f"unsupported root gate condition {condition!r}"
+    from .cold_fold import FOLD_OUTPUTS   # local import: cold_fold needs no spec
     mapping = (raw.get("root") or {}).get("output_to_core_mapping") or {}
+    for out in mapping:
+        assert out in FOLD_OUTPUTS, f"root.output_to_core_mapping names unknown output {out!r}"
     handoff = tuple((out, var) for out, var in mapping.items() if var is not None)
     for out, var in handoff:
         assert var in layers["core"]["state"], f"root output {out} maps to unknown core variable {var}"
     assert len({var for _, var in handoff}) == len(handoff), "two root outputs map to one core variable"
     recorded = tuple((raw.get("root") or {}).get("recorded_at_handoff") or ())
+    for out in recorded:
+        assert out in FOLD_OUTPUTS, f"root.recorded_at_handoff names unknown output {out!r}"
     assert not set(recorded) & {out for out, _ in handoff}, "a root output is both mapped and recorded-only"
     return Spec(str(raw["schema_version"]), layers, commands, diags, overrides, tuple(gates), handoff,
                 recorded)

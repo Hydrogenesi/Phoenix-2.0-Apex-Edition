@@ -30,6 +30,8 @@ from dataclasses import asdict, dataclass, field
 from typing import Any, Mapping
 
 FOLD_SOURCE = "plate:2:StalledFold"   # the engine's plate 2, the plate that sets ``folded``
+# Cold Fold outputs read at the fold step; each is kept as ``<output>_at_fold``.
+FOLD_OUTPUTS = ("tension", "echo", "band")
 
 
 def _engine():
@@ -52,12 +54,14 @@ class ColdFoldRoot:
     fold_formed: bool
     fold_step: int | None     # trace index of the first COMPLETE StalledFold step
     tension_at_fold: int | None   # engine tension at that step; sets ◎ curvature (Conductor, 2026-12-06)
-    echo_at_fold: int | None      # engine echo at that step; sets ◎ spin_rate (Conductor, 2026-12-07)
-    band_at_fold: str | None      # engine band rung at that step, e.g. HA-2; recorded only, sets no
-                                  # core variable (Conductor, 2026-12-07)
     final_status: str         # status of the last trace record
     final_band: str           # e.g. HA-8
     sealed: bool
+    # Added 2026-12-07 with defaults, after the original fields, so the earlier
+    # constructor shape still works.
+    echo_at_fold: int | None = None   # engine echo at the fold step; sets ◎ spin_rate (Conductor, 2026-12-07)
+    band_at_fold: str | None = None   # engine band rung at the fold step, e.g. HA-2; recorded only,
+                                      # sets no core variable (Conductor, 2026-12-07)
     # True only for roots built from a real engine trace (``from_trace``, ``run``)
     # or re-proved by re-running the engine (``from_dict``). A root built by hand
     # is not backed by a run, and the runtime will not open the gate for it.

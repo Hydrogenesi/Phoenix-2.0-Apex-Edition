@@ -46,7 +46,7 @@ from .validator import CONTEXTS, RULES, is_date_time as _is_date_time
 
 SUCCESS, FAILED = "SUCCESS", "FAILED"
 # 2 adds the Cold Fold run. Version 1 snapshots still load if no gated command ran.
-SNAPSHOT_VERSION = 2
+SNAPSHOT_VERSION = 3   # 3: the Cold Fold record carries echo_at_fold and band_at_fold
 
 
 def _now() -> str:
@@ -241,9 +241,9 @@ class TauRuntime:
     @classmethod
     def restore(cls, snap: Mapping[str, Any]) -> "TauRuntime":
         version = snap.get("tau_runtime_snapshot")
-        if version not in (1, SNAPSHOT_VERSION):
+        if version not in (1, 2, SNAPSHOT_VERSION):
             raise ValueError(f"not a readable TAU runtime snapshot (version {version!r})")
-        root = snap.get("cold_fold") if version == SNAPSHOT_VERSION else None
+        root = snap.get("cold_fold") if version >= 2 else None   # version 1 had no Cold Fold
         gated_done = sorted(set(snap["completed"]) & set(load_spec().root_gates))
         if gated_done and root is None:
             raise ValueError(f"snapshot records {gated_done} as done but carries no Cold Fold run; "
