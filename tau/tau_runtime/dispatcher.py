@@ -22,7 +22,8 @@ What a command does here is limited to what the schema says:
 * After every write, the new state must pass the JSON Schema and the rules for
   the runtime's context (default ``nominal``: C1, C3, C4, C5).
 * An engaged override (Core Lockdown, Apex Freeze, Harmonic Dampening, Shell
-  HardSeal) refuses write commands on its layer until it is released.
+  HardSeal) refuses write commands on its layer until it is released; checks,
+  diagnostics and other layers keep running (Conductor's decision 2026-12-07).
 * The starting state must already pass the schema and the context's rules,
   because every later write is held to the same rules.
 * The Cold Fold is the root beneath TUA: INIT_CORE is refused until a Cold
@@ -59,15 +60,16 @@ def diagnose(state: TauState, context: str = "all", engaged_overrides=()) -> lis
     """One result per diagnostic (Core, Apex, Harmonic, Shell Check).
 
     The diagnostic table gives no inputs or thresholds, so each check reports
-    the C-rules that belong to its layer, with the table's corrective command
-    and override. Rule C5 belongs to no diagnostic in the table; it is reported
-    by ``TauState.validate``.
+    the C-rules bound to it in ``tau_schema.yaml`` (Conductor's decision
+    2026-12-07: diagnostic <-> layer <-> C-rule), with the table's corrective
+    command and override. Rules listed under ``unbound_rules`` (C5) belong to
+    no diagnostic; they are reported by ``TauState.validate``.
     """
     spec = load_spec()
     broken = set(state.rule_violations(context)) if not state.schema_errors() else set()
     out = []
     for d in spec.diagnostics:
-        rules = [r for r, (layer, *_) in RULES.items() if layer == d.layer]
+        rules = list(d.rules)
         violated = sorted(set(rules) & broken)
         out.append({"name": d.name, "layer": d.layer, "corrective_command": d.corrective_command,
                     "override": d.escalation_override,

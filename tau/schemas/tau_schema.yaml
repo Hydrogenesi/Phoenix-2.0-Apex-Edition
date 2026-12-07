@@ -95,31 +95,46 @@ diagnostic_template: [layer, inputs, thresholds, corrective_command, escalation_
 
 diagnostics:
   - name: Core Check
+    rules: [C1]       # bound (Conductor 2026-12-07)
     layer: core
     inputs: null        # not specified in source analysis
     thresholds: null
     corrective_command: STABILIZE_CORE
     escalation_override: Core Lockdown
   - name: Apex Check
+    rules: [C2]       # bound (Conductor 2026-12-07)
     layer: apex
     inputs: null
     thresholds: null
     corrective_command: SYNC_APEX
     escalation_override: Apex Freeze
   - name: Harmonic Check
+    rules: [C3]       # bound (Conductor 2026-12-07)
     layer: geometry
     inputs: null
     thresholds: null
     corrective_command: DAMPEN_WAVES
     escalation_override: Harmonic Dampening
   - name: Shell Check
+    rules: [C4]       # bound (Conductor 2026-12-07)
     layer: shell
     inputs: null
     thresholds: null
     corrective_command: SEAL_BOUNDARY
     escalation_override: Shell HardSeal
 
+# Every C-rule is either bound to the diagnostic of its own layer (rules: above)
+# or listed here with the reason it has none. The spec loader refuses anything
+# else, so the tests (and CI) fail if a rule is added without a decision.
+unbound_rules:
+  C5: "invariant aliases span two layers (Σ: apex_engine and geometry; Φ: apex_engine); which diagnostic owns C5 is not decided"
+
 overrides: [Core Lockdown, Apex Freeze, Harmonic Dampening, Shell HardSeal]
+
+override_semantics:     # Conductor 2026-12-07 ("keep current")
+  blocks: write_commands_on_own_layer     # SPIN_UP etc. on that layer are refused
+  allows: [read_only_checks, diagnostics, other_layers]
+  ends_with: release_override
 
 external_dependencies:
   hydrogenesis_invariants:
