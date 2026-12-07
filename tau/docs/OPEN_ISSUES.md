@@ -5,8 +5,8 @@ Status column says what's decided. Anything marked Proposed or Open still needs 
 | # | Issue | Proposed resolution | Status |
 |---|-------|---------------------|--------|
 | 1 | TAU vs TUA role ambiguity | TUA ⇄ TAU: the same, reversible; not a one-way TUA → TAU flow | **Decided** (Conductor, 2026-12-07) |
-| 2 | TAU Engine commands vs Einstein Engine operators | Not yet proposed; relationship undefined | Open |
-| 3 | TAU_OP meaning conflict | Primary = temporal synchronization; secondary = transit across recursion states | Proposed |
+| 2 | TAU Engine commands vs Einstein Engine operators | Einstein Engine operators are a higher-level family above TAU; each one dispatches to TAU commands. Which commands each operator invokes is not yet defined | **Relationship decided** (Conductor, 2026-12-07); mapping open |
+| 3 | TAU_OP meaning conflict | TAU_OP is an Einstein Engine operator, so it sits above TAU and dispatches to TAU commands (follows from #2). Role still proposed: primary = temporal synchronization; secondary = transit across recursion states | **Category decided** (2026-12-07); role proposed |
 | 4 | Ω Σ Φ invariants undefined in TAU docs | First-class objects; Σ and Φ.phase typed as aliases. Ω fields and Φ.reference_frame still untyped | **Mostly resolved** (v1.1.0) |
 | 5 | Identity backbone missing from runtime | `identity_cohesion` added to the ∞ Geometry state | **Resolved**: added v1.0.0, typed 0..1 in v1.1.0 |
 | 6 | `invariant_set` doesn't require all of OMEGA, SIGMA, PHI | allOf/contains fix applied | **Resolved** (Ω Σ Φ made first-class) |
@@ -34,14 +34,28 @@ Still open: whether the labels "Identity Layer" and "Execution Layer" stay as na
 - Einstein Engine operator family (Triadic operator map, Dispatch-Grade Summary Table, operator-glossary): SPARK, RISE, TAU_OP, SIGMA, MERGE, FORK, CROWN.
 - The relationship between TAU Engine Commands and Einstein Engine Operators is not defined.
 
-**Proposed:** none yet. Decision needed: are Einstein Engine operators a higher-level family that dispatches to TAU commands, a parallel vocabulary, or something else?
+**Decided by the Conductor (2026-12-07):** the Einstein Engine operators are a higher-level family above TAU. Each operator dispatches to one or more TAU commands.
+```
+Einstein Engine operator (SPARK, RISE, TAU_OP, SIGMA, MERGE, FORK, CROWN)
+    │ dispatches to
+    ▼
+TAU commands (INIT_CORE, PULSE_APEX, ...)
+```
+Not decided yet:
+- which TAU commands each operator invokes, and in what order;
+- what an operator does when one of its commands fails (TAU commands are all-or-nothing on their own; an operator spanning several commands is not);
+- SIGMA as an operator, since Σ is also an invariant (#7).
+
+Until the mapping exists, the runtime accepts only the 20 TAU commands, and no operator can be executed.
 
 ## 3. TAU_OP Meaning Conflict
 - Dispatch-Grade Summary Table: TAU_OP is a transit operator.
 - operator-glossary: TAU_OP is a temporal binding operator that synchronizes recursion cycles and memory patterns.
 - Related but not identical behaviors.
 
-**Proposed:**
+**Category decided (2026-12-07, follows from #2):** TAU_OP is an Einstein Engine operator, so it sits above TAU and dispatches to TAU commands. Its name does not make it part of TAU.
+
+**Role, still proposed:**
 ```
 TAU_OP:
   Primary role = temporal synchronization

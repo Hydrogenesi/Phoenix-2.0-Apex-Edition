@@ -170,7 +170,7 @@ TAU
 Diagnostics
 Overrides
 Hydrogenesis Invariants (Ω Σ Φ)
-Einstein Engine Operators
+Einstein Engine Operators   (above TAU: each dispatches to TAU commands; mapping open)
 ```
 
 This unified schema accommodates all source documents while making the unresolved boundaries between TUA, TAU, Hydrogenesis invariants, and Einstein Engine operators explicit. Those boundaries are tracked in `OPEN_ISSUES.md`.

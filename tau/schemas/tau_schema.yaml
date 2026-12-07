@@ -128,7 +128,8 @@ external_dependencies:
     defined_in_tau_docs: false   # OPEN_ISSUES #4
   einstein_engine_operators:
     operators: [SPARK, RISE, TAU_OP, SIGMA, MERGE, FORK, CROWN]
-    relation_to_tau_commands: undefined   # OPEN_ISSUES #2
+    relation_to_tau_commands: dispatches   # OPEN_ISSUES #2, Conductor 2026-12-07: a higher-level family; each operator invokes TAU commands
+    command_mapping: undefined             # which TAU commands each operator invokes (still open)
 
 decided_definitions:    # OPEN_ISSUES, status: decided
   TUA_TAU:                # OPEN_ISSUES #1, Conductor 2026-12-07
@@ -136,6 +137,6 @@ decided_definitions:    # OPEN_ISSUES, status: decided
     reversible: true      # TUA <-> TAU; not a one-way TUA -> TAU flow
 
 proposed_definitions:   # OPEN_ISSUES, status: proposed (not decided)
-  TAU_OP:
+  TAU_OP:                 # category decided: Einstein Engine operator above TAU (OPEN_ISSUES #3); role below still proposed
     primary_role: temporal synchronization
     secondary_role: transit across recursion states
