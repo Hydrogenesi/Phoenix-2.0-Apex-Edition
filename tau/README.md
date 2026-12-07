@@ -105,8 +105,8 @@ Each call returns an `ExecuteCommandResponse`: `status` (`SUCCESS` or `FAILED`),
 | `ROUTE_SIGNAL` checks C2 on the state before it runs. | C2 "before signal routing" |
 | Every write must leave a state that passes the JSON Schema and the context's rules (default `nominal`). If it does not, the command fails and the state is unchanged. | State schema, C1 to C5 |
 | Writing field_cohesion, geometry_stability or operator_phase also writes Σ.cohesion, Σ.stability or Φ.phase when invariants are present. | Conductor's decision 2026-12-05, rule C5 |
-| An engaged override refuses write commands on its layer until it is released. Checks still run. | **Interpretation, needs confirming** (see below) |
-| Each diagnostic reports the C-rules of its layer, with its corrective command and `override` (the OpenAPI `Diagnostic` fields). Inputs and thresholds stay `null`. C5 has no diagnostic in the table, so it shows up in `TauState.validate`, not in diagnostics. `diagnose(state)` runs the same checks on any state. | Diagnostic table; **layer-to-rule link is an interpretation** |
+| An engaged override refuses write commands on its layer until it is released. Read-only checks, diagnostics and other layers keep running. | Conductor's decision 2026-12-07; `override_semantics` in `tau_schema.yaml` |
+| Each diagnostic reports the C-rules bound to it (Core C1, Apex C2, Harmonic C3, Shell C4), with its corrective command and `override` (the OpenAPI `Diagnostic` fields). Inputs and thresholds stay `null`. C5 is listed in `unbound_rules` with its reason, so it shows up in `TauState.validate`, not in diagnostics. The spec loader refuses a rule that is neither bound nor listed, so the tests fail in CI if one is added without a decision. `diagnose(state)` runs the same checks on any state. | Conductor's decision 2026-12-07 (diagnostic ↔ layer ↔ C-rule); `rules:` and `unbound_rules` in `tau_schema.yaml` |
 | The starting state must pass the schema and the context's rules, since every later write is held to them. | Same rules |
 | One runtime can be shared between threads; each command, override change, diagnostic run and snapshot runs under one lock. History keeps every payload whole. | Runtime design |
 
@@ -121,7 +121,7 @@ These stay open in [`docs/OPEN_ISSUES.md`](docs/OPEN_ISSUES.md) and the runtime 
 - #8 OpenAPI covers 5 of 20 commands
 - Ω.identity_id, Ω.continuity_hash and Φ.reference_frame stay untyped; the runtime stores whatever is given
 
-Two runtime choices need the Conductor's confirmation: what an override does while engaged, and whether each diagnostic should be tied to its layer's C-rule.
+Both runtime choices are decided (2026-12-07): an engaged override blocks writes on its own layer only, and each diagnostic is bound to its layer's C-rule. Still open: which diagnostic, if any, owns C5.
 
 ## License
 
