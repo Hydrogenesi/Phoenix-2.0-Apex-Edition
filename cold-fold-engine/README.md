@@ -59,8 +59,10 @@ Full API reference: [docs/API.md](docs/API.md).
 - `examples/02_verify_reproducibility.py` replays the default runtime five times and checks it against the published digest.
 - `ci/golden.json` is the single place the published reference digests are stored.
 - `python -I ci/verify_run.py` checks that the installed package reproduces them.
+- `ci/generate_manifest.py` records each built file's SHA-256 and size, and `ci/verify_manifest.py` checks the files against that record (exit 1 on any missing, changed, unlisted or badly named file).
+- `ci/merge_gate.py` combines the checks' result files into one pass/fail.
 
-Before each release, the `cold-fold release check` workflow builds the package, installs the wheel into a clean environment and runs the tests, the examples and the digest check against it.
+Before each release, the `cold-fold release check` workflow builds the package, installs the wheel into a clean environment and runs the tests, the examples, the manifest check and the digest check against it. Each check writes a JSON result, and every job keeps its result files as a workflow artifact, even when a check fails. The merge gate fails the job if any check failed; it blocks a merge only once the job is a required status check on `main`.
 
 ## What a run does
 
