@@ -124,4 +124,4 @@ Two runtime choices need the Conductor's confirmation: what an override does whi
 
 ## License
 
-MIT, James Stanley. See [`../LICENSE`](../LICENSE).
+MIT, James Paul Stanley Jr. See [`../LICENSE`](../LICENSE).

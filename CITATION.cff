@@ -5,8 +5,9 @@ abstract: "The Cold Fold Engine, developed in the cold-fold-engine/ folder of Ph
 type: software
 authors:
   - family-names: Stanley
-    given-names: James
-    # orcid: "https://orcid.org/0000-0000-0000-0000"   # add your ORCID iD
+    given-names: James Paul
+    name-suffix: Jr.
+    orcid: "https://orcid.org/0000-0003-1898-6907"
 version: 7.1.0
 license: MIT
 repository-code: "https://github.com/Hydrogenesi/Phoenix-2.0-Apex-Edition"

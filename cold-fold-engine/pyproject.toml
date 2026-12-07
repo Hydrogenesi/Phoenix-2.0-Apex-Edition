@@ -9,7 +9,7 @@ description = "A deterministic, verifiable plate-pipeline state machine"
 readme = "README.md"
 license = {text = "MIT"}
 requires-python = ">=3.10"
-authors = [{name = "James Stanley"}]
+authors = [{name = "James Paul Stanley Jr."}]
 keywords = ["deterministic", "state machine", "reproducibility", "design by contract", "Cold Fold"]
 classifiers = [
   "Programming Language :: Python :: 3",
