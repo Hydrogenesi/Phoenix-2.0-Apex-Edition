@@ -6,7 +6,7 @@ executes the 20 TAU commands against a state that those files describe.
 ```
 Cold Fold (root, ../cold-fold-engine/)
    ↓
-TUA (Identity Layer)  →  TAU Engine (Execution Layer)  →  Operator Interface (Control Layer)
+TUA (Identity Layer)  ⇄  TAU Engine (Execution Layer)  →  Operator Interface (Control Layer)
                          ◎ Inner Torus  8800  (core)
                          ▲ Apex Engine  7100  (apex_engine)
                          ∞ Outer Torus  8100  (geometry)
@@ -114,7 +114,7 @@ Each call returns an `ExecuteCommandResponse`: `status` (`SUCCESS` or `FAILED`),
 
 These stay open in [`docs/OPEN_ISSUES.md`](docs/OPEN_ISSUES.md) and the runtime does not take a side:
 
-- #1 TAU vs TUA roles, #3 TAU_OP meaning (proposed only)
+- #3 TAU_OP meaning (proposed only). #1 is decided: TUA and TAU are the same and reversible
 - #2 how Einstein Engine operators (SPARK, RISE, TAU_OP, SIGMA, MERGE, FORK, CROWN) relate to TAU commands; the runtime accepts only the 20 TAU commands
 - #7 SIGMA as both invariant and operator
 - #8 OpenAPI covers 5 of 20 commands

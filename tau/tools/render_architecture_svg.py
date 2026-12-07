@@ -54,7 +54,7 @@ text(1125, BUS - 6, f'{sym("Ω")} + {sym("Σ")} + {sym("Φ")}', 12, "bold", "#55
 TX, TW = 1200, 380
 rect(TX, 86, TW, 160, "#f2edf9", "#5b3f8f", 2, 12)
 text(TX + 16, 114, "TUA", 20, "bold", "#3b2a66")
-text(TX + 72, 114, "Identity Layer · invariant reference coordinate", 12, fill="#555")
+text(TX + 72, 114, "Identity Layer · TUA ⇄ TAU, the same, reversible", 12, fill="#555")
 for i, n in enumerate(["identity", "continuity", "orientation", "apex"]):
     cx, cy = TX + 16 + (i % 2) * 180, 130 + (i // 2) * 52
     rect(cx, cy, 168, 40, "#fff", "#5b3f8f", 1, 7)
@@ -64,9 +64,10 @@ for i, n in enumerate(["identity", "continuity", "orientation", "apex"]):
 FX, FY, FW, FH = 30, 300, 1230, 520
 rect(FX, FY, FW, FH, "#ffffff", "#444", 1.6, 14)
 text(FX + 16, FY + 26, "TAU Engine", 18, "bold", "#111")
-text(FX + 132, FY + 26, "Execution Layer · execution framework", 12, fill="#666")
-path(f"M{TX+40},246 L{TX+40},272 L{FX+FW-40},272 L{FX+FW-40},{FY-2}", "#555")
-text(TX + 48, 266, "TUA → TAU", 11, fill="#555")
+text(FX + 132, FY + 26, "Execution Layer · TAU ⇄ TUA, the same, reversible", 12, fill="#666")
+path(f"M{TX+40},248 L{TX+40},272 L{FX+FW-40},272 L{FX+FW-40},{FY-2}", "#555")
+o[-1] = o[-1].replace("/>", ' marker-start="url(#ma)"/>')   # reversible: arrowheads at both ends
+text(TX + 48, 266, "TUA ⇄ TAU", 11, fill="#555")
 
 LAY = [("core", "◎", "Core", 8800, "/state/core", "#2f6fbf", "#e7f0fc",
         ["curvature", "spin_rate", "core_integrity", "invariant_set"],
@@ -172,7 +173,7 @@ text(MX, y + 76, "feed the diagnostics row below.", 11, fill="#777")
 
 # legend
 LY = 1000
-items = [("#555", None, "layer flow / TUA → TAU"), (INV["omega"][4], "5 3", "Ω dependency"),
+items = [("#555", None, "layer flow / TUA ⇄ TAU (reversible)"), (INV["omega"][4], "5 3", "Ω dependency"),
          (INV["sigma"][4], "5 3", "Σ dependency"), (INV["phi"][4], "5 3", "Φ dependency"),
          ("#c0392b", "4 3", "diagnostic → corrective command (red outline)")]
 x = 40

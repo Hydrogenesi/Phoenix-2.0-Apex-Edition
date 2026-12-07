@@ -130,9 +130,12 @@ external_dependencies:
     operators: [SPARK, RISE, TAU_OP, SIGMA, MERGE, FORK, CROWN]
     relation_to_tau_commands: undefined   # OPEN_ISSUES #2
 
+decided_definitions:    # OPEN_ISSUES, status: decided
+  TUA_TAU:                # OPEN_ISSUES #1, Conductor 2026-12-07
+    relation: same
+    reversible: true      # TUA <-> TAU; not a one-way TUA -> TAU flow
+
 proposed_definitions:   # OPEN_ISSUES, status: proposed (not decided)
-  TAU: execution framework
-  TUA: invariant reference coordinate
   TAU_OP:
     primary_role: temporal synchronization
     secondary_role: transit across recursion states

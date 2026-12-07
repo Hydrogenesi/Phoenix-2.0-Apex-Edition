@@ -1,6 +1,8 @@
 """The Cold Fold as the root beneath TUA.
 
-    Cold Fold (cold-fold-engine/)  ->  TUA  ->  TAU (◎ ▲ ∞ ◯)  ->  Operator Interface
+    Cold Fold (cold-fold-engine/)  ->  TUA <-> TAU (◎ ▲ ∞ ◯)  ->  Operator Interface
+
+TUA and TAU are the same and reversible (Conductor's decision 2026-12-07).
 
 The Cold Fold is not a TAU module. It is the source underneath the whole stack
 (Conductor's decision 2026-12-06: "The Actual Universe would not be without
