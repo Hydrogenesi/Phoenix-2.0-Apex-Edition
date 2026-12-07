@@ -113,7 +113,7 @@ def test_init_core_takes_curvature_from_tension(nominal, root):
     assert r["status"] == SUCCESS
     assert rt.state.get("core", "curvature") == root.tension_at_fold
     assert r["diagnostics"] == [{"cold_fold": root.digest, "curvature_from_tension": 1,
-                                 "spin_rate_from_echo": 1, "band_at_fold": "HA-2"}]
+                                 "spin_rate_from_echo": 4, "band_at_fold": "HA-2"}]
 
 
 def test_payload_cannot_override_curvature(nominal, root):
@@ -130,16 +130,32 @@ def test_later_core_commands_still_set_curvature(nominal, root):
     assert rt.execute("STABILIZE_CORE", {"curvature": 1.4})["status"] == SUCCESS
 
 
-# --- echo sets spin_rate (Conductor, 2026-12-07) -------------------------------
+# --- echo sets spin_rate, after the dynamo spins (Conductor, 2026-12-07) -------
 
-def test_echo_at_the_fold_step_is_recorded(root):
-    assert root.echo_at_fold == 1
+def test_echo_is_taken_after_the_dynamo_first_spins(root):
+    import cold_fold_engine as cf
+    trace = cf.CosmogenicEngine().run()
+    step = trace.records[root.dynamo_step]
+    assert step.source == "plate:4:VacuumDynamo" and step.status is cf.Status.COMPLETE
+    assert root.dynamo_step > root.fold_step
+    # no earlier COMPLETE dynamo step after the fold
+    assert not any(r.source == "plate:4:VacuumDynamo" and r.status is cf.Status.COMPLETE
+                   for r in trace.records[root.fold_step:root.dynamo_step])
+    assert root.dynamo_step == 13 and root.echo_after_dynamo == step.state.echo == 4
+
+
+def test_init_core_fails_if_the_dynamo_never_spun(nominal, root):
+    unspun = dataclasses.replace(root, dynamo_step=None, echo_after_dynamo=None)
+    rt = TauRuntime(nominal, cold_fold=unspun)
+    r = rt.execute("INIT_CORE", {"core_integrity": 0.99})
+    assert r["status"] == FAILED and "no echo to hand over" in r["diagnostics"][0]["detail"]
+    assert rt.state.get("core", "spin_rate") == 3.0
 
 
 def test_init_core_takes_spin_rate_from_echo(nominal, root):
     rt = TauRuntime(nominal, cold_fold=root)
     assert rt.execute("INIT_CORE", {"core_integrity": 0.99})["status"] == SUCCESS
-    assert rt.state.get("core", "spin_rate") == root.echo_at_fold
+    assert rt.state.get("core", "spin_rate") == root.echo_after_dynamo == 4
 
 
 def test_payload_cannot_override_spin_rate_at_the_handoff(nominal, root):
@@ -147,7 +163,7 @@ def test_payload_cannot_override_spin_rate_at_the_handoff(nominal, root):
     r = rt.execute("INIT_CORE", {"spin_rate": 9.0, "core_integrity": 0.99})
     assert r["status"] == FAILED and "comes from the Cold Fold echo" in r["diagnostics"][0]["detail"]
     assert rt.state.get("core", "spin_rate") == 3.0
-    assert rt.execute("INIT_CORE", {"spin_rate": 1, "core_integrity": 0.99})["status"] == SUCCESS
+    assert rt.execute("INIT_CORE", {"spin_rate": 4, "core_integrity": 0.99})["status"] == SUCCESS
 
 
 def test_spin_up_still_changes_spin_rate_after_the_handoff(nominal, root):
@@ -159,7 +175,7 @@ def test_spin_up_still_changes_spin_rate_after_the_handoff(nominal, root):
 
 def test_root_saved_before_echo_handoff_still_restores(root):
     old = root.to_dict()
-    del old["echo_at_fold"], old["band_at_fold"]
+    del old["dynamo_step"], old["echo_after_dynamo"], old["band_at_fold"]
     assert ColdFoldRoot.from_dict(old) == root
     old["tension_at_fold"] = 7
     with pytest.raises(ValueError):
@@ -174,7 +190,7 @@ def test_root_with_unknown_fields_is_refused(root):
 def test_spin_rate_follows_echo_not_tension(nominal, root):
     # In the default run tension and echo are both 1 at the fold; use a root where
     # they differ so the test shows which one spin_rate comes from.
-    differing = dataclasses.replace(root, tension_at_fold=2, echo_at_fold=3)
+    differing = dataclasses.replace(root, tension_at_fold=2, echo_after_dynamo=3)
     rt = TauRuntime(nominal, cold_fold=differing)
     r = rt.execute("INIT_CORE", {"core_integrity": 0.99})
     assert r["status"] == SUCCESS
@@ -265,8 +281,17 @@ def test_attachments_are_recorded(nominal, root, unfolded):
 
 # --- snapshot versions ---------------------------------------------------------
 
-def test_snapshot_is_version_3(nominal, root):
-    assert TauRuntime(nominal, cold_fold=root).snapshot()["tau_runtime_snapshot"] == 3
+def test_snapshot_is_version_4(nominal, root):
+    assert TauRuntime(nominal, cold_fold=root).snapshot()["tau_runtime_snapshot"] == 4
+
+
+def test_version_3_snapshot_with_fold_step_echo_still_loads(nominal, root):
+    snap = TauRuntime(nominal, cold_fold=root).snapshot()
+    snap["tau_runtime_snapshot"] = 3
+    cf_rec = snap["cold_fold"]
+    del cf_rec["dynamo_step"], cf_rec["echo_after_dynamo"]
+    cf_rec["echo_at_fold"] = 1   # what format 3 saved
+    assert TauRuntime.restore(snap).cold_fold == root
 
 
 def test_version_2_snapshot_without_echo_and_band_still_loads(nominal, root):
@@ -274,14 +299,16 @@ def test_version_2_snapshot_without_echo_and_band_still_loads(nominal, root):
     rt.execute("INIT_CORE", {"core_integrity": 0.99})
     snap = rt.snapshot()
     snap["tau_runtime_snapshot"] = 2
-    del snap["cold_fold"]["echo_at_fold"], snap["cold_fold"]["band_at_fold"]
+    for added in ("dynamo_step", "echo_after_dynamo", "band_at_fold"):
+        del snap["cold_fold"][added]
     assert TauRuntime.restore(snap).cold_fold == root
 
 
 def test_old_constructor_shape_still_works(root):
     d = root.to_dict()
-    old = {k: v for k, v in d.items() if k not in ("echo_at_fold", "band_at_fold")}
-    assert ColdFoldRoot(*old.values()).echo_at_fold is None
+    added = ("dynamo_step", "echo_after_dynamo", "band_at_fold")
+    old = {k: v for k, v in d.items() if k not in added}
+    assert ColdFoldRoot(*old.values()).echo_after_dynamo is None
 
 
 def test_version_1_snapshot_with_init_core_done_is_refused(nominal, root):
@@ -302,6 +329,6 @@ def test_version_1_snapshot_before_init_core_still_loads(nominal):
 
 def test_unknown_snapshot_version_is_refused(nominal):
     snap = TauRuntime(nominal).snapshot()
-    snap["tau_runtime_snapshot"] = 4
-    with pytest.raises(ValueError, match="version 4"):
+    snap["tau_runtime_snapshot"] = 5
+    with pytest.raises(ValueError, match="version 5"):
         TauRuntime.restore(snap)

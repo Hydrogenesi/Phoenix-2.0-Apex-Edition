@@ -69,8 +69,8 @@ def test_state_delta_lists_only_changed_values(nominal):
     rt = rt_with_root(nominal)
     r = rt.execute("INIT_CORE", {"core_integrity": 0.97})
     # core_integrity was already 0.97; curvature comes from the Cold Fold tension (1)
-    # and spin_rate from its echo (1)
-    assert r["state_delta"] == {"core": {"curvature": 1, "spin_rate": 1}}
+    # and spin_rate from its echo after the dynamo first spins (4)
+    assert r["state_delta"] == {"core": {"curvature": 1, "spin_rate": 4}}
 
 
 def test_flow_order_is_enforced(nominal):

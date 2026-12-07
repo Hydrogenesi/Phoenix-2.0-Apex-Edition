@@ -1,6 +1,7 @@
 # TAU Architecture Changelog
 
 ## Unreleased
+- spin_rate takes echo after the dynamo spins (Conductor's decision 2026-12-07, "After dynamo spins"): `INIT_CORE` now uses the echo at the first COMPLETE VacuumDynamo (plate 4) step after the fold (4 in the default run) instead of the fold-step echo (1), and is refused if the dynamo never spins. `ColdFoldRoot` records `dynamo_step` and `echo_after_dynamo` in place of `echo_at_fold`. Snapshot format 4; formats 1-3 still restore.
 - Echo sets spin_rate (Conductor's decision 2026-12-07): `INIT_CORE` takes ◎ spin_rate from the Cold Fold engine's echo at the fold step, once, alongside curvature from tension. `ColdFoldRoot` records `echo_at_fold`. The hand-off is read from `root.output_to_core_mapping` in `tau_schema.yaml`. Snapshot format 3 carries the new fields; format 2 snapshots and Cold Fold records saved before this change still restore, and older runtimes refuse format 3 cleanly. Unknown output names in the root mapping are refused when the spec loads. Band is recorded too: `ColdFoldRoot.band_at_fold` (HA-2 in the default run) appears in `INIT_CORE`'s hand-off record but sets no core variable (Conductor, 2026-12-07; `root.recorded_at_handoff`).
 
 ## tau_runtime 0.1.0 (2026-12-05)
