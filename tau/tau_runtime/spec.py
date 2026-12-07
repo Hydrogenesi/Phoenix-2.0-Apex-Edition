@@ -94,6 +94,9 @@ class Spec:
     # Cold Fold output -> ◎ core variable, handed over once at INIT_CORE
     # (root.output_to_core_mapping; null entries are not mapped yet)
     root_handoff: tuple[tuple[str, str], ...] = ()
+    # Cold Fold outputs recorded in INIT_CORE's hand-off record without setting
+    # any core variable (root.recorded_at_handoff)
+    root_recorded: tuple[str, ...] = ()
 
 
 @lru_cache(maxsize=1)
@@ -120,7 +123,10 @@ def load_spec() -> Spec:
     for out, var in handoff:
         assert var in layers["core"]["state"], f"root output {out} maps to unknown core variable {var}"
     assert len({var for _, var in handoff}) == len(handoff), "two root outputs map to one core variable"
-    return Spec(str(raw["schema_version"]), layers, commands, diags, overrides, tuple(gates), handoff)
+    recorded = tuple((raw.get("root") or {}).get("recorded_at_handoff") or ())
+    assert not set(recorded) & {out for out, _ in handoff}, "a root output is both mapped and recorded-only"
+    return Spec(str(raw["schema_version"]), layers, commands, diags, overrides, tuple(gates), handoff,
+                recorded)
 
 
 @lru_cache(maxsize=1)

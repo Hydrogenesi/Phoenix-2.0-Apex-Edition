@@ -159,6 +159,9 @@ class TauRuntime:
                                           f"({value}), not from the payload ({given})")
                     handoff[var] = value
                     root_note[0][f"{var}_from_{output}"] = value
+                # Recorded only, no core variable: band (Conductor, 2026-12-07).
+                for output in self.spec.root_recorded:
+                    root_note[0][f"{output}_at_fold"] = getattr(root, f"{output}_at_fold")
                 payload = {**payload, **handoff}
 
         if self.enforce_flow and cmd.predecessor and cmd.predecessor not in self.completed:

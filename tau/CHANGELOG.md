@@ -1,7 +1,7 @@
 # TAU Architecture Changelog
 
 ## Unreleased
-- Echo sets spin_rate (Conductor's decision 2026-12-07): `INIT_CORE` takes ◎ spin_rate from the Cold Fold engine's echo at the fold step, once, alongside curvature from tension. `ColdFoldRoot` records `echo_at_fold`. The hand-off is read from `root.output_to_core_mapping` in `tau_schema.yaml`. Cold Fold records saved before this change still restore. Band is not mapped yet.
+- Echo sets spin_rate (Conductor's decision 2026-12-07): `INIT_CORE` takes ◎ spin_rate from the Cold Fold engine's echo at the fold step, once, alongside curvature from tension. `ColdFoldRoot` records `echo_at_fold`. The hand-off is read from `root.output_to_core_mapping` in `tau_schema.yaml`. Cold Fold records saved before this change still restore. Band is recorded too: `ColdFoldRoot.band_at_fold` (HA-2 in the default run) appears in `INIT_CORE`'s hand-off record but sets no core variable (Conductor, 2026-12-07; `root.recorded_at_handoff`).
 
 ## tau_runtime 0.1.0 (2026-12-05)
 - Files moved into the Phoenix-2.0-Apex-Edition repository under `tau/`: `schemas/`, `openapi/`, `docs/`, `examples/`, `tools/`. Schema contents unchanged.
