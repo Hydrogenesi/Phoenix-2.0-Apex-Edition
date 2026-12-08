@@ -1,0 +1,157 @@
+# Unified TAU Schema (machine-readable). Draft 2026-12-05.
+# Companion to TAU_UNIFIED_SCHEMA.md. Items marked status: proposed are not decided (see OPEN_ISSUES.md).
+schema_version: 1.1.0  # structure mirrors tau-v1.0.0.json; value constraints in tau-state-v1.1.0.schema.json
+
+root:   # decided 2026-12-06: the Cold Fold is the root beneath TUA, not a TAU module
+  id: COLD_FOLD
+  name: Cold Fold
+  source: cold-fold-engine/   # plate-pipeline engine, run unchanged
+  sequence: [seam seals, fold forms, vacuum, spin, force on fold, secretion]
+  principle: "no secretion, no accretion, no ignition, no universe"
+  feeds: core
+  gates:
+    INIT_CORE: fold formed    # trace has a COMPLETE StalledFold (plate 2) step
+  outputs:
+    tension: "the vacuum, the secreting seal of Infinity's division"   # Conductor, 2026-12-06
+    band: "the rung on the HA-0..HA-8 ladder; HA-2 (Vector) at the fold"
+    echo: "the count the vacuum dynamo makes from tension (plate 4); 4 after the dynamo first spins"
+  output_to_core_mapping:
+    tension: curvature   # Conductor, 2026-12-06; INIT_CORE takes the tension at the fold step
+    band: null           # Conductor, 2026-12-07: recorded at the hand-off, touches no core variable
+    echo: spin_rate      # Conductor, 2026-12-07: "After dynamo spins"; INIT_CORE takes the echo at the first COMPLETE VacuumDynamo step, once
+  recorded_at_handoff: [band]   # in INIT_CORE's hand-off record only (Conductor, 2026-12-07)
+
+layers:
+  - id: TUA
+    name: TUA
+    role: Identity Layer
+    description: "unmoved center; You-Are-Here coordinate; hinge between cosmogenic and apex architectures"
+    defines: [fixed_coordinate, hinge, orientation_center]
+    components: [identity, continuity, orientation, apex]
+  - id: TAU
+    name: TAU Engine
+    role: Execution Layer
+    description: four-layer runtime architecture and operating sequence
+  - id: OPERATOR
+    name: Operator Interface
+    role: Control Layer
+    components: [commands, state_variables, diagnostics, emergency_overrides]
+
+engine:
+  - id: core
+    symbol: "◎"
+    name: Inner Torus
+    code: 8800
+    meta_name: Core
+    responsibility: core initialization, invariants, curvature, nucleus stability
+    state: [curvature, core_integrity, invariant_set, spin_rate]
+    commands:
+      INIT_CORE: [curvature, core_integrity]
+      LOAD_INVARIANTS: [invariant_set]
+      SPIN_UP: [spin_rate]
+      STABILIZE_CORE: [curvature, core_integrity]
+      CHECK_NUCLEUS: [curvature, spin_rate, core_integrity, invariant_set]
+  - id: apex
+    symbol: "▲"
+    name: Apex Engine
+    code: 7100
+    meta_name: Apex
+    responsibility: control operations, pulses, field updates
+    state: [pulse_strength, field_cohesion, operator_phase, apex_validity]
+    commands:
+      PULSE_APEX: [pulse_strength]
+      FIELD_UPDATE: [field_cohesion]
+      ROUTE_SIGNAL: [operator_phase]
+      SYNC_APEX: [operator_phase]
+      VALIDATE_OPERATOR: [apex_validity]
+  - id: geometry
+    symbol: "∞"
+    name: Outer Torus
+    code: 8100
+    meta_name: Geometry
+    responsibility: harmonic-wave motion and geometry encoding
+    state: [harmonic_profile, geometry_stability, phase_alignment, resonance_load, identity_cohesion]  # identity_cohesion adopted v1.0.0 (OPEN_ISSUES #5)
+    commands:
+      GENERATE_HARMONICS: [harmonic_profile]
+      ECHO_GEOMETRY: [geometry_stability]
+      PHASE_LOCK: [phase_alignment]
+      DAMPEN_WAVES: [resonance_load]
+      CHECK_GEOMETRY: [harmonic_profile, phase_alignment, geometry_stability, resonance_load]
+  - id: shell
+    symbol: "◯"
+    name: Shell Layer
+    code: 8900
+    meta_name: Shell
+    responsibility: monitoring, control, safety, boundary management
+    state: [exposure_level, shell_integrity, boundary_pressure, interface_status]
+    commands:
+      EXPOSE_STATE: [exposure_level]
+      SEAL_BOUNDARY: [shell_integrity, boundary_pressure]
+      BREATH_SHELL: [boundary_pressure]
+      INTERFACE_UPDATE: [interface_status]
+      CHECK_BOUNDARY: [shell_integrity, exposure_level, interface_status]
+
+diagnostic_template: [layer, inputs, thresholds, corrective_command, escalation_override]
+
+diagnostics:
+  - name: Core Check
+    rules: [C1]       # bound (Conductor 2026-12-07)
+    layer: core
+    inputs: null        # not specified in source analysis
+    thresholds: null
+    corrective_command: STABILIZE_CORE
+    escalation_override: Core Lockdown
+  - name: Apex Check
+    rules: [C2]       # bound (Conductor 2026-12-07)
+    layer: apex
+    inputs: null
+    thresholds: null
+    corrective_command: SYNC_APEX
+    escalation_override: Apex Freeze
+  - name: Harmonic Check
+    rules: [C3]       # bound (Conductor 2026-12-07)
+    layer: geometry
+    inputs: null
+    thresholds: null
+    corrective_command: DAMPEN_WAVES
+    escalation_override: Harmonic Dampening
+  - name: Shell Check
+    rules: [C4]       # bound (Conductor 2026-12-07)
+    layer: shell
+    inputs: null
+    thresholds: null
+    corrective_command: SEAL_BOUNDARY
+    escalation_override: Shell HardSeal
+
+# Every C-rule is either bound to the diagnostic of its own layer (rules: above)
+# or listed here with the reason it has none. The spec loader refuses anything
+# else, so the tests (and CI) fail if a rule is added without a decision.
+unbound_rules:
+  C5: "invariant aliases span two layers (Σ: apex_engine and geometry; Φ: apex_engine); which diagnostic owns C5 is not decided"
+
+overrides: [Core Lockdown, Apex Freeze, Harmonic Dampening, Shell HardSeal]
+
+override_semantics:     # Conductor 2026-12-07 ("keep current")
+  blocks: write_commands_on_own_layer     # SPIN_UP etc. on that layer are refused
+  allows: [read_only_checks, diagnostics, other_layers]
+  ends_with: release_override
+
+external_dependencies:
+  hydrogenesis_invariants:
+    symbols: ["Ω", "Σ", "Φ"]
+    referenced_by: [LOAD_INVARIANTS, invariant_set]
+    defined_in_tau_docs: false   # OPEN_ISSUES #4
+  einstein_engine_operators:
+    operators: [SPARK, RISE, TAU_OP, SIGMA, MERGE, FORK, CROWN]
+    relation_to_tau_commands: dispatches   # OPEN_ISSUES #2, Conductor 2026-12-07: a higher-level family; each operator invokes TAU commands
+    command_mapping: undefined             # which TAU commands each operator invokes (still open)
+
+decided_definitions:    # OPEN_ISSUES, status: decided
+  TUA_TAU:                # OPEN_ISSUES #1, Conductor 2026-12-07
+    relation: same
+    reversible: true      # TUA <-> TAU; not a one-way TUA -> TAU flow
+
+proposed_definitions:   # OPEN_ISSUES, status: proposed (not decided)
+  TAU_OP:                 # category decided: Einstein Engine operator above TAU (OPEN_ISSUES #3); role below still proposed
+    primary_role: temporal synchronization
+    secondary_role: transit across recursion states

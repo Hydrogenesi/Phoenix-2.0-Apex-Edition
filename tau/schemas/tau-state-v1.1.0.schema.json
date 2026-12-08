@@ -1,0 +1,343 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "tau-state-v1.1.0.schema.json",
+  "title": "TAU Runtime State Constraints v1.1.0",
+  "type": "object",
+  "required": [
+    "core",
+    "apex_engine",
+    "geometry",
+    "shell"
+  ],
+  "properties": {
+    "core": {
+      "$ref": "#/$defs/CoreState"
+    },
+    "apex_engine": {
+      "$ref": "#/$defs/ApexState"
+    },
+    "geometry": {
+      "$ref": "#/$defs/GeometryState"
+    },
+    "shell": {
+      "$ref": "#/$defs/ShellState"
+    },
+    "invariants": {
+      "$ref": "#/$defs/Invariants"
+    }
+  },
+  "$defs": {
+    "CoreState": {
+      "title": "◎ Core (8800)",
+      "type": "object",
+      "required": [
+        "curvature",
+        "spin_rate",
+        "core_integrity",
+        "invariant_set"
+      ],
+      "properties": {
+        "curvature": {
+          "type": "number",
+          "minimum": 0
+        },
+        "spin_rate": {
+          "type": "number",
+          "minimum": 0
+        },
+        "core_integrity": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "invariant_set": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "OMEGA",
+              "SIGMA",
+              "PHI"
+            ]
+          },
+          "uniqueItems": true,
+          "allOf": [
+            {
+              "contains": {
+                "const": "OMEGA"
+              }
+            },
+            {
+              "contains": {
+                "const": "SIGMA"
+              }
+            },
+            {
+              "contains": {
+                "const": "PHI"
+              }
+            }
+          ],
+          "$comment": "Requires all three invariants (OPEN_ISSUES #6, applied 2026-12-05 after Ω Σ Φ became first-class objects). Original: minItems 3 + contains enum."
+        }
+      }
+    },
+    "ApexState": {
+      "title": "▲ Apex Engine (7100)",
+      "type": "object",
+      "required": [
+        "pulse_strength",
+        "operator_phase",
+        "field_cohesion",
+        "apex_validity"
+      ],
+      "properties": {
+        "pulse_strength": {
+          "type": "number",
+          "minimum": 0
+        },
+        "operator_phase": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 360
+        },
+        "field_cohesion": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "apex_validity": {
+          "type": "boolean"
+        }
+      }
+    },
+    "GeometryState": {
+      "title": "∞ Geometry (8100)",
+      "type": "object",
+      "required": [
+        "harmonic_profile",
+        "phase_alignment",
+        "geometry_stability",
+        "resonance_load",
+        "identity_cohesion"
+      ],
+      "properties": {
+        "harmonic_profile": {
+          "type": "array"
+        },
+        "phase_alignment": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "geometry_stability": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "resonance_load": {
+          "type": "number",
+          "minimum": 0
+        },
+        "identity_cohesion": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      }
+    },
+    "ShellState": {
+      "title": "◯ Shell (8900)",
+      "type": "object",
+      "required": [
+        "boundary_pressure",
+        "exposure_level",
+        "interface_status",
+        "shell_integrity"
+      ],
+      "properties": {
+        "boundary_pressure": {
+          "type": "number",
+          "minimum": 0
+        },
+        "exposure_level": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "interface_status": {
+          "enum": [
+            "ACTIVE",
+            "DEGRADED",
+            "OFFLINE"
+          ]
+        },
+        "shell_integrity": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      }
+    },
+    "Invariants": {
+      "type": "object",
+      "required": [
+        "omega",
+        "sigma",
+        "phi"
+      ],
+      "properties": {
+        "omega": {
+          "$ref": "#/$defs/OmegaInvariant"
+        },
+        "sigma": {
+          "$ref": "#/$defs/SigmaInvariant"
+        },
+        "phi": {
+          "$ref": "#/$defs/PhiInvariant"
+        }
+      }
+    },
+    "OmegaInvariant": {
+      "title": "Ω (Omega)",
+      "type": "object",
+      "description": "Identity persistence invariant",
+      "required": [
+        "identity_id",
+        "continuity_hash"
+      ]
+    },
+    "SigmaInvariant": {
+      "title": "Σ (Sigma)",
+      "type": "object",
+      "description": "Structural coherence invariant",
+      "required": [
+        "cohesion",
+        "stability"
+      ],
+      "properties": {
+        "cohesion": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Same value as apex_engine.field_cohesion (decided 2026-12-05)",
+          "x-tau-alias": "apex_engine.field_cohesion"
+        },
+        "stability": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Same value as geometry.geometry_stability (decided 2026-12-05)",
+          "x-tau-alias": "geometry.geometry_stability"
+        }
+      }
+    },
+    "PhiInvariant": {
+      "title": "Φ (Phi)",
+      "type": "object",
+      "description": "Orientation and apex invariant",
+      "required": [
+        "reference_frame",
+        "phase"
+      ],
+      "properties": {
+        "phase": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 360,
+          "description": "Same value as apex_engine.operator_phase (decided 2026-12-05)",
+          "x-tau-alias": "apex_engine.operator_phase"
+        }
+      }
+    },
+    "ExecuteCommandRequest": {
+      "type": "object",
+      "required": [
+        "command",
+        "timestamp"
+      ],
+      "properties": {
+        "command": {
+          "type": "string"
+        },
+        "payload": {
+          "type": "object"
+        },
+        "timestamp": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "ExecuteCommandResponse": {
+      "type": "object",
+      "required": [
+        "status",
+        "state_delta"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "SUCCESS",
+            "FAILED"
+          ]
+        },
+        "state_delta": {
+          "type": "object"
+        },
+        "diagnostics": {
+          "type": "array"
+        }
+      }
+    }
+  },
+  "x-tau-constraints": [
+    {
+      "id": "C1",
+      "layer": "core",
+      "rule": "core_integrity >= 0.95",
+      "when": "nominal operation"
+    },
+    {
+      "id": "C2",
+      "layer": "apex_engine",
+      "rule": "field_cohesion > 0.9",
+      "when": "before signal routing (ROUTE_SIGNAL)"
+    },
+    {
+      "id": "C3",
+      "layer": "geometry",
+      "rule": "identity_cohesion >= geometry_stability",
+      "when": "always"
+    },
+    {
+      "id": "C4",
+      "layer": "shell",
+      "rule": "shell_integrity >= 0.95",
+      "when": "always"
+    },
+    {
+      "id": "C5",
+      "layer": "invariants",
+      "rule": "sigma.cohesion == apex_engine.field_cohesion; sigma.stability == geometry.geometry_stability; phi.phase == apex_engine.operator_phase",
+      "when": "whenever invariants are present"
+    }
+  ],
+  "$comment": "Cross-field and context rules in x-tau-constraints cannot be expressed in JSON Schema; validate_tau_state.py enforces them.",
+  "x-tau-invariant-dependencies": {
+    "omega": [
+      "core.core_integrity",
+      "geometry.identity_cohesion"
+    ],
+    "sigma": [
+      "apex_engine.field_cohesion",
+      "geometry.geometry_stability",
+      "shell.shell_integrity"
+    ],
+    "phi": [
+      "apex_engine.operator_phase",
+      "geometry.phase_alignment",
+      "shell.exposure_level"
+    ],
+    "chain": "Ω + Σ + Φ -> TUA <-> TAU"
+  }
+}

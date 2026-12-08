@@ -1,0 +1,22 @@
+name: cold-fold JOSS draft PDF
+on:
+  push:
+    paths: [cold-fold-engine/paper/**, .github/workflows/cold-fold-paper.yml]
+  pull_request:
+    paths: [cold-fold-engine/paper/**, .github/workflows/cold-fold-paper.yml]
+permissions:
+  contents: read
+
+jobs:
+  paper:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803  # v6.1.0
+      - uses: openjournals/openjournals-draft-action@af22ceb4b8f9eff6b3a13c05747ccc2f573cf2e6  # master as of 2026-11-29
+        with:
+          journal: joss
+          paper-path: cold-fold-engine/paper/paper.md
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f  # v6.0.0
+        with:
+          name: cold-fold-paper
+          path: cold-fold-engine/paper/paper.pdf

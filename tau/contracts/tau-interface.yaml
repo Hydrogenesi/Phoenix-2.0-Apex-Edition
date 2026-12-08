@@ -1,0 +1,39 @@
+# TAU Interface Contract (Conductor's draft, 2026-12-06).
+version: 0.1.0
+
+interfaces:
+
+  recon:
+    input:
+      - geometry
+      - metadata
+
+    output:
+      - mapped_state
+
+  maker:
+    input:
+      - mapped_state
+
+    output:
+      - executable_state
+
+  executor:
+    input:
+      - executable_state
+
+    output:
+      - result_state
+      - diagnostics
+
+contracts:
+
+  invariant:
+    omega:
+      required: true
+
+  traceability:
+    audit_required: true
+
+  persistence:
+    checkpoint_required: true

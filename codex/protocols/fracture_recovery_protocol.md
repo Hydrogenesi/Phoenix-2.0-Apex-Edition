@@ -1,425 +1,499 @@
 # Fracture Recovery Protocol
 
-*Restoration Procedures for Invariance Violations*
+*Healing the Broken — Restoration of Invariants*
 
 ---
 
 ## Overview
 
-The **Fracture Recovery Protocol** is the systematic procedure for detecting, analyzing, and restoring invariance when violations (fractures) occur within the Phoenix 2.0 Apex Edition system. When Meta-Operator I detects an invariance fracture, this protocol is automatically invoked to restore system integrity.
+The **Fracture Recovery Protocol** is the emergency response system activated when invariant violations are detected by Meta-Operator I. A "fracture" occurs when a transformation breaks one or more of the five core invariants, threatening system integrity.
 
----
-
-## Protocol Authority
-
-- **Level**: Crown-Level (Stratum IV)
-- **Invoked By**: Meta-Operator I
-- **Scope**: All three engines (Phoenix, Hydrogenesi, The Third)
-- **Requirement**: Mandatory for all fracture events
+This protocol defines the detection, classification, containment, and repair procedures for all invariant violations.
 
 ---
 
 ## Fracture Classification
 
-### Class A: Substrate Fractures
-Violations of foundation laws from Phoenix layer.
+### Level 1: Minor Drift
+**Description**: Small, self-correcting deviations from ideal invariant values.
 
-| Fracture Type | Detection | Severity |
-|--------------|-----------|----------|
-| Energy Non-Conservation | `Σ energy_in ≠ Σ energy_out` | Critical |
-| Symmetry Breaking | `∄ dual for transformed pattern` | High |
-| Recursion Depth Violation | `depth > max_recursion` | Medium |
-| Emergence Failure | `complexity ≤ components` | Medium |
-| Duality Imbalance | `\|form - void\| > threshold` | High |
+**Indicators**:
+- Invariant deviation < 1%
+- No cascading effects
+- Automatic correction possible
 
-### Class B: Universal Fractures
-Violations of cross-engine structural laws.
+**Response**: Log and monitor. No intervention required.
 
-| Fracture Type | Detection | Severity |
-|--------------|-----------|----------|
-| Identity Discontinuity | `lineage(Ψₙ) ≠ lineage(Ψₙ₊₁)` | Critical |
-| Harmonic Decoherence | `frequency_drift > tolerance` | High |
-| Essence Loss | `essence(out) < essence(in)` | Critical |
-| Tri-Column Imbalance | `\|P - H - T\| > threshold` | High |
-| Binding Integrity Loss | `knot_structure corrupted` | Critical |
-
-### Class C: Apex Fractures
-Violations of convergence laws at apex level.
-
-| Fracture Type | Detection | Severity |
-|--------------|-----------|----------|
-| Apex Continuity Break | `discontinuity at apex` | Critical |
-| Convergence Failure | `d(Kₙ, X) not decreasing` | Critical |
-| Recursion Non-Termination | `limit cycle detected` | High |
-| Harmonic Divergence | `resonance breakdown` | Medium |
-| Polarity Unresolved | `duality persists at apex` | High |
-
----
-
-## Recovery Procedure
-
-### Phase 0: Detection and Isolation
-
-```python
-fracture = I.detect(Ψ, K)
-
-if fracture.detected:
-    # Isolate affected components
-    isolation = isolate_fracture_zone(fracture)
-    
-    # Log event
-    log_fracture(fracture, timestamp, context)
-    
-    # Alert dashboard
-    dashboard.alert(fracture)
-    
-    # Proceed to Phase 1
+**Example**:
+```
+Structure drift: 0.3% topology variance
+Status: SELF-CORRECTING
+Action: LOG
 ```
 
 ---
 
-### Phase 1: Analysis
+### Level 2: Moderate Violation
+**Description**: Noticeable invariant violation requiring attention but not immediately critical.
 
-#### Step 1: Identify Root Cause
-```python
-root_cause = analyze_fracture_origin(fracture)
+**Indicators**:
+- Invariant deviation 1-5%
+- Limited cascading effects
+- Manual review recommended
 
-# Check operator sequence
-operators_used = trace_operator_history(Ψ, K)
+**Response**: Issue warning. Queue for review.
 
-# Check transformation validity
-for op in operators_used:
-    verify_preconditions(op, context)
-    verify_postconditions(op, result)
-
-# Identify violation point
-violation_point = find_first_violation(operators_used)
+**Example**:
 ```
-
-#### Step 2: Assess Impact
-```python
-impact = assess_fracture_impact(fracture)
-
-# Determine spread
-affected_components = find_affected_components(fracture)
-
-# Measure severity
-severity_score = calculate_severity(fracture, impact)
-
-# Estimate recovery complexity
-recovery_estimate = estimate_recovery_effort(fracture)
+Conservation violation: 2% energy imbalance
+Status: STABLE
+Action: WARNING ISSUED
+Recovery: Schedule energy rebalancing
 ```
 
 ---
 
-### Phase 2: Containment
+### Level 3: Major Fracture
+**Description**: Significant invariant violation threatening system stability.
 
-```python
-# Prevent fracture propagation
-containment = create_containment_boundary(fracture)
+**Indicators**:
+- Invariant deviation 5-20%
+- Active cascading effects
+- Immediate intervention required
 
-# Freeze affected state
-frozen_state = freeze_state(Ψ, K)
+**Response**: Activate recovery protocol. Halt affected transformations.
 
-# Isolate from healthy components
-healthy_components = separate_healthy_state(frozen_state)
-
-# Mark fracture zone
-fracture_zone = mark_zone(fracture, containment)
+**Example**:
+```
+Identity fracture: Pattern ID corruption detected
+Status: CRITICAL
+Action: RECOVERY PROTOCOL INITIATED
+Recovery: Restore from last known good state
 ```
 
 ---
 
-### Phase 3: Recovery Strategy Selection
+### Level 4: Critical Failure
+**Description**: Complete breakdown of one or more core invariants.
 
-Based on fracture class and severity, select appropriate strategy:
+**Indicators**:
+- Invariant deviation > 20% or complete loss
+- System-wide cascading failure
+- Data loss or corruption imminent
 
-#### Strategy 1: Rollback Recovery
-For severe fractures with clear violation point.
+**Response**: Emergency system halt. Full recovery procedure required.
 
-```python
-if fracture.severity >= "critical":
-    # Rollback to last known good state
-    good_state = find_last_valid_state(history)
-    (Ψ', K') = rollback_to(good_state)
-    
-    # Verify invariance restored
-    validation = I(Ψ', K')
-    assert validation.status == "invariant"
+**Example**:
 ```
-
-#### Strategy 2: Local Repair
-For medium-severity fractures with isolated impact.
-
-```python
-if fracture.severity == "high" and fracture.isolated:
-    # Apply targeted correction
-    correction = compute_correction(fracture)
-    (Ψ', K') = apply_local_repair(Ψ, K, correction)
-    
-    # Verify repair success
-    validation = I(Ψ', K')
-    assert validation.status == "invariant"
-```
-
-#### Strategy 3: Reconstruction
-For fractures where state can be rebuilt from history.
-
-```python
-if fracture.severity == "medium" and lineage_intact:
-    # Reconstruct from lineage
-    lineage = extract_lineage(Ψ, K)
-    (Ψ', K') = reconstruct_from_lineage(lineage)
-    
-    # Verify reconstruction
-    validation = I(Ψ', K')
-    assert validation.status == "invariant"
-```
-
-#### Strategy 4: Recomputation
-For violations in computed properties.
-
-```python
-if fracture.type == "computational":
-    # Recompute affected properties
-    (Ψ', K') = recompute_properties(Ψ, K, fracture)
-    
-    # Verify recomputation
-    validation = I(Ψ', K')
-    assert validation.status == "invariant"
+Causality collapse: Temporal ordering violated
+Status: EMERGENCY
+Action: SYSTEM HALT
+Recovery: Full system restoration from checkpoint
 ```
 
 ---
 
-### Phase 4: Application
+## Detection Mechanisms
 
+### Real-Time Monitoring
 ```python
-# Select and apply recovery strategy
-strategy = select_recovery_strategy(fracture)
-(Ψ_recovered, K_recovered) = strategy.apply(Ψ, K, fracture)
+# Continuous invariant validation
+while system_active:
+    for invariant in [I₁, I₂, I₃, I₄, I₅]:
+        current_value = measure_invariant(invariant)
+        expected_value = get_expected_value(invariant)
+        
+        deviation = abs(current_value - expected_value)
+        
+        if deviation > THRESHOLDS[invariant]:
+            trigger_fracture_response(invariant, deviation)
+```
 
-# Log recovery action
-log_recovery(strategy, fracture, result)
+### Checksum Validation
+```python
+# Periodic state verification
+def validate_system_state():
+    checksum = compute_state_checksum()
+    expected = load_reference_checksum()
+    
+    if checksum != expected:
+        identify_violated_invariants()
+        classify_fracture_level()
+        initiate_recovery()
+```
 
-# Update dashboard
-dashboard.update_recovery_status(strategy, success=True)
+### Operator Pre/Post Conditions
+```python
+# Invariant checks around each transformation
+def apply_operator(operator, pattern):
+    pre_state = capture_invariants(pattern)
+    
+    result = operator(pattern)
+    
+    post_state = capture_invariants(result)
+    
+    if not validate_invariants(pre_state, post_state):
+        raise InvariantViolation(operator, pre_state, post_state)
+    
+    return result
 ```
 
 ---
 
-### Phase 5: Verification
+## Recovery Procedures
 
-```python
-# Run comprehensive validation
-validation = I(Ψ_recovered, K_recovered)
+### Level 1: Self-Correction
+**No manual intervention required.**
 
-# Check all invariance classes
-assert validation.substrate == "invariant"
-assert validation.universal == "invariant"
-assert validation.apex == "invariant"
+1. Log the drift event
+2. Apply automatic correction algorithms
+3. Verify correction success
+4. Resume normal operation
 
-# Verify fracture eliminated
-assert validation.fracture_count == 0
-
-# Compare with expected state
-if reference_state_available:
-    assert states_equivalent(Ψ_recovered, reference_state)
+```bash
+# Automated response
+invariance_scanner --auto-correct --level-1
 ```
 
 ---
 
-### Phase 6: Integration
+### Level 2: Manual Review
+**Analyst review with guided correction.**
 
-```python
-# Reintegrate recovered state
-integrated_state = reintegrate(Ψ_recovered, K_recovered, system)
+1. Freeze affected transformation sequences
+2. Generate detailed violation report
+3. Analyst reviews and approves correction
+4. Apply approved corrections
+5. Verify restoration
+6. Resume operation
 
-# Update system state
-system.update(integrated_state)
+```bash
+# Generate report
+invariance_scanner --report --violation-id V-12345
 
-# Resume normal operations
-system.resume()
+# Review and approve
+invariance_scanner --review V-12345 --approve
 
-# Continue monitoring
-schedule_followup_validation(integrated_state, interval=short)
+# Apply correction
+invariance_scanner --correct V-12345
+
+# Verify
+invariance_scanner --verify V-12345
 ```
 
 ---
 
-## Recovery Patterns
+### Level 3: Active Recovery
+**Immediate automated response with rollback capability.**
 
-### Pattern 1: Energy Restoration
-For energy conservation violations.
+#### Step 1: Containment
+```bash
+# Halt affected transformations
+invariance_scanner --halt-affected --violation-id V-67890
 
-```python
-def restore_energy_conservation(Ψ, K, fracture):
-    # Calculate energy deficit/surplus
-    energy_imbalance = compute_energy_imbalance(Ψ, K)
-    
-    # Redistribute energy harmonically
-    Ψ' = redistribute_energy(Ψ, energy_imbalance)
-    
-    # Verify conservation
-    assert total_energy(Ψ') == total_energy(initial_state)
-    
-    return (Ψ', K)
+Output:
+✓ Affected sequences halted: 3
+✓ Isolation boundary established
+✓ Cascading effects contained
 ```
 
-### Pattern 2: Symmetry Restoration
-For symmetry violations.
+#### Step 2: Analysis
+```bash
+# Analyze fracture
+invariance_scanner --analyze V-67890
 
-```python
-def restore_symmetry(Ψ, K, fracture):
-    # Generate missing dual
-    Ψ_dual = generate_dual(Ψ)
-    
-    # Balance pattern with dual
-    Ψ' = balance_with_dual(Ψ, Ψ_dual)
-    
-    # Verify symmetry
-    assert has_valid_dual(Ψ')
-    
-    return (Ψ', K)
+Output:
+Fracture Type: Identity Violation
+Severity: Level 3
+Root Cause: ID collision in convergence operation
+Affected Patterns: Ψ₁₂, Ψ₁₃
+Recommended Action: Regenerate IDs and restore from checkpoint
 ```
 
-### Pattern 3: Binding Repair
-For knot integrity violations.
+#### Step 3: Recovery
+```bash
+# Execute recovery
+invariance_scanner --recover V-67890 --strategy regenerate-ids
 
-```python
-def repair_binding(Ψ, K, fracture):
-    # Extract binding history
-    bindings = extract_binding_sequence(K)
-    
-    # Identify broken binding
-    broken = find_broken_binding(bindings, fracture)
-    
-    # Reapply binding operator
-    K' = reapply_binding(K, broken.operator, broken.context)
-    
-    # Verify binding integrity
-    assert check_binding_integrity(K')
-    
-    return (Ψ, K')
+Output:
+Recovery initiated...
+✓ Checkpoint loaded: CP-2024-02-13-19:45:00
+✓ IDs regenerated: 2 patterns
+✓ Invariants restored: I₃ (Identity)
+✓ Verification passed
+✓ System state: CLEAN
 ```
 
-### Pattern 4: Lineage Reconstruction
-For identity discontinuity.
+#### Step 4: Verification
+```bash
+# Full verification scan
+invariance_scanner --full-scan --post-recovery
 
-```python
-def reconstruct_lineage(Ψ, K, fracture):
-    # Trace lineage from origin
-    lineage_chain = trace_lineage_to_origin(Ψ)
-    
-    # Rebuild identity markers
-    Ψ' = rebuild_identity(lineage_chain)
-    
-    # Verify continuity
-    assert verify_lineage_continuity(Ψ')
-    
-    return (Ψ', K)
+Output:
+═══════════════════════════════════════
+   POST-RECOVERY VERIFICATION
+═══════════════════════════════════════
+All invariants validated: ✓
+Active violations: 0
+System health: 100%
+Recovery successful: V-67890 RESOLVED
+═══════════════════════════════════════
+```
+
+#### Step 5: Resume
+```bash
+# Resume normal operation
+invariance_scanner --resume
+
+Output:
+✓ Normal operation resumed
+✓ Monitoring active
+✓ All systems nominal
 ```
 
 ---
 
-## Monitoring and Prevention
+### Level 4: Emergency Recovery
+**Complete system restoration required.**
 
-### Proactive Detection
-```python
-# Run periodic scans
-schedule_invariance_scan(interval="hourly")
+#### Step 1: Emergency Halt
+```bash
+# Immediate system halt
+invariance_scanner --emergency-halt
 
-# Monitor high-risk operations
-watch_operations = [
-    "deep_recursion",
-    "multi_pattern_convergence",
-    "apex_formation"
-]
-
-# Early warning system
-for op in watch_operations:
-    register_pre_validator(op, I.pre_validate)
-    register_post_validator(op, I.post_validate)
+Output:
+═══════════════════════════════════════
+   EMERGENCY SYSTEM HALT
+═══════════════════════════════════════
+Timestamp: [YYYY-MM-DD HH:MM:SS]
+Reason: Critical Invariant Failure
+Level: 4 - CRITICAL
+Action: ALL OPERATIONS HALTED
+═══════════════════════════════════════
 ```
 
-### Historical Analysis
-```python
-# Track fracture patterns
-fracture_history = collect_historical_fractures()
+#### Step 2: Damage Assessment
+```bash
+# Comprehensive system analysis
+invariance_scanner --critical-analysis
 
-# Identify common causes
-common_causes = analyze_fracture_causes(fracture_history)
+Output:
+Critical Failure Analysis
+═══════════════════════════════════════
+Failed Invariant: I₄ (Causality)
+Extent: System-wide temporal ordering violated
+Data Integrity: COMPROMISED
+Cascade Depth: 47 transformations affected
+Recovery Strategy: Full restoration from last stable checkpoint
+═══════════════════════════════════════
+```
 
-# Update prevention strategies
-for cause in common_causes:
-    implement_prevention(cause)
+#### Step 3: Checkpoint Restoration
+```bash
+# Restore from checkpoint
+invariance_scanner --restore-checkpoint --id CP-STABLE-LAST
+
+Output:
+Checkpoint Restoration
+═══════════════════════════════════════
+Loading: CP-2024-02-13-18:00:00
+Size: 2.4 GB
+Status: VALID ✓
+
+Restoring system state...
+[████████████████████████████] 100%
+
+✓ All operators restored
+✓ All patterns restored
+✓ All invariants validated
+✓ System state: CLEAN
+
+Restoration complete.
+═══════════════════════════════════════
+```
+
+#### Step 4: Validation Battery
+```bash
+# Comprehensive validation
+invariance_scanner --validation-battery
+
+Output:
+Running full validation battery...
+
+✓ Structural integrity tests (25/25 passed)
+✓ Conservation balance checks (12/12 passed)
+✓ Identity uniqueness verification (1000/1000 passed)
+✓ Causality ordering validation (500/500 passed)
+✓ Symmetry preservation tests (18/18 passed)
+
+All validation tests passed.
+System ready for reactivation.
+```
+
+#### Step 5: Controlled Restart
+```bash
+# Restart with monitoring
+invariance_scanner --restart --monitored
+
+Output:
+═══════════════════════════════════════
+   MONITORED SYSTEM RESTART
+═══════════════════════════════════════
+Mode: SAFE RESTART
+Monitoring: ENHANCED (10ms interval)
+Auto-halt on violation: ENABLED
+
+System coming online...
+✓ Core operators: ACTIVE
+✓ All invariants: VALIDATED
+✓ Monitoring: ACTIVE
+✓ Status: OPERATIONAL
+
+System restart successful.
+═══════════════════════════════════════
 ```
 
 ---
 
-## Dashboard Integration
+## Prevention Strategies
 
-Recovery protocol reports to Invariance Metrics Dashboard:
+### Operator Validation
+Ensure all operators have pre/post invariant checks:
 
 ```python
-dashboard.report({
-    "fracture_detected": timestamp,
-    "fracture_type": fracture.class,
-    "severity": fracture.severity,
-    "recovery_strategy": strategy.name,
-    "recovery_duration": duration,
-    "success": True/False,
-    "verification_status": validation.status
-})
+@validate_invariants
+def custom_operator(pattern):
+    # Operator implementation
+    return transformed_pattern
+```
+
+### Checkpoint Strategy
+```bash
+# Automated checkpoint creation
+invariance_scanner --enable-checkpoints \
+    --interval 300 \
+    --retention 24
+
+Config:
+✓ Checkpoint every 5 minutes
+✓ Keep last 24 hours
+✓ Auto-purge older checkpoints
+```
+
+### Proactive Scanning
+```bash
+# Scheduled deep scans
+invariance_scanner --schedule-scan \
+    --deep \
+    --daily 03:00
+
+Scheduled:
+✓ Daily deep scan at 03:00 UTC
+✓ Full invariant validation
+✓ Report generation
+✓ Auto-correction of Level 1 drifts
 ```
 
 ---
 
-## Emergency Procedures
+## Recovery Metrics
 
-### Critical System Failure
-If multiple critical fractures detected:
-
-```
-1. HALT all operations
-2. Isolate system from external interactions
-3. Snapshot current state
-4. Rollback to last known stable checkpoint
-5. Analyze snapshot offline
-6. Apply comprehensive recovery
-7. Full system validation before resume
-```
-
-### Unrecoverable Fracture
-If recovery strategies fail:
+Track recovery effectiveness:
 
 ```
-1. Escalate to manual intervention
-2. Export system state for analysis
-3. Document fracture characteristics
-4. Consider controlled system restart
-5. Restore from backup if available
-6. Update recovery protocol with lessons learned
+Recovery Success Rate: successful_recoveries / total_violations
+Mean Time To Recovery (MTTR): avg(recovery_time)
+False Positive Rate: false_alarms / total_detections
+System Availability: uptime / (uptime + downtime)
 ```
+
+Target Metrics:
+- Recovery Success Rate: > 99.9%
+- MTTR: < 60 seconds (Level 3), < 5 minutes (Level 4)
+- False Positive Rate: < 0.1%
+- System Availability: > 99.99%
+
+---
+
+## Escalation Procedures
+
+### Level 1 → Level 2
+If Level 1 self-correction fails after 3 attempts:
+- Escalate to Level 2
+- Generate manual review request
+- Notify system administrators
+
+### Level 2 → Level 3
+If Level 2 violation persists > 5 minutes:
+- Escalate to Level 3
+- Initiate active recovery protocol
+- Alert on-call team
+
+### Level 3 → Level 4
+If Level 3 recovery fails or cascading detected:
+- Escalate to Level 4
+- Emergency halt system
+- Initiate critical recovery procedures
+- Notify emergency response team
+
+---
+
+## Post-Recovery Analysis
+
+After any Level 3+ recovery:
+
+1. **Root Cause Analysis**: Identify why the violation occurred
+2. **Impact Assessment**: Determine what was affected
+3. **Prevention Plan**: Define measures to prevent recurrence
+4. **Documentation**: Record full incident report
+5. **Review**: Team review of incident and response
+
+```bash
+# Generate incident report
+invariance_scanner --incident-report --violation-id V-67890
+
+Output: incident-report-V-67890.md
+```
+
+---
+
+## Emergency Contacts
+
+### Level 2 Violations
+- System Administrators
+- Notify during business hours
+
+### Level 3 Violations
+- On-call Engineering Team
+- Immediate notification
+
+### Level 4 Violations
+- Emergency Response Team
+- Crown Authority
+- Immediate escalation to highest level
 
 ---
 
 ## Cross-References
 
-- [Meta-Operator I](../operators/meta_operator_I_invariance.md) — Detection mechanism
-- [Invariance Validation Ceremony](../ceremonies/invariance_validation_ceremony.md) — Initial activation
-- [Invariance Metrics Dashboard](../specs/invariance_metrics_dashboard.md) — Monitoring interface
-- [Invariance Scanner](../../tools/invariance_scanner.py) — Automated detection tool
+- [Meta-Operator I Specification](../operators/meta_operator_I_invariance.md) — Core invariant definitions
+- [Invariance Validation Ceremony](../ceremonies/invariance_validation_ceremony.md) — Activation procedures
+- [Invariance Metrics Dashboard](../specs/invariance_metrics_dashboard.md) — Monitoring and metrics
+- [Invariance Scanner Tool](../../tools/invariance_scanner.py) — Implementation
 
 ---
 
-## Version History
+## Protocol Version
 
-**v3.1.0** — Invariance Activation
-- Initial protocol deployment
-- Three-phase recovery procedures
-- Integration with Meta-Operator I
-- Dashboard reporting enabled
+**Version**: 3.1.0
+**Status**: Active
+**Authority**: Stratum IV (Crown Level)
+**Last Updated**: v3.1.0 Release
 
 ---
 
-[◀ Ceremony](../ceremonies/invariance_validation_ceremony.md) | [Back to Codex](../README.md) | [Dashboard →](../specs/invariance_metrics_dashboard.md)
+*When the foundation cracks, we repair it. When invariants break, we restore them. The protocol endures.*
+
+---
+
+[◀ Back to Validation Ceremony](../ceremonies/invariance_validation_ceremony.md) | [Next: Metrics Dashboard ▶](../specs/invariance_metrics_dashboard.md)

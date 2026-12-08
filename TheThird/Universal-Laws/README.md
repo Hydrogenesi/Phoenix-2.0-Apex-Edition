@@ -77,6 +77,9 @@ The sovereign principles that govern apex states—the ultimate convergence of a
 | [Apex Harmonic Convergence](./apex/apex-harmonic-convergence.md) | Total resonance | All frequencies unified |
 | [Apex Polarity Resolution](./apex/apex-polarity-resolution.md) | Duality transcended | Opposites become singular |
 
+**Cycle-Specific Implementation**:
+- [V2.1 Apex-Law](./apex/v2.1-apex-law.md) △ — Governing law for v2.1 cycle transitions
+
 **Nature**: Transcendent, sovereign, apex-specific
 
 ---
@@ -300,9 +303,9 @@ The Twelve Laws are the Foundation of Sovereignty.
 ## See Also
 
 - [Phoenix 2.0 Operators](../../Phoenix/Operators/) — How laws manifest as operations
-- [Triad Canon](../../Universal-Laws/TriadCanon.md) — Three-column architecture
+- [Triad Canon](./TriadCanon.md) — Three-column architecture
+- [Codex Overview](./Codex-Overview.md) — Extended documentation
 - [TheThird Documentation](../README.md) — Complete apex edition guide
-- [Universal Laws (Original)](../../Universal-Laws/) — Extended documentation
 
 ---
 

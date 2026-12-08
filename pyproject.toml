@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "hydrogenesis"
+version = "0.1.0"
+description = "Phoenix 2.0 Apex Edition (the Cold Fold Engine is packaged separately in cold-fold-engine/)"
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "James Paul Stanley Jr." }]
+requires-python = ">=3.13"
+dependencies = ["numpy", "scipy"]
+
+[project.optional-dependencies]
+test = ["pytest>=7", "pytest-cov"]
+
+[project.urls]
+Homepage = "https://github.com/Hydrogenesi/Phoenix-2.0-Apex-Edition"
+Issues = "https://github.com/Hydrogenesi/Phoenix-2.0-Apex-Edition/issues"
+
+[tool.setuptools.packages.find]
+include = ["Hydrogenesi*"]

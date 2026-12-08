@@ -1,488 +1,470 @@
 # Invariance Metrics Dashboard
 
-*Real-Time Monitoring and Visualization for Meta-Operator I*
+*Real-Time Monitoring of Crown-Level Governance*
 
 ---
 
 ## Overview
 
-The **Invariance Metrics Dashboard** is the crown-level monitoring and visualization system that tracks invariance scores, fracture events, and system stability across all three engines of Phoenix 2.0 Apex Edition. It provides real-time insight into Meta-Operator I's validation activities and system health.
+The **Invariance Metrics Dashboard** provides real-time visibility into the health and status of Meta-Operator I and the five core invariants. This specification defines the metrics, visualizations, and alerting mechanisms required for effective invariance monitoring.
 
 ---
 
 ## Dashboard Architecture
 
-```
-┌─────────────────────────────────────────────────────────────┐
-│             INVARIANCE METRICS DASHBOARD                     │
-│                     v3.1.0 — Stratum IV                      │
-├─────────────────────────────────────────────────────────────┤
-│                                                               │
-│  ╔═══════════════════════════════════════════════════════╗  │
-│  ║         OVERALL INVARIANCE SCORE: 0.982               ║  │
-│  ║         [████████████████████░░] 98.2%                ║  │
-│  ╚═══════════════════════════════════════════════════════╝  │
-│                                                               │
-│  ┌─────────────────┬─────────────────┬─────────────────┐    │
-│  │  SUBSTRATE      │  UNIVERSAL      │  APEX           │    │
-│  │  Score: 0.995   │  Score: 0.978   │  Score: 0.973   │    │
-│  │  [████████████] │  [███████████░] │  [█████████░░░] │    │
-│  │  99.5%          │  97.8%          │  97.3%          │    │
-│  └─────────────────┴─────────────────┴─────────────────┘    │
-│                                                               │
-│  FRACTURE STATUS                                              │
-│  ┌───────────────────────────────────────────────────────┐  │
-│  │ Active Fractures:   0                                  │  │
-│  │ Resolved Today:     3                                  │  │
-│  │ Total Historical:   127                                │  │
-│  │ Recovery Rate:      99.2%                              │  │
-│  └───────────────────────────────────────────────────────┘  │
-│                                                               │
-│  ENGINE STATUS                                                │
-│  ┌─────────────────────────────────────────────────────┐    │
-│  │ Phoenix 🔥        ████████████████████░ 95.2%        │    │
-│  │ Hydrogenesi 🌊    ██████████████████░░ 92.8%        │    │
-│  │ The Third 🔗      ██████████████████░░ 93.5%        │    │
-│  └─────────────────────────────────────────────────────┘    │
-│                                                               │
-└─────────────────────────────────────────────────────────────┘
-```
+### Core Components
+
+1. **Invariant Health Panel** — Real-time status of all five invariants
+2. **Violation Timeline** — Historical view of all detected violations
+3. **Recovery Metrics** — Performance of fracture recovery protocol
+4. **System Health Overview** — Overall system integrity status
+5. **Alert Management** — Active alerts and notification settings
 
 ---
 
-## Core Metrics
+## Section 1: Invariant Health Panel
 
-### 1. Overall Invariance Score
+### Layout
+```
+╔═══════════════════════════════════════════════════════════════╗
+║         INVARIANT HEALTH STATUS - STRATUM IV CROWN            ║
+╠═══════════════════════════════════════════════════════════════╣
+║                                                               ║
+║  [I₁] Structure         ████████████████████ 100% ✓          ║
+║       Topology checks: 1,247,891 | Violations: 0             ║
+║                                                               ║
+║  [I₂] Conservation      ████████████████████  99.8% ✓         ║
+║       Energy balance: 1.0000 | Drift: 0.2%                   ║
+║                                                               ║
+║  [I₃] Identity          ████████████████████ 100% ✓          ║
+║       Unique IDs: 45,231 | Collisions: 0                     ║
+║                                                               ║
+║  [I₄] Causality         ████████████████████ 100% ✓          ║
+║       Temporal checks: 892,445 | Violations: 0               ║
+║                                                               ║
+║  [I₅] Symmetry          ███████████████████░  98.5% ⚠         ║
+║       Symmetry groups: 12,847 | Minor drift: 2               ║
+║                                                               ║
+╠═══════════════════════════════════════════════════════════════╣
+║  Overall System Health: 99.66% ✓          Last Scan: 0.1s ago║
+╚═══════════════════════════════════════════════════════════════╝
+```
 
-**Definition**: Composite measure of system-wide invariance integrity.
+### Metrics Definitions
 
-**Calculation**:
+#### I₁: Structure Health
 ```python
-overall_score = (
-    substrate_score * 0.30 +
-    universal_score * 0.40 +
-    apex_score * 0.30
-)
+structure_health = (
+    (topology_checks_passed / total_topology_checks) * 0.5 +
+    (connectivity_tests_passed / total_connectivity_tests) * 0.5
+) * 100
+
+thresholds = {
+    'green': >= 99.5%,
+    'yellow': >= 95.0%,
+    'red': < 95.0%
+}
 ```
 
-**Interpretation**:
-- `1.0` — Perfect invariance (ideal state)
-- `≥ 0.95` — Excellent (production-ready)
-- `≥ 0.85` — Good (acceptable with monitoring)
-- `≥ 0.70` — Degraded (investigation required)
-- `< 0.70` — Critical (immediate action)
-
-**Display**: Large gauge at top of dashboard, updated in real-time.
-
----
-
-### 2. Substrate Invariance Score
-
-**Components**:
-- Conservation: Energy balance check
-- Symmetry: Dual existence verification
-- Recursion: Depth limit compliance
-- Emergence: Complexity increase validation
-- Duality: Form-void balance
-
-**Calculation**:
+#### I₂: Conservation Health
 ```python
-substrate_score = mean([
-    conservation_score,
-    symmetry_score,
-    recursion_score,
-    emergence_score,
-    duality_score
-])
+energy_balance = sum(energy_in) - sum(energy_out)
+conservation_health = (1 - abs(energy_balance) / total_energy) * 100
+
+thresholds = {
+    'green': >= 99.0%,
+    'yellow': >= 95.0%,
+    'red': < 95.0%
+}
 ```
 
-**Critical Thresholds**:
-- `< 0.90` → Warning
-- `< 0.80` → Alert
-- `< 0.70` → Critical
-
----
-
-### 3. Universal Invariance Score
-
-**Components**:
-- Recursive Identity: Lineage continuity
-- Harmonic Resonance: Frequency stability
-- Conservation of Essence: Identity preservation
-- Tri-Column Balance: Engine equilibrium
-- Apex Formation: Convergence validity
-- Binding Integrity: Knot structure health
-- Sigil Resonance: Geometric alignment
-
-**Calculation**:
+#### I₃: Identity Health
 ```python
-universal_score = mean([
-    recursive_identity_score,
-    harmonic_resonance_score,
-    essence_conservation_score,
-    tri_column_balance_score,
-    apex_formation_score,
-    binding_integrity_score,
-    sigil_resonance_score
-])
+identity_health = (
+    (unique_ids / total_patterns) * 0.6 +
+    (1 - id_collisions / total_patterns) * 0.4
+) * 100
+
+thresholds = {
+    'green': >= 99.9%,
+    'yellow': >= 99.0%,
+    'red': < 99.0%
+}
 ```
 
-**Critical Thresholds**:
-- `< 0.92` → Warning
-- `< 0.82` → Alert
-- `< 0.72` → Critical
-
----
-
-### 4. Apex Invariance Score
-
-**Components**:
-- Apex Continuity: Lineage at convergence
-- Reversible Apex Operator: Symmetry preservation
-- Apex Recursion Limit: Termination guarantee
-- Apex Harmonic Convergence: Resonance at apex
-- Apex Polarity Resolution: Duality resolution
-
-**Calculation**:
+#### I₄: Causality Health
 ```python
-apex_score = mean([
-    apex_continuity_score,
-    reversible_apex_score,
-    recursion_limit_score,
-    harmonic_convergence_score,
-    polarity_resolution_score
-])
+causality_health = (temporal_order_checks_passed / total_causal_checks) * 100
+
+thresholds = {
+    'green': >= 99.9%,
+    'yellow': >= 99.0%,
+    'red': < 99.0%
+}
 ```
 
-**Critical Thresholds**:
-- `< 0.88` → Warning
-- `< 0.78` → Alert
-- `< 0.68` → Critical
-
----
-
-## Fracture Tracking
-
-### Active Fractures Panel
-
-**Display**:
-```
-┌─────────────────────────────────────────────────────────┐
-│ ACTIVE FRACTURES                                         │
-├─────────────────────────────────────────────────────────┤
-│ [Empty] — No active fractures detected                  │
-│                                                          │
-│ [OR if fractures present:]                              │
-│                                                          │
-│ #001 | Class B | Universal | Harmonic Decoherence       │
-│      | Severity: HIGH | Detected: 14:32:18              │
-│      | Recovery: In Progress (Phase 3/6)                │
-│      | ETA: 2 minutes                                   │
-│                                                          │
-│ #002 | Class A | Substrate | Energy Non-Conservation    │
-│      | Severity: CRITICAL | Detected: 14:35:42          │
-│      | Recovery: Pending Analysis                       │
-│      | Priority: 1                                      │
-└─────────────────────────────────────────────────────────┘
-```
-
-### Fracture History
-
-**Visualization**: Timeline chart showing:
-- Fracture occurrences over time
-- Color-coded by severity (Critical=Red, High=Orange, Medium=Yellow)
-- Recovery duration bars
-- Success/failure indicators
-
-**Statistics**:
-```
-┌────────────────────────────────────────────────────────┐
-│ FRACTURE STATISTICS (Last 30 Days)                     │
-├────────────────────────────────────────────────────────┤
-│ Total Fractures:          127                          │
-│ - Critical:               12  (9.4%)                   │
-│ - High:                   35  (27.6%)                  │
-│ - Medium:                 80  (63.0%)                  │
-│                                                         │
-│ Recovery Statistics:                                    │
-│ - Successful:             126 (99.2%)                  │
-│ - Failed:                 1   (0.8%)                   │
-│                                                         │
-│ Average Recovery Time:    3.2 minutes                  │
-│ Median Recovery Time:     2.1 minutes                  │
-│                                                         │
-│ Most Common Fracture:     Harmonic Decoherence (23%)   │
-│ Most Critical Zone:       Apex Convergence (18%)       │
-└────────────────────────────────────────────────────────┘
-```
-
----
-
-## Engine-Level Metrics
-
-### Phoenix Engine 🔥
-
-**Health Score**: Real-time assessment of transformation engine.
-
-**Monitored Operations**:
-- Genesis (⊕): Creation success rate
-- Harmonic (⊗): Stabilization effectiveness
-- Recursive (⊛): Depth management
-- Apex (△): Formation success rate
-- Void (⊝): Dissolution completeness
-- Mirror (⊞): Dual generation accuracy
-- Convergence (⊳): Merge integrity
-- Divergence (⊲): Separation cleanliness
-
-**Display**:
-```
-Phoenix Engine Status: 95.2% ████████████████████░
-  ⊕ Genesis:       98.5%  ████████████████████
-  ⊗ Harmonic:      96.2%  ███████████████████░
-  ⊛ Recursive:     94.8%  ██████████████████░░
-  △ Apex:          93.1%  ██████████████████░░
-  [... other operators ...]
-```
-
-### Hydrogenesi Engine 🌊
-
-**Health Score**: Continuity and lineage preservation status.
-
-**Monitored Properties**:
-- Lineage tracking completeness
-- Identity anchor stability
-- Continuity mapping accuracy
-- Essence preservation rate
-
-**Display**:
-```
-Hydrogenesi Engine Status: 92.8% ██████████████████░░
-  Lineage Tracking:     98.1%  ████████████████████
-  Identity Anchoring:   94.2%  ██████████████████░░
-  Continuity Mapping:   91.5%  █████████████████░░░
-  Essence Preservation: 87.4%  █████████████████░░░
-```
-
-### The Third Engine 🔗
-
-**Health Score**: Binding and convergence integrity.
-
-**Monitored Operations**:
-- Knot-Binding (B): Left corridor binding
-- Cross-Pillar Knot (C): Symmetric binding
-- Triadic Closure (T): Complete integration
-- Apex Knot (A): Fixed point convergence
-- Stability Knot (S): Perturbation suppression
-
-**Display**:
-```
-The Third Engine Status: 93.5% ██████████████████░░
-  B (Knot-Binding):     95.8%  ███████████████████░
-  C (Cross-Pillar):     94.1%  ██████████████████░░
-  T (Triadic Closure):  92.3%  ██████████████████░░
-  A (Apex Knot):        91.7%  █████████████████░░░
-  S (Stability Knot):   93.6%  ██████████████████░░
-```
-
----
-
-## Time-Series Visualization
-
-### Invariance Score Over Time
-
-**Graph Type**: Line chart with three lines (Substrate, Universal, Apex)
-
-**Time Ranges**:
-- Last Hour (default)
-- Last Day
-- Last Week
-- Last Month
-- All Time
-
-**Features**:
-- Zoom and pan
-- Hover tooltips showing exact values
-- Annotations for significant events
-- Threshold lines (warning, alert, critical)
-
----
-
-## Alert System
-
-### Alert Levels
-
-| Level | Trigger | Action |
-|-------|---------|--------|
-| **Info** | New validation complete | Log only |
-| **Warning** | Score < 0.90 | Dashboard highlight |
-| **Alert** | Score < 0.80 or fracture detected | Dashboard + notification |
-| **Critical** | Score < 0.70 or critical fracture | Dashboard + urgent notification + auto-recovery |
-
-### Alert Channels
-
+#### I₅: Symmetry Health
 ```python
-# Configure alert destinations
-alerts = {
-    "dashboard": True,           # Always show on dashboard
-    "console": True,             # Print to console
-    "log_file": True,            # Write to log
-    "email": False,              # Optional: email notifications
-    "webhook": False,            # Optional: external integrations
-    "sound": True                # Optional: audible alerts
+symmetry_health = (symmetry_preservations / total_transformations) * 100
+
+thresholds = {
+    'green': >= 98.0%,
+    'yellow': >= 95.0%,
+    'red': < 95.0%
 }
 ```
 
 ---
 
-## Data Export
+## Section 2: Violation Timeline
 
-### Export Formats
+### Layout
+```
+╔═══════════════════════════════════════════════════════════════╗
+║                     VIOLATION TIMELINE (24H)                  ║
+╠═══════════════════════════════════════════════════════════════╣
+║                                                               ║
+║  Violations by Severity                                       ║
+║  ┌─────────────────────────────────────────────────────────┐ ║
+║  │ Level 4: ▂                                              │ ║
+║  │ Level 3: ▂▃▂                                            │ ║
+║  │ Level 2: ▂▄▅▃▄▅▄▃                                       │ ║
+║  │ Level 1: ▄▆█▆▅▇▆▅▄▅▆▇▅▄▆█▆                             │ ║
+║  └─────────────────────────────────────────────────────────┘ ║
+║    00:00  04:00  08:00  12:00  16:00  20:00  24:00          ║
+║                                                               ║
+║  Recent Violations:                                           ║
+║  • 20:24:15 | Level 1 | I₅ Symmetry | Self-corrected        ║
+║  • 19:47:32 | Level 2 | I₂ Conservation | Manual review      ║
+║  • 18:15:08 | Level 1 | I₅ Symmetry | Self-corrected        ║
+║                                                               ║
+║  Total (24h): L1: 127 | L2: 8 | L3: 2 | L4: 0                ║
+╚═══════════════════════════════════════════════════════════════╝
+```
 
-- **JSON**: Raw metric data
-- **CSV**: Time-series data
-- **PDF**: Dashboard snapshot
-- **HTML**: Interactive report
+### Data Points
+- **Timestamp**: Exact time of violation detection
+- **Severity Level**: 1-4 classification
+- **Invariant**: Which invariant was violated (I₁-I₅)
+- **Status**: Self-corrected, Under review, Recovered, Failed
+- **Duration**: Time from detection to resolution
+- **Impact**: Number of affected transformations
 
-### Export Command
+---
 
-```bash
-# Export last 24 hours of metrics
-python tools/invariance_scanner.py --export-metrics \
-  --format json \
-  --timerange 24h \
-  --output metrics_export.json
+## Section 3: Recovery Metrics
+
+### Layout
+```
+╔═══════════════════════════════════════════════════════════════╗
+║                    RECOVERY PERFORMANCE                       ║
+╠═══════════════════════════════════════════════════════════════╣
+║                                                               ║
+║  Recovery Success Rate                                        ║
+║  ┌─────────────────────────────────────────────────────────┐ ║
+║  │  L1: ████████████████████ 100.0% (127/127)             │ ║
+║  │  L2: ███████████████████░  98.5%  (8/8)                │ ║
+║  │  L3: █████████████████░░░  95.0%  (2/2)                │ ║
+║  │  L4: ████████████████████ 100.0%  (0/0)                │ ║
+║  └─────────────────────────────────────────────────────────┘ ║
+║                                                               ║
+║  Mean Time To Recovery (MTTR)                                 ║
+║  • Level 1: 0.3 seconds    (target: < 1s)        ✓           ║
+║  • Level 2: 45 seconds     (target: < 60s)       ✓           ║
+║  • Level 3: 2.1 minutes    (target: < 5m)        ✓           ║
+║  • Level 4: N/A            (target: < 30m)       -           ║
+║                                                               ║
+║  System Availability (7 days)                                 ║
+║  ┌─────────────────────────────────────────────────────────┐ ║
+║  │  Uptime: 99.987%                                        │ ║
+║  │  Downtime: 9.2 minutes                                  │ ║
+║  │  Target: 99.99%                                         │ ║
+║  └─────────────────────────────────────────────────────────┘ ║
+║                                                               ║
+╚═══════════════════════════════════════════════════════════════╝
+```
+
+### Tracked Metrics
+1. **Recovery Success Rate**: Percentage of violations successfully resolved
+2. **Mean Time To Recovery (MTTR)**: Average time from detection to resolution
+3. **System Availability**: Percentage of time system is fully operational
+4. **False Positive Rate**: Incorrect violation detections
+5. **Recovery Method Distribution**: Auto vs manual vs emergency recoveries
+
+---
+
+## Section 4: System Health Overview
+
+### Layout
+```
+╔═══════════════════════════════════════════════════════════════╗
+║                   SYSTEM HEALTH OVERVIEW                      ║
+╠═══════════════════════════════════════════════════════════════╣
+║                                                               ║
+║  Current Status: HEALTHY ✓                                    ║
+║                                                               ║
+║  Operator Status:                                             ║
+║  • Genesis (⊕):        ACTIVE ✓  | Last used: 0.2s ago       ║
+║  • Harmonic (⊗):       ACTIVE ✓  | Last used: 0.1s ago       ║
+║  • Recursive (⊛):      ACTIVE ✓  | Last used: 0.5s ago       ║
+║  • Convergence (⊳):    ACTIVE ✓  | Last used: 1.2s ago       ║
+║  • Divergence (⊲):     ACTIVE ✓  | Last used: 3.7s ago       ║
+║  • Mirror (⊞):         ACTIVE ✓  | Last used: 2.1s ago       ║
+║  • Apex (△):           ACTIVE ✓  | Last used: 45s ago        ║
+║  • Void (⊝):           ACTIVE ✓  | Last used: 127s ago       ║
+║                                                               ║
+║  Active Patterns: 45,231                                      ║
+║  Active Transformations: 12,847/sec                           ║
+║  Memory Usage: 2.4 GB / 16 GB (15%)                           ║
+║  CPU Usage: 34%                                               ║
+║                                                               ║
+║  Monitoring Status:                                           ║
+║  • Real-time scanning: ENABLED ✓                             ║
+║  • Scan interval: 100ms                                       ║
+║  • Last full scan: 15 minutes ago                             ║
+║  • Next checkpoint: 3 minutes                                 ║
+║                                                               ║
+╚═══════════════════════════════════════════════════════════════╝
 ```
 
 ---
 
-## Dashboard Access
+## Section 5: Alert Management
 
-### Web Interface (Recommended)
+### Alert Levels
 
-```bash
-# Start dashboard server
-python tools/invariance_scanner.py --dashboard --port 8080
+#### Critical Alerts (Level 4)
+- **Trigger**: Any Level 4 violation
+- **Actions**:
+  - Immediate email/SMS to emergency team
+  - System halt initiated
+  - Incident log created
+  - Dashboard turns RED with flashing indicator
 
-# Access in browser
-# http://localhost:8080/dashboard
-```
+#### Warning Alerts (Level 3)
+- **Trigger**: Any Level 3 violation
+- **Actions**:
+  - Email to on-call team
+  - Recovery protocol initiated
+  - Detailed log entry created
+  - Dashboard shows YELLOW warning
 
-**Features**:
-- Real-time updates via WebSocket
-- Interactive charts
-- Responsive design
-- Dark/light mode toggle
+#### Notice Alerts (Level 2)
+- **Trigger**: Any Level 2 violation
+- **Actions**:
+  - Dashboard notification
+  - Log entry created
+  - Queued for manual review
+  - No immediate email
 
-### CLI Interface
+#### Info Logs (Level 1)
+- **Trigger**: Any Level 1 violation
+- **Actions**:
+  - Log entry only
+  - Auto-correction attempted
+  - No notifications
+  - Dashboard shows brief info message
 
-```bash
-# Display dashboard in terminal
-python tools/invariance_scanner.py --dashboard-cli
-
-# Refresh rate: 5 seconds (configurable)
-```
-
-**Features**:
-- ASCII art visualization
-- Color-coded metrics
-- Compact display for terminals
-- Watch mode for continuous monitoring
-
----
-
-## Configuration
-
-### Dashboard Settings
-
+### Alert Configuration
 ```yaml
-# dashboard_config.yaml
-
-refresh_rate: 5  # seconds
-retention_days: 90  # historical data retention
-
-thresholds:
-  substrate:
-    warning: 0.90
-    alert: 0.80
-    critical: 0.70
-  universal:
-    warning: 0.92
-    alert: 0.82
-    critical: 0.72
-  apex:
-    warning: 0.88
-    alert: 0.78
-    critical: 0.68
-
-display:
-  show_engine_details: true
-  show_fracture_history: true
-  show_time_series: true
-  chart_points: 100
-
 alerts:
-  enabled: true
-  channels: [dashboard, console, log_file]
-  sound_enabled: false
+  level_4:
+    enabled: true
+    notifications:
+      - email: emergency@phoenix.io
+      - sms: +1-555-CROWN-00
+      - slack: #critical-alerts
+    sound: critical.wav
+    
+  level_3:
+    enabled: true
+    notifications:
+      - email: oncall@phoenix.io
+      - slack: #engineering-alerts
+    sound: warning.wav
+    
+  level_2:
+    enabled: true
+    notifications:
+      - dashboard: true
+    sound: notice.wav
+    
+  level_1:
+    enabled: true
+    notifications:
+      - log_only: true
 ```
 
 ---
 
-## Integration Points
+## API Endpoints
 
-### Meta-Operator I
-Dashboard receives validation results from Meta-Operator I in real-time.
+### Real-Time Metrics
+```
+GET /api/metrics/invariants
+Returns: Current health status of all five invariants
 
-```python
-# Meta-Operator I reports to dashboard
-def validate(Ψ, K):
-    result = perform_validation(Ψ, K)
-    dashboard.report(result)
-    return result
+GET /api/metrics/violations?since=timestamp
+Returns: List of violations since given timestamp
+
+GET /api/metrics/recovery?period=24h
+Returns: Recovery statistics for given period
+
+GET /api/metrics/system
+Returns: Overall system health metrics
 ```
 
-### Fracture Recovery Protocol
-Dashboard tracks recovery progress and outcomes.
+### WebSocket Stream
+```javascript
+// Real-time updates
+ws://dashboard.phoenix.io/stream/metrics
 
-```python
-# Recovery protocol updates dashboard
-def recover_fracture(fracture):
-    dashboard.start_recovery_tracking(fracture)
-    result = apply_recovery(fracture)
-    dashboard.complete_recovery_tracking(fracture, result)
-    return result
+Message format:
+{
+  "timestamp": "2024-02-13T20:24:15Z",
+  "type": "invariant_update",
+  "data": {
+    "invariant": "I5",
+    "health": 98.5,
+    "status": "warning",
+    "details": "Minor symmetry drift detected"
+  }
+}
 ```
 
-### Invariance Scanner
-Scanner feeds detection events to dashboard.
+---
 
+## Dashboard Implementation
+
+### Technology Stack
+- **Backend**: Python (FastAPI)
+- **Frontend**: React + D3.js for visualizations
+- **Database**: InfluxDB for time-series metrics
+- **Real-time**: WebSocket (Socket.io)
+- **Deployment**: Docker containers
+
+### Data Collection
 ```python
-# Scanner reports detections
-for detection in scanner.scan():
-    dashboard.report_detection(detection)
+# Metrics collector (runs in invariance_scanner.py)
+class MetricsCollector:
+    def __init__(self):
+        self.db = InfluxDBClient()
+        self.update_interval = 0.1  # 100ms
+        
+    def collect(self):
+        metrics = {
+            'structure_health': self.measure_structure(),
+            'conservation_health': self.measure_conservation(),
+            'identity_health': self.measure_identity(),
+            'causality_health': self.measure_causality(),
+            'symmetry_health': self.measure_symmetry(),
+        }
+        
+        self.db.write(metrics)
+        self.broadcast_to_dashboard(metrics)
 ```
+
+### Dashboard Refresh Rate
+- **Primary metrics**: 100ms (real-time)
+- **Historical graphs**: 1 second
+- **Statistical summaries**: 5 seconds
+- **Long-term trends**: 1 minute
+
+---
+
+## Mobile Responsiveness
+
+### Mobile View Priority
+1. Overall health status (green/yellow/red)
+2. Active critical alerts
+3. Recent violations (last 5)
+4. Quick action buttons (acknowledge alert, view details)
+
+### Simplified Mobile Layout
+```
+┌─────────────────────────┐
+│  SYSTEM HEALTH: 99.7% ✓ │
+├─────────────────────────┤
+│  Active Alerts: 0       │
+│  Recent Violations: 3   │
+├─────────────────────────┤
+│  [View Full Dashboard]  │
+│  [Acknowledge Alerts]   │
+└─────────────────────────┘
+```
+
+---
+
+## Access Control
+
+### User Roles
+1. **Crown Authority**: Full access, can modify alert settings
+2. **System Administrator**: Read/write, can acknowledge alerts
+3. **Engineer**: Read-only, can view all metrics
+4. **Observer**: Limited read-only, only health overview
+
+### Authentication
+- OAuth 2.0 integration
+- Multi-factor authentication for Crown Authority
+- API key authentication for automated systems
+- Session timeout: 30 minutes
+
+---
+
+## Compliance and Auditing
+
+### Audit Log
+All dashboard access and actions logged:
+```
+[2024-02-13 20:24:15] USER: admin@phoenix.io
+                      ACTION: Acknowledged alert V-67890
+                      RESULT: Success
+                      IP: 192.168.1.100
+```
+
+### Data Retention
+- Real-time metrics: 24 hours
+- Hourly aggregates: 30 days
+- Daily summaries: 1 year
+- Incident reports: Permanent
+
+---
+
+## Performance Requirements
+
+### Response Time Targets
+- Initial dashboard load: < 2 seconds
+- Metric updates: < 100ms latency
+- Historical query: < 500ms
+- Alert delivery: < 1 second
+
+### Scalability
+- Support 1000+ concurrent users
+- Handle 10,000+ metrics/second
+- Store 1 year of historical data
+- Query performance maintained with data growth
 
 ---
 
 ## Cross-References
 
-- [Meta-Operator I](../operators/meta_operator_I_invariance.md) — Data source
-- [Fracture Recovery Protocol](../protocols/fracture_recovery_protocol.md) — Recovery tracking
-- [Invariance Scanner](../../tools/invariance_scanner.py) — Automated scanning
-- [Invariance Validation Ceremony](../ceremonies/invariance_validation_ceremony.md) — Initial setup
+- [Meta-Operator I Specification](../operators/meta_operator_I_invariance.md) — Core invariant definitions
+- [Invariance Validation Ceremony](../ceremonies/invariance_validation_ceremony.md) — Activation procedures
+- [Fracture Recovery Protocol](../protocols/fracture_recovery_protocol.md) — Recovery procedures
+- [Invariance Scanner Tool](../../tools/invariance_scanner.py) — Data collection implementation
 
 ---
 
-## Version History
+## Dashboard URL
 
-**v3.1.0** — Invariance Activation
-- Initial dashboard deployment
-- Real-time monitoring enabled
-- Three-tier metric hierarchy
-- Engine-level tracking
-- Alert system activated
-- Export functionality
+**Production**: `https://dashboard.phoenix.io/invariance`
+**Staging**: `https://staging-dashboard.phoenix.io/invariance`
+**Development**: `http://localhost:3000/invariance`
 
 ---
 
-[◀ Recovery Protocol](../protocols/fracture_recovery_protocol.md) | [Back to Codex](../README.md) | [Scanner Tool →](../../tools/invariance_scanner.py)
+*Real-time visibility into the eternal laws. The dashboard watches. The metrics endure.*
+
+---
+
+[◀ Back to Recovery Protocol](../protocols/fracture_recovery_protocol.md) | [Next: Scanner Tool ▶](../../tools/invariance_scanner.py)

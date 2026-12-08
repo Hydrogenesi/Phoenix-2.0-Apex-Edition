@@ -1,0 +1,38 @@
+name: tau
+on:
+  push:
+    paths: [tau/**, cold-fold-engine/**, .github/workflows/tau.yml]
+  pull_request:
+    paths: [tau/**, cold-fold-engine/**, .github/workflows/tau.yml]
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        working-directory: tau
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python-version: ["3.10", "3.11", "3.12", "3.13", "3.14"]
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803  # v6.1.0
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1  # v6.3.0
+        with:
+          python-version: ${{ matrix.python-version }}
+      - run: pip install -e ../cold-fold-engine -e ".[test]"
+      - run: ruff check .
+      - run: python -m pytest -q --cov=tau_runtime --cov-report=term
+      - run: python -m tau_runtime examples/state-nominal.example.json
+      - run: python tools/validate_tau_state.py examples/state-with-invariants.example.json
+      - name: built wheel carries the schemas
+        shell: bash
+        run: |
+          pip wheel . --no-deps -w dist
+          python -m venv /tmp/wheelcheck
+          WC=/tmp/wheelcheck/bin/python; [ -x "$WC" ] || WC=/tmp/wheelcheck/Scripts/python.exe
+          "$WC" -m pip install ../cold-fold-engine dist/*.whl
+          cd /tmp && "$WC" -c "import tau_runtime.spec as s; print(s.SCHEMA_DIR); s.load_spec(); s.load_state_schema()"

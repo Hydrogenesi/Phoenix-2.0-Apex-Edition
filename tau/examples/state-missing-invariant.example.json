@@ -1,0 +1,34 @@
+{
+  "core": {
+    "curvature": 1.2,
+    "spin_rate": 3.0,
+    "core_integrity": 0.97,
+    "invariant_set": [
+      "OMEGA",
+      "SIGMA"
+    ]
+  },
+  "apex_engine": {
+    "pulse_strength": 0.8,
+    "operator_phase": 90,
+    "field_cohesion": 0.93,
+    "apex_validity": true
+  },
+  "geometry": {
+    "harmonic_profile": [
+      1,
+      2,
+      3
+    ],
+    "phase_alignment": 0.9,
+    "geometry_stability": 0.9,
+    "resonance_load": 0.2,
+    "identity_cohesion": 0.94
+  },
+  "shell": {
+    "boundary_pressure": 1.0,
+    "exposure_level": 0.3,
+    "interface_status": "ACTIVE",
+    "shell_integrity": 0.98
+  }
+}
