@@ -1,0 +1,91 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "validation_summary.schema.json",
+  "title": "Validation Summary",
+  "description": "Test results for one run. Skipped tests are reported but not counted in total_tests.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "governance_version",
+    "run_id",
+    "commit_sha",
+    "generated_at",
+    "total_tests",
+    "passed",
+    "failed",
+    "skipped",
+    "p0_total",
+    "p0_passed",
+    "warnings",
+    "coverage_percent"
+  ],
+  "properties": {
+    "governance_version": {
+      "$ref": "#/$defs/governance_version"
+    },
+    "run_id": {
+      "$ref": "#/$defs/run_id"
+    },
+    "commit_sha": {
+      "$ref": "#/$defs/sha40"
+    },
+    "generated_at": {
+      "$ref": "#/$defs/timestamp"
+    },
+    "total_tests": {
+      "$ref": "#/$defs/count"
+    },
+    "passed": {
+      "$ref": "#/$defs/count"
+    },
+    "failed": {
+      "$ref": "#/$defs/count"
+    },
+    "skipped": {
+      "$ref": "#/$defs/count"
+    },
+    "p0_total": {
+      "$ref": "#/$defs/count"
+    },
+    "p0_passed": {
+      "$ref": "#/$defs/count"
+    },
+    "warnings": {
+      "$ref": "#/$defs/count"
+    },
+    "coverage_percent": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 100
+    }
+  },
+  "$defs": {
+    "governance_version": {
+      "type": "string",
+      "enum": [
+        "1.0.0"
+      ],
+      "description": "Governance contract version. Only versions listed here are accepted."
+    },
+    "run_id": {
+      "type": "string",
+      "pattern": "^[1-9][0-9]*-[1-9][0-9]*$",
+      "description": "Run ID contract: '<GITHUB_RUN_ID>-<GITHUB_RUN_ATTEMPT>', e.g. '12345678901-1'."
+    },
+    "sha40": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$",
+      "description": "Full 40-character lowercase git commit SHA."
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,6})?Z$",
+      "description": "Strict RFC 3339 UTC timestamp, e.g. 2026-12-12T08:30:00Z."
+    },
+    "count": {
+      "type": "integer",
+      "minimum": 0
+    }
+  }
+}
