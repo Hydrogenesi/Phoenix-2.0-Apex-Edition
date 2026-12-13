@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/sidestepinstructor/cold-fold-framework/governance/schemas/attestation.schema.json",
+  "title": "Governance decision attestation",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contract_version",
+    "run_id",
+    "run_attempt",
+    "commit_sha",
+    "decision",
+    "policy_sha256",
+    "evidence"
+  ],
+  "properties": {
+    "contract_version": {"type": "string", "const": "1.0"},
+    "run_id": {"type": "string", "pattern": "^[0-9]+$"},
+    "run_attempt": {"type": "string", "pattern": "^[1-9][0-9]*$"},
+    "commit_sha": {"type": "string", "pattern": "^[0-9a-f]{40,64}$"},
+    "decision": {"enum": ["allow", "deny"]},
+    "policy_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["run_manifest.json", "status_checks.json", "validation_report.json"],
+      "properties": {
+        "run_manifest.json": {"$ref": "#/$defs/evidence_reference"},
+        "status_checks.json": {"$ref": "#/$defs/evidence_reference"},
+        "validation_report.json": {"$ref": "#/$defs/evidence_reference"}
+      }
+    }
+  },
+  "$defs": {
+    "evidence_reference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "sha256"],
+      "properties": {
+        "path": {
+          "type": "string",
+          "enum": ["run_manifest.json", "status_checks.json", "validation_report.json"]
+        },
+        "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+      }
+    }
+  }
+}
