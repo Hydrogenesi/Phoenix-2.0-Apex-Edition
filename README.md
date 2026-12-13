@@ -43,6 +43,14 @@ python -m pip install -r requirements-test.txt
 python -m pytest -q tests/test_signature_statistics.py
 ```
 
+## Governance merge gate
+
+The proposed governance contract, four run-artifact schemas, validator, tests,
+and GitHub Actions merge-gate workflow are documented in
+[`governance/README.md`](governance/README.md). The workflow's
+`governance-gate` job must still be configured as a required check in branch
+protection or a repository ruleset by an administrator.
+
 ---
 
 ## 0. Method — How the Codex Meets Observation
