@@ -110,7 +110,10 @@ class EinsteinEngine:
                 if self.apex is None:
                     rec = {"stage": stage, "status": "ERROR", "detail": "no Apex Engine attached"}
                 else:
-                    rec = self.apex.activate(stage)
+                    try:
+                        rec = self.apex.activate(stage)
+                    except ValueError as e:   # e.g. apex_engine.StateError: corrupt Apex state
+                        rec = {"stage": stage, "status": "ERROR", "detail": f"Apex state is invalid: {e}"}
                 ok = rec.get("status") == "ACTIVE"
                 steps.append({"target": t, "status": SUCCESS if ok else FAILED, "result": rec})
             else:
