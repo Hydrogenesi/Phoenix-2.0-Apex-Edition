@@ -1,25 +1,24 @@
-"""Einstein Engine operator dispatch (draft).
+"""Einstein Engine operator dispatch.
 
 Decided (Conductor, 2026-12-07, OPEN_ISSUES #2): the Einstein Engine operators
 SPARK, RISE, TAU_OP, SIGMA, MERGE, FORK, CROWN are a higher-level family above
 TAU, and each one dispatches to one or more TAU commands.
 
-Not decided, and not decided here:
+Decided (Conductor, 2026-12-15, "CROWN"): CROWN invokes FLQG₁ and FLQG₂. A
+mapping names an Apex Engine stage as ``apex:FLQG1`` or ``apex:FLQG2``.
 
-* which TAU commands each operator dispatches to. ``command_mapping`` in
-  ``tau_schema.yaml`` lists only what has been decided; an operator with no
-  entry is refused.
+Still open:
 
-Decided (Conductor, 2026-12-15): CROWN invokes FLQG₁ and FLQG₂. A mapping names
-an Apex Engine stage as ``apex:FLQG1`` or ``apex:FLQG2``.
+* which TAU commands each operator dispatches to, CROWN included.
+  ``command_mapping`` in ``tau_schema.yaml`` lists only decided entries; an
+  operator with no entry is refused;
+* what an operator does when one of its targets fails. Proposed, not decided:
+  stop at the first failed target, report what ran before it, undo nothing.
 
 A target is either a TAU command name (run on a ``TauRuntime``) or
 ``apex:<STAGE>`` (run on an object with ``activate(stage)``, such as
-``tools/apex_engine.py``'s ``ApexEngine``).
-
-Failure handling across several targets is also open (OPEN_ISSUES #2). This
-draft stops at the first failed target and reports what ran before it; it does
-not undo earlier targets. That is a proposal, not a decision.
+``tools/apex_engine.py``'s ``ApexEngine``). Mappings are checked and copied
+when an ``EinsteinEngine`` is built.
 """
 from __future__ import annotations
 
