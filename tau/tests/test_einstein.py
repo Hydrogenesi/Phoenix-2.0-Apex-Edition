@@ -1,8 +1,8 @@
-"""Einstein Engine dispatch draft, with FLQG₁ and FLQG₂ as Apex targets.
+"""Einstein Engine dispatch, with FLQG₁ and FLQG₂ as Apex targets.
 
-The operator bindings used here are test fixtures only. Which operator invokes
-FLQG (and which TAU commands each operator invokes) is not decided
-(OPEN_ISSUES #2); tau_schema.yaml keeps command_mapping: undefined.
+Decided (Conductor, 2026-12-15): CROWN invokes FLQG₁ and FLQG₂. Other operators
+and CROWN's TAU commands are still open (OPEN_ISSUES #2); mappings built inside
+individual tests are fixtures, not decisions.
 """
 import importlib.util
 
@@ -17,16 +17,33 @@ apex_engine = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(apex_engine)
 
 ROOT = ColdFoldRoot.run()
-# Fixture binding, not a decision: SPARK below stands in for whichever operator is chosen.
-TEST_OP = "SPARK"
+TEST_OP = "CROWN"
 
 
-def test_schema_mapping_is_still_undefined():
-    assert schema_mapping() is None
+def test_schema_maps_crown_to_flqg1_then_flqg2():
+    assert schema_mapping() == {"CROWN": ["apex:FLQG1", "apex:FLQG2"]}
 
 
-def test_every_operator_refused_while_mapping_undefined(nominal):
+def test_crown_invokes_flqg_from_the_schema_mapping(nominal):
+    apex = apex_engine.ApexEngine()
+    ee = EinsteinEngine(TauRuntime(nominal, cold_fold=ROOT), apex)
+    r = ee.invoke("CROWN")
+    assert r["status"] == SUCCESS
+    assert [s["target"] for s in r["steps"]] == ["apex:FLQG1", "apex:FLQG2"]
+    assert [a["stage"] for a in apex.activated] == ["FLQG1", "FLQG2"]
+
+
+def test_operators_without_a_mapping_entry_are_refused(nominal):
     ee = EinsteinEngine(TauRuntime(nominal, cold_fold=ROOT), apex_engine.ApexEngine())
+    for op in set(ee.operators) - {"CROWN"}:
+        r = ee.invoke(op)
+        assert r["status"] == FAILED and "no targets" in r["error"]
+
+
+def test_undefined_schema_mapping_refuses_every_operator(monkeypatch):
+    import tau_runtime.einstein as ein
+    monkeypatch.setattr(ein, "schema_mapping", lambda: None)
+    ee = ein.EinsteinEngine(apex=apex_engine.ApexEngine())
     for op in ee.operators:
         r = ee.invoke(op)
         assert r["status"] == FAILED and "undefined" in r["error"]
@@ -94,3 +111,61 @@ def test_cli_text_matches_cycle_invocation_doc():
     for key in ("FLQG1", "FLQG2"):
         block = apex_engine.render({"stage": key, "status": "ACTIVE"})
         assert block in doc, block
+
+
+# Malformed mappings ---------------------------------------------------------
+@pytest.mark.parametrize("bad", [[("CROWN", ["apex:FLQG1"])], "CROWN", 3, True])
+def test_mapping_must_be_a_mapping(bad):
+    with pytest.raises(TypeError):
+        EinsteinEngine(mapping=bad)
+
+
+@pytest.mark.parametrize("targets", ["apex:FLQG1", 7, {"apex:FLQG1"}, None])
+def test_targets_must_be_a_list(targets):
+    with pytest.raises(TypeError):
+        EinsteinEngine(mapping={"CROWN": targets})
+
+
+@pytest.mark.parametrize("target", [5, None, b"apex:FLQG1", ["apex:FLQG1"]])
+def test_each_target_must_be_a_string(target):
+    with pytest.raises(TypeError):
+        EinsteinEngine(mapping={"CROWN": [target]})
+
+
+def test_unknown_operator_in_mapping():
+    with pytest.raises(ValueError):
+        EinsteinEngine(mapping={"ZAP": ["apex:FLQG1"]})
+
+
+def test_empty_target_list():
+    with pytest.raises(ValueError):
+        EinsteinEngine(mapping={"CROWN": []})
+
+
+@pytest.mark.parametrize("target", ["apex:FLQG3", "apex:flqg1", "apex:", "apex:Q1"])
+def test_unknown_apex_stage(target):
+    with pytest.raises(ValueError):
+        EinsteinEngine(mapping={"CROWN": [target]})
+
+
+def test_duplicate_targets():
+    with pytest.raises(ValueError):
+        EinsteinEngine(mapping={"CROWN": ["apex:FLQG1", "apex:FLQG1"]})
+
+
+def test_tau_target_needs_a_runtime():
+    with pytest.raises(ValueError):
+        EinsteinEngine(mapping={"CROWN": ["INIT_CORE"]})
+
+
+def test_known_tau_command_accepted_with_runtime(nominal):
+    ee = EinsteinEngine(TauRuntime(nominal, cold_fold=ROOT), mapping={"CROWN": ["INIT_CORE"]})
+    assert ee.mapping == {"CROWN": ("INIT_CORE",)}
+
+
+def test_mapping_is_copied():
+    src = {"CROWN": ["apex:FLQG1"]}
+    ee = EinsteinEngine(mapping=src)
+    src["CROWN"].append("apex:FLQG2")
+    src["SPARK"] = ["apex:FLQG2"]
+    assert ee.mapping == {"CROWN": ("apex:FLQG1",)}

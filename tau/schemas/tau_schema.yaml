@@ -144,7 +144,8 @@ external_dependencies:
   einstein_engine_operators:
     operators: [SPARK, RISE, TAU_OP, SIGMA, MERGE, FORK, CROWN]
     relation_to_tau_commands: dispatches   # OPEN_ISSUES #2, Conductor 2026-12-07: a higher-level family; each operator invokes TAU commands
-    command_mapping: undefined             # which TAU commands each operator invokes (still open)
+    command_mapping:                       # operator -> targets; only decided entries (OPEN_ISSUES #2)
+      CROWN: ["apex:FLQG1", "apex:FLQG2"]  # Conductor 2026-12-15: "CROWN"; CROWN's TAU commands still open
 
 decided_definitions:    # OPEN_ISSUES, status: decided
   TUA_TAU:                # OPEN_ISSUES #1, Conductor 2026-12-07

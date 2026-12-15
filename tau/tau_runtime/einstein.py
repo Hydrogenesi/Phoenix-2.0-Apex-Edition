@@ -6,13 +6,12 @@ TAU, and each one dispatches to one or more TAU commands.
 
 Not decided, and not decided here:
 
-* which targets each operator dispatches to (``command_mapping`` in
-  ``tau_schema.yaml`` is ``undefined``), so every operator is refused until
-  that mapping exists;
-* whether an operator may also dispatch to an Apex Engine stage such as
-  FLQG₁ or FLQG₂. This draft lets a mapping name one as ``apex:FLQG1`` or
-  ``apex:FLQG2`` so that FLQG can be invoked through the Einstein Engine once
-  an operator is bound to it.
+* which TAU commands each operator dispatches to. ``command_mapping`` in
+  ``tau_schema.yaml`` lists only what has been decided; an operator with no
+  entry is refused.
+
+Decided (Conductor, 2026-12-15): CROWN invokes FLQG₁ and FLQG₂. A mapping names
+an Apex Engine stage as ``apex:FLQG1`` or ``apex:FLQG2``.
 
 A target is either a TAU command name (run on a ``TauRuntime``) or
 ``apex:<STAGE>`` (run on an object with ``activate(stage)``, such as
@@ -24,7 +23,8 @@ not undo earlier targets. That is a proposal, not a decision.
 """
 from __future__ import annotations
 
-from typing import Any, Mapping
+from collections.abc import Mapping
+from typing import Any
 
 import yaml
 
@@ -32,6 +32,9 @@ from .dispatcher import FAILED, SUCCESS
 from .spec import SPEC_YAML_PATH
 
 APEX_PREFIX = "apex:"
+# Apex Engine stage names, from the activation commands in
+# Phoenix/apex-engine/v2.1-cycles/cycle-invocation.md.
+APEX_STAGES = ("FLQG1", "FLQG2", "REPRODUCTION", "RELATIVITY", "TOR1", "TOR2", "TOR3", "TOE")
 
 
 def load_operator_spec() -> dict:
@@ -39,10 +42,10 @@ def load_operator_spec() -> dict:
     return raw["external_dependencies"]["einstein_engine_operators"]
 
 
-def schema_mapping() -> dict[str, list[str]] | None:
-    """The operator -> targets mapping from tau_schema.yaml, or None while it is undefined."""
+def schema_mapping():
+    """The operator -> targets mapping from tau_schema.yaml, or None while it is ``undefined``."""
     m = load_operator_spec().get("command_mapping")
-    return m if isinstance(m, dict) else None
+    return None if m in (None, "undefined") else m
 
 
 class EinsteinEngine:
@@ -51,24 +54,40 @@ class EinsteinEngine:
         self.operators: tuple[str, ...] = tuple(spec["operators"])
         self.tau = tau
         self.apex = apex
-        self.mapping = dict(mapping) if mapping is not None else schema_mapping()
-        if self.mapping is not None:
-            self._check_mapping(self.mapping)
+        raw = mapping if mapping is not None else schema_mapping()
+        self.mapping = None if raw is None else self._check_mapping(raw)
 
-    def _check_mapping(self, mapping: Mapping[str, list[str]]) -> None:
-        tau_commands = None
-        if self.tau is not None:
-            tau_commands = set(self.tau.spec.commands)
+    def _check_mapping(self, mapping) -> dict[str, tuple[str, ...]]:
+        """Validate a mapping and return a copy the caller cannot change."""
+        if not isinstance(mapping, Mapping):
+            raise TypeError(f"command_mapping must be a mapping of operator -> targets, "
+                            f"got {type(mapping).__name__}")
+        tau_commands = set(self.tau.spec.commands) if self.tau is not None else None
+        out: dict[str, tuple[str, ...]] = {}
         for op, targets in mapping.items():
             if op not in self.operators:
-                raise ValueError(f"{op} is not an Einstein Engine operator {self.operators}")
+                raise ValueError(f"{op!r} is not an Einstein Engine operator {self.operators}")
+            if isinstance(targets, (str, bytes)) or not isinstance(targets, (list, tuple)):
+                raise TypeError(f"{op}: targets must be a list, got {type(targets).__name__}")
             if not targets:
                 raise ValueError(f"{op} is mapped to no targets")
+            seen = set()
             for t in targets:
+                if not isinstance(t, str):
+                    raise TypeError(f"{op}: target {t!r} is not a string")
+                if t in seen:
+                    raise ValueError(f"{op}: target {t} is listed twice")
+                seen.add(t)
                 if t.startswith(APEX_PREFIX):
-                    continue
-                if tau_commands is not None and t not in tau_commands:
+                    stage = t[len(APEX_PREFIX):]
+                    if stage not in APEX_STAGES:
+                        raise ValueError(f"{op} -> {t}: {stage!r} is not an Apex Engine stage {APEX_STAGES}")
+                elif tau_commands is None:
+                    raise ValueError(f"{op} -> {t}: a TAU target needs a TAU runtime attached")
+                elif t not in tau_commands:
                     raise ValueError(f"{op} -> {t}: {t} is not a TAU command")
+            out[op] = tuple(targets)
+        return out
 
     def invoke(self, operator: str, payloads: Mapping[str, Mapping[str, Any]] | None = None) -> dict:
         """Run an operator's targets in order. ``payloads`` gives a payload per TAU command."""
