@@ -1,4 +1,7 @@
-"""Apex Engine state: validation, atomic saving and CLI error handling.
+"""Apex Engine state: validation, saving and CLI error handling.
+
+Save-failure injection (fsync, replace, temp files, directory fsync) lives in
+test_atomic_save_failures.py.
 
 Covers tools/apex_engine.py: validate_state(), ApexEngine.load/save/activate,
 and main(). FLQG stage order and the CLI's output text are unchanged; these
@@ -6,7 +9,6 @@ tests only check how state is checked, written and reported.
 """
 import importlib.util
 import json
-import os
 
 import pytest
 from conftest import TAU
@@ -200,55 +202,12 @@ def test_missing_file_is_empty_state(tmp_path):
     assert ae.ApexEngine.load(tmp_path / "none.json").activated == []
 
 
-def test_save_fsyncs_before_replacing(tmp_path, monkeypatch):
-    calls = []
-    real_fsync, real_replace = os.fsync, os.replace
-    monkeypatch.setattr(ae.os, "fsync", lambda fd: (calls.append("fsync"), real_fsync(fd))[1])
-    monkeypatch.setattr(ae.os, "replace", lambda a, b: (calls.append("replace"), real_replace(a, b))[1])
-    ae.ApexEngine().save(tmp_path / "state.json")
-    assert calls[:2] == ["fsync", "replace"]
 
 
-def test_temp_file_is_in_the_destination_folder(tmp_path, monkeypatch):
-    seen = []
-    real_replace = os.replace
-    monkeypatch.setattr(ae.os, "replace", lambda a, b: (seen.append(a), real_replace(a, b))[1])
-    ae.ApexEngine().save(tmp_path / "state.json")
-    assert os.path.dirname(seen[0]) == str(tmp_path)
 
 
-@pytest.mark.parametrize("fail_at", ["fsync", "replace"])
-def test_failed_save_keeps_previous_file_and_cleans_up(tmp_path, monkeypatch, fail_at):
-    st = tmp_path / "state.json"
-    first = ae.ApexEngine()
-    first.activate("FLQG1", T1)
-    first.save(st)
-    before = st.read_bytes()
-
-    def boom(*_a, **_k):
-        raise OSError(28, "No space left on device")
-
-    monkeypatch.setattr(ae.os, fail_at, boom)
-    first.activate("FLQG2", T2)
-    with pytest.raises(OSError):
-        first.save(st)
-    assert st.read_bytes() == before
-    assert leftovers(tmp_path) == []
 
 
-def test_interrupted_save_keeps_previous_file(tmp_path, monkeypatch):
-    st = tmp_path / "state.json"
-    ae.ApexEngine().save(st)
-    before = st.read_bytes()
-
-    def interrupt(*_a, **_k):
-        raise KeyboardInterrupt
-
-    monkeypatch.setattr(ae.os, "replace", interrupt)
-    with pytest.raises(KeyboardInterrupt):
-        ae.ApexEngine([rec("FLQG1", T1)]).save(st)
-    assert st.read_bytes() == before
-    assert leftovers(tmp_path) == []
 
 
 def test_save_refuses_invalid_state_and_leaves_file(tmp_path):
@@ -264,17 +223,6 @@ def test_save_refuses_invalid_state_and_leaves_file(tmp_path):
     assert leftovers(tmp_path) == []
 
 
-def test_directory_fsync_failure_is_ignored(tmp_path, monkeypatch):
-    real_open = os.open
-
-    def no_dir_open(path, flags, *a):
-        if os.path.isdir(path):
-            raise PermissionError(13, "denied")
-        return real_open(path, flags, *a)
-
-    monkeypatch.setattr(ae.os, "open", no_dir_open)
-    ae.ApexEngine().save(tmp_path / "state.json")
-    assert (tmp_path / "state.json").exists()
 
 
 # Loading -------------------------------------------------------------------------
