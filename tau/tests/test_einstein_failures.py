@@ -1,9 +1,8 @@
 """Evidence for the PR #157 review: failed dispatch, partial execution, retry.
 
-These tests pin down what the Einstein Engine does TODAY. The failure policy
-itself (stop at the first failed target, keep what ran, undo nothing) is still
-a proposal (OPEN_ISSUES #2); if the Conductor picks a different policy, the
-tests marked "current policy" are the ones to change.
+Execution policy decided by the Conductor on 2026-12-16 (OPEN_ISSUES #2):
+stop at the first failed target, keep what ran, undo nothing; an Apex stage
+that is already active counts as a successful no-op; the caller saves.
 """
 import importlib.util
 import itertools
@@ -73,7 +72,7 @@ def test_no_apex_attached_fails_cleanly():
     assert r["status"] == FAILED and r["steps"][0]["result"]["detail"] == "no Apex Engine attached"
 
 
-# 4. Partial failures (current policy) ---------------------------------------------
+# 4. Partial failures (decided: stop, no rollback) ---------------------------------------------
 def test_partial_failure_keeps_earlier_apex_stage(nominal, tmp_path):
     tau = TauRuntime(nominal, cold_fold=ROOT)
     apex = ae.ApexEngine()
@@ -96,24 +95,30 @@ def test_partial_failure_keeps_earlier_tau_command(nominal):
     assert tau.completed == {"INIT_CORE"} and apex.activated == []
 
 
-# 4. Retry (current behaviour) -----------------------------------------------------
-def test_retry_after_success_fails_without_changing_state(tmp_path):
+# 4. Retry (decided: an already-active Apex stage is a successful no-op) ----------
+def test_retry_after_success_is_a_no_op_success(tmp_path):
     apex = ae.ApexEngine()
     ee = EinsteinEngine(apex=apex, mapping={"CROWN": ["apex:FLQG1", "apex:FLQG2"]})
     assert ee.invoke("CROWN")["status"] == SUCCESS
     before = [dict(r) for r in apex.activated]
     r = ee.invoke("CROWN")
-    assert r["status"] == FAILED and "already active" in r["steps"][0]["result"]["detail"]
-    assert apex.activated == before
+    assert r["status"] == SUCCESS
+    assert all(s["result"]["already_active"] for s in r["steps"])
+    assert apex.activated == before            # nothing new recorded, timestamps unchanged
     assert_apex_valid(apex, tmp_path)
 
 
-def test_retry_after_partial_failure_stops_at_the_stage_that_already_ran(tmp_path):
-    """Not idempotent today: a retry does not skip FLQG1, so it never reaches FLQG2."""
+def test_retry_after_partial_failure_finishes(tmp_path):
     apex = ae.ApexEngine()
     calls = {"n": 0}
 
     class FlakyApex:
+        def is_active(self, stage):
+            return apex.is_active(stage)
+
+        def state(self):
+            return apex.state()
+
         def activate(self, stage):
             calls["n"] += 1
             if stage == "FLQG2" and calls["n"] == 2:
@@ -121,11 +126,37 @@ def test_retry_after_partial_failure_stops_at_the_stage_that_already_ran(tmp_pat
             return apex.activate(stage)
 
     ee = EinsteinEngine(apex=FlakyApex(), mapping={"CROWN": ["apex:FLQG1", "apex:FLQG2"]})
-    assert ee.invoke("CROWN")["status"] == FAILED
+    first = ee.invoke("CROWN")
+    assert first["status"] == FAILED and [a["stage"] for a in apex.activated] == ["FLQG1"]
     r = ee.invoke("CROWN")
-    assert r["status"] == FAILED and "already active" in r["steps"][0]["result"]["detail"]
-    assert [a["stage"] for a in apex.activated] == ["FLQG1"]
+    assert r["status"] == SUCCESS
+    assert r["steps"][0]["result"].get("already_active") is True
+    assert "already_active" not in r["steps"][1]["result"]
+    assert [a["stage"] for a in apex.activated] == FLQG_ORDER
     assert_apex_valid(apex, tmp_path)
+
+
+def test_no_op_still_refuses_corrupt_state():
+    apex = ae.ApexEngine()
+    apex.activate("FLQG1")
+    apex.activated.append(dict(apex.activated[0]))      # duplicate: invalid
+    r = EinsteinEngine(apex=apex, mapping={"CROWN": ["apex:FLQG1"]}).invoke("CROWN")
+    assert r["status"] == FAILED and "Apex state is invalid" in r["steps"][0]["result"]["detail"]
+
+
+def test_apex_engine_activate_still_refuses_active_stage():
+    apex = ae.ApexEngine()
+    apex.activate("FLQG1")
+    assert apex.activate("FLQG1")["status"] == "ERROR"
+
+
+def test_invoke_never_saves(tmp_path, monkeypatch):
+    """Decided: the caller saves. Dispatch writes no state file."""
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(ae.ApexEngine, "save", lambda *a, **k: pytest.fail("invoke saved state"))
+    apex = ae.ApexEngine()
+    EinsteinEngine(apex=apex, mapping={"CROWN": ["apex:FLQG1", "apex:FLQG2"]}).invoke("CROWN")
+    assert list(tmp_path.iterdir()) == []
 
 
 def test_completing_after_partial_failure_needs_only_the_remaining_stage(tmp_path):

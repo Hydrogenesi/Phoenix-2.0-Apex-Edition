@@ -5,7 +5,7 @@ Status column says what's decided. Anything marked Proposed or Open still needs 
 | # | Issue | Proposed resolution | Status |
 |---|-------|---------------------|--------|
 | 1 | TAU vs TUA role ambiguity | TUA ⇄ TAU: the same, reversible; not a one-way TUA → TAU flow | **Decided** (Conductor, 2026-12-07) |
-| 2 | TAU Engine commands vs Einstein Engine operators | Einstein Engine operators are a higher-level family above TAU; each one dispatches to TAU commands. Which commands each operator invokes is not yet defined | **Relationship decided** (Conductor, 2026-12-07); CROWN → FLQG₁, FLQG₂ decided (Conductor, 2026-12-15); rest of mapping open |
+| 2 | TAU Engine commands vs Einstein Engine operators | Einstein Engine operators are a higher-level family above TAU; each one dispatches to TAU commands. Which commands each operator invokes is not yet defined | **Relationship decided** (Conductor, 2026-12-07); CROWN → FLQG₁, FLQG₂ decided (Conductor, 2026-12-15); execution policy decided (2026-12-16); rest of mapping open |
 | 3 | TAU_OP meaning conflict | TAU_OP is an Einstein Engine operator, so it sits above TAU and dispatches to TAU commands (follows from #2). Role still proposed: primary = temporal synchronization; secondary = transit across recursion states | **Category decided** (2026-12-07); role proposed |
 | 4 | Ω Σ Φ invariants undefined in TAU docs | First-class objects; Σ and Φ.phase typed as aliases. Ω fields and Φ.reference_frame still untyped | **Mostly resolved** (v1.1.0) |
 | 5 | Identity backbone missing from runtime | `identity_cohesion` added to the ∞ Geometry state | **Resolved**: added v1.0.0, typed 0..1 in v1.1.0 |
@@ -42,20 +42,19 @@ Einstein Engine operator (SPARK, RISE, TAU_OP, SIGMA, MERGE, FORK, CROWN)
     ▼
 TAU commands (INIT_CORE, PULSE_APEX, ...)
 ```
-Not decided yet:
-- which TAU commands each operator invokes, and in what order;
-- what an operator does when one of its commands fails (TAU commands are all-or-nothing on their own; an operator spanning several commands is not);
-- SIGMA as an operator, since Σ is also an invariant (#7).
-
-Until the mapping exists, the runtime accepts only the 20 TAU commands, and no operator can be executed.
 **Decided by the Conductor (2026-12-15), "CROWN":** CROWN invokes FLQG₁ and FLQG₂ (Apex Engine stages 1 and 2), in that order. `tau_schema.yaml`: `command_mapping: {CROWN: ["apex:FLQG1", "apex:FLQG2"]}`.
+
+**Decided by the Conductor (2026-12-16), execution policy:**
+- **Concurrency:** one writer at a time. No locking; two processes saving the same state file at once can lose an update.
+- **Persistence:** the caller saves. `EinsteinEngine.invoke` never writes Apex or TAU state; `tools/apex_engine.py` saves only after a successful `--activate`.
+- **Failure handling:** an operator stops at its first failed target, reports what ran before it, and undoes nothing (no rollback).
+- **Retries:** an Apex stage that is already active counts as a successful no-op in dispatch (`already_active: true` on the step), so an operator can be re-run after a partial failure and finish. TAU commands are unchanged. `ApexEngine.activate` and the CLI still refuse a stage that is already active.
 
 Not decided yet:
 - which TAU commands each operator invokes, and in what order (CROWN included);
-- what an operator does when one of its commands fails (TAU commands are all-or-nothing on their own; an operator spanning several commands is not);
 - SIGMA as an operator, since Σ is also an invariant (#7).
 
-The TAU runtime itself still accepts only the 20 TAU commands. Operators run through `tau_runtime.einstein.EinsteinEngine`; an operator with no entry in `command_mapping` is refused. Proposed (not decided): an operator stops at its first failed target and does not undo earlier ones.
+The TAU runtime itself still accepts only the 20 TAU commands. Operators run through `tau_runtime.einstein.EinsteinEngine`; an operator with no entry in `command_mapping` is refused.
 
 ## 3. TAU_OP Meaning Conflict
 - Dispatch-Grade Summary Table: TAU_OP is a transit operator.

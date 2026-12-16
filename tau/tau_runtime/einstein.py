@@ -7,13 +7,19 @@ TAU, and each one dispatches to one or more TAU commands.
 Decided (Conductor, 2026-12-15, "CROWN"): CROWN invokes FLQG₁ and FLQG₂. A
 mapping names an Apex Engine stage as ``apex:FLQG1`` or ``apex:FLQG2``.
 
-Still open:
+Decided (Conductor, 2026-12-16, OPEN_ISSUES #2):
 
-* which TAU commands each operator dispatches to, CROWN included.
-  ``command_mapping`` in ``tau_schema.yaml`` lists only decided entries; an
-  operator with no entry is refused;
-* what an operator does when one of its targets fails. Proposed, not decided:
-  stop at the first failed target, report what ran before it, undo nothing.
+* failure handling: an operator stops at its first failed target, reports
+  what ran before it, and undoes nothing (no rollback);
+* retries: an Apex stage that is already active counts as a successful no-op
+  (``already_active: True`` on its step), so an operator can be re-run after a
+  partial failure and finish. TAU commands are not affected;
+* persistence: the caller saves. ``invoke`` never writes Apex or TAU state;
+* concurrency: one writer at a time (no locking).
+
+Still open: which TAU commands each operator dispatches to, CROWN included.
+``command_mapping`` in ``tau_schema.yaml`` lists only decided entries; an
+operator with no entry is refused.
 
 A target is either a TAU command name (run on a ``TauRuntime``) or
 ``apex:<STAGE>`` (run on an object with ``activate(stage)``, such as
@@ -110,7 +116,14 @@ class EinsteinEngine:
                     rec = {"stage": stage, "status": "ERROR", "detail": "no Apex Engine attached"}
                 else:
                     try:
-                        rec = self.apex.activate(stage)
+                        if hasattr(self.apex, "state"):
+                            self.apex.state()      # refuse a corrupt state even for a no-op
+                        is_active = getattr(self.apex, "is_active", None)
+                        if is_active is not None and is_active(stage):
+                            rec = {"stage": stage, "status": "ACTIVE", "already_active": True,
+                                   "detail": f"{stage} was already active; counted as success"}
+                        else:
+                            rec = self.apex.activate(stage)
                     except ValueError as e:   # e.g. apex_engine.StateError: corrupt Apex state
                         rec = {"stage": stage, "status": "ERROR", "detail": f"Apex state is invalid: {e}"}
                 ok = rec.get("status") == "ACTIVE"
