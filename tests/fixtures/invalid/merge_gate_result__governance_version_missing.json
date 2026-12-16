@@ -1,0 +1,17 @@
+{
+  "run_id": "12345678901-1",
+  "commit_sha": "3103afb000000000000000000000000000000000",
+  "workflow_url": "https://github.com/Hydrogenesi/Phoenix-2.0-Apex-Edition/actions/runs/12345678901/attempts/1",
+  "evaluated_at": "2026-12-12T08:30:00Z",
+  "policy_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "decision": "APPROVED",
+  "controls": [
+    {
+      "id": "schema.governance_policy",
+      "category": "schema",
+      "status": "PASS",
+      "detail": "valid"
+    }
+  ],
+  "reasons": []
+}

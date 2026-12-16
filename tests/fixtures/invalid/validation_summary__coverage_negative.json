@@ -1,0 +1,14 @@
+{
+  "governance_version": "1.0.0",
+  "run_id": "12345678901-1",
+  "commit_sha": "3103afb000000000000000000000000000000000",
+  "generated_at": "2026-12-12T08:29:59.250Z",
+  "total_tests": 120,
+  "passed": 120,
+  "failed": 0,
+  "skipped": 3,
+  "p0_total": 20,
+  "p0_passed": 20,
+  "warnings": 2,
+  "coverage_percent": -0.1
+}

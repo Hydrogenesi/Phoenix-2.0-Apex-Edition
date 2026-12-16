@@ -1,0 +1,154 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "provenance_status.schema.json",
+  "title": "Provenance Status",
+  "description": "What the run's provenance step found: Sigstore signature, history validation, environment archive.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "governance_version",
+    "run_id",
+    "commit_sha",
+    "workflow_url",
+    "generated_at",
+    "signature",
+    "history_validated",
+    "environment_archive",
+    "manifest_path"
+  ],
+  "properties": {
+    "governance_version": {
+      "$ref": "#/$defs/governance_version"
+    },
+    "run_id": {
+      "$ref": "#/$defs/run_id"
+    },
+    "commit_sha": {
+      "$ref": "#/$defs/sha40"
+    },
+    "workflow_url": {
+      "$ref": "#/$defs/workflow_url"
+    },
+    "generated_at": {
+      "$ref": "#/$defs/timestamp"
+    },
+    "signature": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "present",
+        "verified",
+        "bundle_path",
+        "certificate_identity",
+        "certificate_oidc_issuer"
+      ],
+      "properties": {
+        "present": {
+          "type": "boolean"
+        },
+        "verified": {
+          "type": "boolean"
+        },
+        "bundle_path": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/rel_path"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "certificate_identity": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 500
+        },
+        "certificate_oidc_issuer": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/https_uri"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "history_validated": {
+      "type": "boolean"
+    },
+    "environment_archive": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "present",
+        "path"
+      ],
+      "properties": {
+        "present": {
+          "type": "boolean"
+        },
+        "path": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/rel_path"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "manifest_path": {
+      "$ref": "#/$defs/rel_path"
+    }
+  },
+  "$defs": {
+    "governance_version": {
+      "type": "string",
+      "enum": [
+        "1.0.0"
+      ],
+      "description": "Governance contract version. Only versions listed here are accepted."
+    },
+    "run_id": {
+      "type": "string",
+      "pattern": "^[1-9][0-9]*-[1-9][0-9]*$",
+      "description": "Run ID contract: '<GITHUB_RUN_ID>-<GITHUB_RUN_ATTEMPT>', e.g. '12345678901-1'."
+    },
+    "sha40": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$",
+      "description": "Full 40-character lowercase git commit SHA."
+    },
+    "workflow_url": {
+      "type": "string",
+      "format": "uri",
+      "pattern": "^https://github\\.com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+/actions/runs/[1-9][0-9]*(/attempts/[1-9][0-9]*)?$",
+      "description": "URL of the GitHub Actions run that produced the artifacts."
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,6})?Z$",
+      "description": "Strict RFC 3339 UTC timestamp, e.g. 2026-12-12T08:30:00Z."
+    },
+    "rel_path": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 255,
+      "pattern": "^(?![/\\\\])(?![A-Za-z]:)(?!.*(^|[/\\\\])\\.\\.([/\\\\]|$))[A-Za-z0-9._/-]+$",
+      "description": "Artifact path relative to the run directory: no leading slash, no drive letter, no '..' segments, no backslashes."
+    },
+    "https_uri": {
+      "type": "string",
+      "format": "uri",
+      "pattern": "^https://[^\\s]+$"
+    }
+  }
+}

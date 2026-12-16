@@ -1,0 +1,33 @@
+{
+  "governance_version": "1.0.0",
+  "run_id": "12345678901-1",
+  "commit_sha": "3103afb000000000000000000000000000000000",
+  "generated_at": "2026-12-12T08:30:00Z",
+  "checks": [
+    {
+      "name": "tests",
+      "conclusion": "PASS",
+      "matrix": [
+        {
+          "cell": "ubuntu-latest / 3.13",
+          "conclusion": "PASS"
+        },
+        {
+          "cell": "windows-latest / 3.13",
+          "conclusion": "PASS"
+        }
+      ]
+    },
+    {
+      "conclusion": "PASS"
+    },
+    {
+      "name": "cold-fold-engine",
+      "conclusion": "PASS"
+    },
+    {
+      "name": "cold-fold-release",
+      "conclusion": "PASS"
+    }
+  ]
+}

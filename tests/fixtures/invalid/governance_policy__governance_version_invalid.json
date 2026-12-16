@@ -1,0 +1,34 @@
+{
+  "governance_version": "0.9.0",
+  "validation": {
+    "min_coverage_percent": 0,
+    "max_warnings": null,
+    "require_zero_failures": true,
+    "require_all_p0_passed": true
+  },
+  "required_checks": [
+    "tests",
+    "tau",
+    "cold-fold-engine",
+    "cold-fold-release"
+  ],
+  "artifacts": {
+    "run_root": "reports/runs",
+    "required": [
+      "manifest.json",
+      "provenance_status.json",
+      "validation_summary.json",
+      "status_checks.json",
+      "environment.tar.gz"
+    ],
+    "environment_archive": "environment.tar.gz"
+  },
+  "provenance": {
+    "signing": "sigstore-keyless",
+    "require_signature": true,
+    "require_history_validation": true,
+    "require_environment_archive": true,
+    "certificate_identity_regexp": "^https://github\\.com/Hydrogenesi/Phoenix-2\\.0-Apex-Edition/\\.github/workflows/[A-Za-z0-9_.-]+\\.ya?ml@refs/[A-Za-z0-9_./-]+$",
+    "certificate_oidc_issuer": "https://token.actions.githubusercontent.com"
+  }
+}

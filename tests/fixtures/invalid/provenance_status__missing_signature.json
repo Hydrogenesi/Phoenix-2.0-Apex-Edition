@@ -1,0 +1,13 @@
+{
+  "governance_version": "1.0.0",
+  "run_id": "12345678901-1",
+  "commit_sha": "3103afb000000000000000000000000000000000",
+  "workflow_url": "https://github.com/Hydrogenesi/Phoenix-2.0-Apex-Edition/actions/runs/12345678901/attempts/1",
+  "generated_at": "2026-12-12T08:30:00Z",
+  "history_validated": true,
+  "environment_archive": {
+    "present": true,
+    "path": "environment.tar.gz"
+  },
+  "manifest_path": "manifest.json"
+}

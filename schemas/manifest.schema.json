@@ -1,0 +1,94 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "manifest.schema.json",
+  "title": "Run Manifest",
+  "description": "SHA-256 of every artifact in a run directory. Paths are relative to the run directory.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "governance_version",
+    "run_id",
+    "commit_sha",
+    "generated_at",
+    "files"
+  ],
+  "properties": {
+    "governance_version": {
+      "$ref": "#/$defs/governance_version"
+    },
+    "run_id": {
+      "$ref": "#/$defs/run_id"
+    },
+    "commit_sha": {
+      "$ref": "#/$defs/sha40"
+    },
+    "generated_at": {
+      "$ref": "#/$defs/timestamp"
+    },
+    "files": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "sha256",
+          "bytes"
+        ],
+        "properties": {
+          "path": {
+            "$ref": "#/$defs/rel_path"
+          },
+          "sha256": {
+            "$ref": "#/$defs/sha256"
+          },
+          "bytes": {
+            "$ref": "#/$defs/count"
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "governance_version": {
+      "type": "string",
+      "enum": [
+        "1.0.0"
+      ],
+      "description": "Governance contract version. Only versions listed here are accepted."
+    },
+    "run_id": {
+      "type": "string",
+      "pattern": "^[1-9][0-9]*-[1-9][0-9]*$",
+      "description": "Run ID contract: '<GITHUB_RUN_ID>-<GITHUB_RUN_ATTEMPT>', e.g. '12345678901-1'."
+    },
+    "sha40": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$",
+      "description": "Full 40-character lowercase git commit SHA."
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,6})?Z$",
+      "description": "Strict RFC 3339 UTC timestamp, e.g. 2026-12-12T08:30:00Z."
+    },
+    "rel_path": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 255,
+      "pattern": "^(?![/\\\\])(?![A-Za-z]:)(?!.*(^|[/\\\\])\\.\\.([/\\\\]|$))[A-Za-z0-9._/-]+$",
+      "description": "Artifact path relative to the run directory: no leading slash, no drive letter, no '..' segments, no backslashes."
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "Lowercase hex SHA-256 digest."
+    },
+    "count": {
+      "type": "integer",
+      "minimum": 0
+    }
+  }
+}

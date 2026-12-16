@@ -1,0 +1,18 @@
+{
+  "governance_version": "1.0.0",
+  "run_id": "12345678901-1",
+  "commit_sha": "3103afb000000000000000000000000000000000",
+  "generated_at": "2026-12-12T08:30:00Z",
+  "files": [
+    {
+      "path": "../../etc/passwd",
+      "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "bytes": 412
+    },
+    {
+      "path": "logs/pytest.txt",
+      "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "bytes": 9001
+    }
+  ]
+}

@@ -1,0 +1,163 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "merge_gate_result.schema.json",
+  "title": "Merge Gate Result",
+  "description": "The evaluator's decision. Dashboards and badges read this file only.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "governance_version",
+    "run_id",
+    "commit_sha",
+    "workflow_url",
+    "evaluated_at",
+    "policy_sha256",
+    "decision",
+    "controls",
+    "reasons"
+  ],
+  "properties": {
+    "governance_version": {
+      "$ref": "#/$defs/governance_version"
+    },
+    "run_id": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/run_id"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "null when no valid run ID was supplied."
+    },
+    "commit_sha": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/sha40"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "workflow_url": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/workflow_url"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "evaluated_at": {
+      "$ref": "#/$defs/timestamp"
+    },
+    "policy_sha256": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/sha256"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "SHA-256 of the policy file's bytes; null when it could not be read."
+    },
+    "decision": {
+      "type": "string",
+      "enum": [
+        "APPROVED",
+        "BLOCKED"
+      ]
+    },
+    "controls": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "category",
+          "status",
+          "detail"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9_.]+$"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "schema",
+              "contract",
+              "metadata",
+              "validation",
+              "artifact",
+              "provenance",
+              "status_checks",
+              "paths"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PASS",
+              "FAIL"
+            ]
+          },
+          "detail": {
+            "type": "string",
+            "maxLength": 2000
+          }
+        }
+      }
+    },
+    "reasons": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "maxLength": 2000
+      }
+    }
+  },
+  "$defs": {
+    "governance_version": {
+      "type": "string",
+      "enum": [
+        "1.0.0"
+      ],
+      "description": "Governance contract version. Only versions listed here are accepted."
+    },
+    "run_id": {
+      "type": "string",
+      "pattern": "^[1-9][0-9]*-[1-9][0-9]*$",
+      "description": "Run ID contract: '<GITHUB_RUN_ID>-<GITHUB_RUN_ATTEMPT>', e.g. '12345678901-1'."
+    },
+    "sha40": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$",
+      "description": "Full 40-character lowercase git commit SHA."
+    },
+    "workflow_url": {
+      "type": "string",
+      "format": "uri",
+      "pattern": "^https://github\\.com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+/actions/runs/[1-9][0-9]*(/attempts/[1-9][0-9]*)?$",
+      "description": "URL of the GitHub Actions run that produced the artifacts."
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,6})?Z$",
+      "description": "Strict RFC 3339 UTC timestamp, e.g. 2026-12-12T08:30:00Z."
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "Lowercase hex SHA-256 digest."
+    }
+  }
+}

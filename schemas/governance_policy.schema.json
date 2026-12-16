@@ -1,0 +1,144 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "governance_policy.schema.json",
+  "title": "Governance Policy",
+  "description": "Merge-gate policy. Every threshold the evaluator applies comes from this file.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "governance_version",
+    "validation",
+    "required_checks",
+    "artifacts",
+    "provenance"
+  ],
+  "properties": {
+    "governance_version": {
+      "$ref": "#/$defs/governance_version"
+    },
+    "validation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "min_coverage_percent",
+        "max_warnings",
+        "require_zero_failures",
+        "require_all_p0_passed"
+      ],
+      "properties": {
+        "min_coverage_percent": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "max_warnings": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "description": "Warning budget. null means no limit (measure-first)."
+        },
+        "require_zero_failures": {
+          "type": "boolean"
+        },
+        "require_all_p0_passed": {
+          "type": "boolean"
+        }
+      }
+    },
+    "required_checks": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200
+      }
+    },
+    "artifacts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "run_root",
+        "required",
+        "environment_archive"
+      ],
+      "properties": {
+        "run_root": {
+          "type": "string",
+          "const": "reports/runs"
+        },
+        "required": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/rel_path"
+          }
+        },
+        "environment_archive": {
+          "$ref": "#/$defs/rel_path"
+        }
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "signing",
+        "require_signature",
+        "require_history_validation",
+        "require_environment_archive",
+        "certificate_identity_regexp",
+        "certificate_oidc_issuer"
+      ],
+      "properties": {
+        "signing": {
+          "type": "string",
+          "enum": [
+            "sigstore-keyless"
+          ]
+        },
+        "require_signature": {
+          "type": "boolean"
+        },
+        "require_history_validation": {
+          "type": "boolean"
+        },
+        "require_environment_archive": {
+          "type": "boolean"
+        },
+        "certificate_identity_regexp": {
+          "type": "string",
+          "minLength": 1
+        },
+        "certificate_oidc_issuer": {
+          "$ref": "#/$defs/https_uri"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "governance_version": {
+      "type": "string",
+      "enum": [
+        "1.0.0"
+      ],
+      "description": "Governance contract version. Only versions listed here are accepted."
+    },
+    "rel_path": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 255,
+      "pattern": "^(?![/\\\\])(?![A-Za-z]:)(?!.*(^|[/\\\\])\\.\\.([/\\\\]|$))[A-Za-z0-9._/-]+$",
+      "description": "Artifact path relative to the run directory: no leading slash, no drive letter, no '..' segments, no backslashes."
+    },
+    "https_uri": {
+      "type": "string",
+      "format": "uri",
+      "pattern": "^https://[^\\s]+$"
+    }
+  }
+}
