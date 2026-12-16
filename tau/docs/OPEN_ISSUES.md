@@ -42,6 +42,12 @@ Einstein Engine operator (SPARK, RISE, TAU_OP, SIGMA, MERGE, FORK, CROWN)
     ▼
 TAU commands (INIT_CORE, PULSE_APEX, ...)
 ```
+Not decided yet:
+- which TAU commands each operator invokes, and in what order;
+- what an operator does when one of its commands fails (TAU commands are all-or-nothing on their own; an operator spanning several commands is not);
+- SIGMA as an operator, since Σ is also an invariant (#7).
+
+Until the mapping exists, the runtime accepts only the 20 TAU commands, and no operator can be executed.
 **Decided by the Conductor (2026-12-15), "CROWN":** CROWN invokes FLQG₁ and FLQG₂ (Apex Engine stages 1 and 2), in that order. `tau_schema.yaml`: `command_mapping: {CROWN: ["apex:FLQG1", "apex:FLQG2"]}`.
 
 Not decided yet:
