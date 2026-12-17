@@ -13,6 +13,10 @@ jobs:
     defaults:
       run:
         working-directory: dragon
+    env:
+      # The engine prints box-drawing characters and sigils; the Windows
+      # console default (cp1252) cannot encode them.
+      PYTHONUTF8: "1"
     strategy:
       fail-fast: false
       matrix:

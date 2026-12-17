@@ -10,7 +10,7 @@ byte-for-byte. The rest of the package only imports it.
 cd dragon
 pip install -e ".[test]"
 python -m pytest -q                       # 26 checks + 1 recorded inconsistency
-python -m dragon_engine.ha_8_1_dragon     # print the key degrees and the loop check
+python -X utf8 -m dragon_engine.ha_8_1_dragon   # print the key degrees and the loop check (-X utf8 for the Windows console)
 python -m dragon_engine.benchmark         # time one loop (about 3 microseconds per run)
 python -c "import dragon_engine as d; print(d.trace_digest())"
 ```
