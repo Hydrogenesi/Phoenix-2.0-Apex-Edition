@@ -10,7 +10,8 @@
     "tests",
     "tau",
     "cold-fold-engine",
-    "cold-fold-release"
+    "cold-fold-release",
+    "dragon"
   ],
   "artifacts": {
     "run_root": "reports/runs",

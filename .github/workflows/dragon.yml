@@ -1,0 +1,35 @@
+name: dragon
+on:
+  push:
+    paths: [dragon/**, .github/workflows/dragon.yml]
+  # Pull requests run this through merge-gate.yml, which calls it.
+  workflow_call:
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        working-directory: dragon
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python-version: ["3.10", "3.13", "3.14"]
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803  # v6.1.0
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1  # v6.3.0
+        with:
+          python-version: ${{ matrix.python-version }}
+      - run: pip install -e ".[test]"
+      # -W error: the warning budget is 0.
+      - run: python -m pytest -q -W error
+      - run: python -m dragon_engine.ha_8_1_dragon
+      # Loose limit (about 18x the 17 Dec 2026 figure): fails only on a real slowdown.
+      - run: python -m dragon_engine.benchmark --max-us 50 --out benchmark.json
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f  # v6.0.0
+        with:
+          name: dragon-benchmark-${{ matrix.os }}-py${{ matrix.python-version }}
+          path: dragon/benchmark.json
