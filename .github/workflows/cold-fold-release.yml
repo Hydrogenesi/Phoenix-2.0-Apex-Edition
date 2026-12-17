@@ -7,8 +7,8 @@ name: cold-fold release check
 on:
   push:
     tags: ["cold-fold-v*"]
-  pull_request:
-    paths: [cold-fold-engine/**, CITATION.cff, .github/workflows/cold-fold-release.yml]
+  # Pull requests run this through merge-gate.yml, which calls it.
+  workflow_call:
   workflow_dispatch:
 permissions:
   contents: read

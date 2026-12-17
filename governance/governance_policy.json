@@ -1,8 +1,8 @@
 {
   "governance_version": "1.0.0",
   "validation": {
-    "min_coverage_percent": 0,
-    "max_warnings": null,
+    "min_coverage_percent": 90,
+    "max_warnings": 0,
     "require_zero_failures": true,
     "require_all_p0_passed": true
   },

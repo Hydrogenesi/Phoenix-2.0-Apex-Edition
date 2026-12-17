@@ -41,7 +41,11 @@ the only exceptions are the manifest, its bundle and `merge_gate_result.json`.
 ## Policy as committed
 
 - **Signing:** Sigstore keyless, required. The certificate identity must be a workflow in this repository and the issuer `https://token.actions.githubusercontent.com`.
-- **Thresholds (measure first):** minimum coverage 0 %, warning budget unlimited (`null`). Zero failed tests and all P0 tests passing are required.
+- **Thresholds:** minimum coverage 90 %, warning budget 0. Zero failed tests and all P0 tests passing are required.
+  The 90 % floor was set from `tau_runtime`, which measured 95 % in CI on 16cb8cb; `coverage_percent` in
+  `validation_summary.json` is the `tau_runtime` figure until the root and `cold-fold-engine` suites have a
+  measured baseline of their own (they report coverage without a floor for now). The setuptools license
+  deprecation lines printed while packages install are not counted as warnings.
 - **Required checks:** `tests`, `tau`, `cold-fold-engine`, `cold-fold-release`.
 
 ## Not yet in place
@@ -50,3 +54,8 @@ Phases 4–6 are still to come: generating run directories and manifests, signin
 cosign in CI, writing `status_checks.json` from job results, and dashboards. Until the
 signing step exists, every real run is BLOCKED on `provenance.signature_present`, and
 the gate blocks nothing on GitHub until a ruleset marks it as a required status check.
+
+The `merge-gate` workflow (`.github/workflows/merge-gate.yml`) runs the four required suites on every pull
+request and ends in one job named `merge-gate`, which passes only if all four passed. That job is the one
+status check to mark as required. It does not run the evaluator yet, because every real run is BLOCKED until
+signing exists; the evaluator step is added to that job in phases 4–5.

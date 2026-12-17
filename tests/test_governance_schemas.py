@@ -51,6 +51,14 @@ def test_policy_file_is_valid():
     assert schema_errors(policy, "governance_policy") == []
 
 
+def test_policy_file_thresholds():
+    """The chosen starting values: 90% coverage floor, warning budget 0, the four suites required."""
+    policy = json.loads((ROOT / "governance" / "governance_policy.json").read_text(encoding="utf-8"))
+    assert policy["validation"]["min_coverage_percent"] == 90
+    assert policy["validation"]["max_warnings"] == 0
+    assert policy["required_checks"] == ["tests", "tau", "cold-fold-engine", "cold-fold-release"]
+
+
 # --------------------------------------------------------------- focused contract tests
 VALID_PROV = "provenance_v1_0_valid.json"
 
