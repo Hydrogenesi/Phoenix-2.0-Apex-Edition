@@ -26,7 +26,13 @@ activated and before it is saved. Saving writes a temporary file in the same
 folder, flushes and fsyncs it, then renames it over the target with
 ``os.replace``, so an interrupted save leaves the previous file whole.
 Atomic replacement does not stop two runs that save at the same time from
-overwriting each other's update; this tool assumes one writer at a time.
+overwriting each other's update. Decided (Conductor, 2026-12-16): one writer
+at a time, no locking. The caller decides when to save; activating a stage
+never saves by itself (the CLI saves after a successful --activate).
+
+``ApexEngine.activate`` still refuses a stage that is already active, and the
+CLI still exits 1 for it. Counting an already-active stage as success is done
+by the Einstein Engine's dispatch (``tau_runtime.einstein``), not here.
 """
 from __future__ import annotations
 
