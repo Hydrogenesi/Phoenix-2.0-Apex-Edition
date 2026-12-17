@@ -1,5 +1,8 @@
 name: tests
-on: [push, pull_request]
+# Pull requests run this through merge-gate.yml, which calls it.
+on:
+  push:
+  workflow_call:
 permissions:
   contents: read
 jobs:
@@ -14,5 +17,6 @@ jobs:
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1  # v6.3.0
         with:
           python-version: ${{ matrix.python-version }}
-      - run: pip install -r requirements-test.txt
-      - run: python -m pytest -rx
+      - run: pip install -r requirements-test.txt pytest-cov
+      # -W error: the warning budget is 0. Coverage is reported here with no floor yet.
+      - run: python -m pytest -rx -W error --cov --cov-report=term

@@ -2,8 +2,8 @@ name: tau
 on:
   push:
     paths: [tau/**, cold-fold-engine/**, .github/workflows/tau.yml]
-  pull_request:
-    paths: [tau/**, cold-fold-engine/**, .github/workflows/tau.yml]
+  # Pull requests run this through merge-gate.yml, which calls it.
+  workflow_call:
 permissions:
   contents: read
 
@@ -25,7 +25,8 @@ jobs:
           python-version: ${{ matrix.python-version }}
       - run: pip install -e ../cold-fold-engine -e ".[test]"
       - run: ruff check .
-      - run: python -m pytest -q --cov=tau_runtime --cov-report=term
+      # -W error: the warning budget is 0. 90% is the coverage floor in governance/governance_policy.json.
+      - run: python -m pytest -q -W error --cov=tau_runtime --cov-report=term --cov-fail-under=90
       - run: python -m tau_runtime examples/state-nominal.example.json
       - run: python tools/validate_tau_state.py examples/state-with-invariants.example.json
       - name: built wheel carries the schemas

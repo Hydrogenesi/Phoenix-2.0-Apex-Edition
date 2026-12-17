@@ -2,8 +2,8 @@ name: cold-fold-engine
 on:
   push:
     paths: [cold-fold-engine/**, CITATION.cff, .github/workflows/cold-fold-engine.yml]
-  pull_request:
-    paths: [cold-fold-engine/**, CITATION.cff, .github/workflows/cold-fold-engine.yml]
+  # Pull requests run this through merge-gate.yml, which calls it.
+  workflow_call:
 permissions:
   contents: read
 
@@ -23,7 +23,8 @@ jobs:
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1  # v6.3.0
         with:
           python-version: ${{ matrix.python-version }}
-      - run: pip install -e ".[test]"
-      - run: python -m pytest tests -q
+      - run: pip install -e ".[test]" pytest-cov
+      # -W error: the warning budget is 0. Coverage is reported here with no floor yet.
+      - run: python -m pytest tests -q -W error --cov=cold_fold_engine --cov-report=term
       - run: python runner.py organism --out runs
       - run: python cold_fold_pyto.py

@@ -21,3 +21,7 @@ Issues = "https://github.com/Hydrogenesi/Phoenix-2.0-Apex-Edition/issues"
 
 [tool.setuptools.packages.find]
 include = ["Hydrogenesi*"]
+
+[tool.coverage.run]
+# Root tests/ coverage is reported in CI with no floor yet (see governance/README.md).
+omit = ["tests/*"]
