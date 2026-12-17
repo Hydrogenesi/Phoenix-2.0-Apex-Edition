@@ -29,6 +29,31 @@ James Stanley · Master Edition, polished 2026-10-22
 
 Each entry follows the same order: Statement · Sequence · Operator · Mechanism · Shared Observations · Tests. Items still awaiting a ruling are marked [OPEN] and gathered in §11.
 
+## Signature preregistration tooling
+
+The isolated `cold_fold_signatures` package provides deterministic primitives
+for the draft handedness, fitted boundary-slope, and correlation-discrepancy
+statistics, plus empirical p-values, Holm-Bonferroni adjustment, and named
+seed derivation. It does not implement survey selection, mock generation,
+profile fitting, or null-adequacy validation. The draft's unresolved
+operational conflicts are documented in
+[`docs/OSF_PREREGISTRATION_REVIEW.md`](docs/OSF_PREREGISTRATION_REVIEW.md).
+
+Install the pinned test dependencies and run the focused tests with:
+
+```bash
+python -m pip install -r requirements-test.txt
+python -m pytest -q tests/test_signature_statistics.py
+```
+
+## Governance merge gate
+
+The proposed governance contract, four run-artifact schemas, validator, tests,
+and GitHub Actions merge-gate workflow are documented in
+[`governance/README.md`](governance/README.md). The workflow's
+`governance-gate` job must still be configured as a required check in branch
+protection or a repository ruleset by an administrator.
+
 ---
 
 ## 0. Method — How the Codex Meets Observation
