@@ -1,0 +1,35 @@
+# Decision log
+
+One row per decision the Conductor makes about the theory or the code. Each row
+names where the decision has to land. A row is **Applied** only when a merged
+PR has put it in every place listed; until then it is **Open**. Newest first.
+
+Started 17 December 2026 from the project's records of earlier decisions.
+
+| Date | Decision (Conductor) | Must land in | Status |
+| --- | --- | --- | --- |
+| 2026-12-17 | Dragon Engine lives in Phoenix as `dragon/`, with tests and CI. | `dragon/`, merge gate | Applied (this PR) |
+| 2026-12-16 | Einstein Engine execution policy: one writer, caller saves, stop on first failure with no rollback, an already-active Apex stage is a successful no-op in dispatch. | `tau/tau_runtime/einstein.py`, `tools/apex_engine.py`, tests | Applied (PR 159) |
+| 2026-12-15 | Success-axis sequence: Atomic Nucleus Apexed (CNO, atomic regime) → T-Tauri Gate (middle gate, no split) → Double CNO (nuclear regime) → Fission → Fusion → Metallicized Nucleus Apexed → THE SPLIT → nucleus resets to Elliptical. | Math docx §V; engine and TAU vocabulary | Open: in the docx; not yet in any Phoenix code or docs |
+| 2026-12-14 | There is no Full Fold. Cold Fold = arrested division = infinity's arrest, one event. | Math docx; engine docs; books | Open: docx done; repo has no "Full Fold" text, needs a check of the books |
+| 2026-12-14 | Infinity is arrested in its division at θ = π/2 (one arrested state, flow ω(1 − sin θ)). | Math docx Appendix A; `cold_fold/tests` | Applied in the docx and its 33 numeric tests |
+| 2026-12-14 | θ = π is named the Alpha Omega, formed by the arrest. e^{iπ} + 1 = 0 stays. | Math docx; Phoenix docs | Open: in the docx; "Alpha Omega" appears nowhere in Phoenix |
+| 2026-12-14 | It cannot replicate, it divides: seam → nucleus is the first division (no EM). Ignition of accretion is an EM signature = replicating nucleus, AGN capture of ONE (§IV onward is replication). | Math docx §III, §IV | Applied in the docx |
+| 2026-12-14 | Fission is a separate step in the success axis. | Math docx §V | Applied in the docx |
+| 2026-12-14 | Authoritative Cold Fold source: `cold fold Master Edition.pdf`, SHA-256 9FF849BF…4228F. | `verification/` | Open: citations CF-01 to CF-07 not yet checked |
+| 2026-12-07 | Band is recorded at the Cold Fold hand-off without touching a core variable. | `tau/` | Applied (PR 148) |
+| 2026-12-07 | spin_rate takes echo at the first complete VacuumDynamo step after the fold. | `tau/` | Applied (PR 149) |
+| 2026-12-07 | TUA and TAU are the same and reversible. | `tau/docs/OPEN_ISSUES.md` #1 | Applied (PR 150) |
+| 2026-12-07 | Einstein Engine operators sit above TAU and dispatch to TAU commands. | OPEN_ISSUES #2, #3 | Applied (PR 152); which commands each operator calls is still Open |
+| 2026-12-06 | Cold Fold is TAU's root beneath TUA; INIT_CORE is refused until the fold has formed. | `tau/` | Applied (PR 144) |
+| 2026-11 | Phoenix top-level docs and the single JOSS paper describe the plate-pipeline engine (`cold-fold-engine/`); the codex operator engine is planned work. | README, `cold-fold-engine/paper/` | Applied |
+
+## Still to decide
+
+| Question | Blocks |
+| --- | --- |
+| Which TAU commands each Einstein operator calls, including CROWN | OPEN_ISSUES #2, #3; OpenAPI endpoints (#8) |
+| Is THE SPLIT after Metallicized Nucleus Apexed the Sister Split (§VIII) or the Homogeneous split (§VI)? | Math docx; Atum pages |
+| Dragon `SPLITS`: Galaxy at degree 61 and Vessel Wall at 71, or `run()`'s Vessel Wall at 61 and Seed at 71? | `dragon/` strict xfail test |
+| Canonical order and spelling: ATUM ATOM ADAM or Adam Atum Atom | Atum pages and code |
+| Where Atum lives: in Phoenix, or `ATUM_ATOM_Triad` archived | Atum release pipeline |

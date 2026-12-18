@@ -1,8 +1,8 @@
 name: merge gate
-# Runs the four suites that governance/governance_policy.json lists as required_checks
-# (tests, tau, cold-fold-engine, cold-fold-release) on every pull request, with no path
+# Runs the five suites that governance/governance_policy.json lists as required_checks
+# (tests, tau, cold-fold-engine, cold-fold-release, dragon) on every pull request, with no path
 # filters, so the one required status check always reports. The last job, merge-gate,
-# passes only if all four passed. Mark only "merge-gate" as required in the ruleset.
+# passes only if all five passed. Mark only "merge-gate" as required in the ruleset.
 # The evaluator (scripts/evaluate_merge_gate.py) is added to that job in phases 4-5,
 # once run directories and Sigstore signing exist; until then it would block every run.
 on:
@@ -22,10 +22,12 @@ jobs:
     uses: ./.github/workflows/cold-fold-engine.yml
   cold-fold-release:
     uses: ./.github/workflows/cold-fold-release.yml
+  dragon:
+    uses: ./.github/workflows/dragon.yml
 
   merge-gate:
     name: merge-gate
-    needs: [tests, tau, cold-fold-engine, cold-fold-release]
+    needs: [tests, tau, cold-fold-engine, cold-fold-release, dragon]
     if: ${{ always() }}
     runs-on: ubuntu-latest
     steps:
@@ -37,7 +39,7 @@ jobs:
           import json, os, sys
           needs = json.loads(os.environ["NEEDS"])
           failed = []
-          for name in ("tests", "tau", "cold-fold-engine", "cold-fold-release"):
+          for name in ("tests", "tau", "cold-fold-engine", "cold-fold-release", "dragon"):
               result = needs.get(name, {}).get("result", "missing")
               print(f"{name}: {result}")
               if result != "success":

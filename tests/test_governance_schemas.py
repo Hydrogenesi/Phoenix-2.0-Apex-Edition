@@ -56,7 +56,7 @@ def test_policy_file_thresholds():
     policy = json.loads((ROOT / "governance" / "governance_policy.json").read_text(encoding="utf-8"))
     assert policy["validation"]["min_coverage_percent"] == 90
     assert policy["validation"]["max_warnings"] == 0
-    assert policy["required_checks"] == ["tests", "tau", "cold-fold-engine", "cold-fold-release"]
+    assert policy["required_checks"] == ["tests", "tau", "cold-fold-engine", "cold-fold-release", "dragon"]
 
 
 # --------------------------------------------------------------- focused contract tests

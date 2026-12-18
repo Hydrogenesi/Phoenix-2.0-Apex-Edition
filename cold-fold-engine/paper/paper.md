@@ -109,13 +109,20 @@ talks, or downstream projects as they occur.]
 
 # AI usage disclosure
 
-[Required, and it must be complete and accurate. State the tools and versions
-used (for example GitHub Copilot; Anthropic Claude, model claude-opus-5-5),
-where they were used (engine code, tests, documentation, this paper), and the
-nature of the assistance (for example, generating the rebuilt implementation
-and tests from the author's prototype files and configuration). Confirm that
-the author reviewed and validated the outputs and made the core design
-decisions.]
+Generative AI tools were used in developing this software and paper.
+GitHub Copilot's coding agent wrote about 142 of the 249 commits in the host
+repository, Phoenix-2.0-Apex-Edition, counted on 27 November 2026.
+Anthropic Claude (model claude-opus-5-5, through Claude Code) rebuilt the
+engine from the author's prototype files and configuration, and wrote most of
+its tests, continuous-integration checks, release tooling, documentation and
+the first draft of this paper. Each change reached the main branch through a
+pull request that the author merged.
+
+The author made the design decisions: the plate model, the three outcomes
+(`COMPLETE`, `BLOCKED`, `FAILED`), the determinism and digest requirements,
+and every statement about the Cold Fold framework.
+[Author to confirm in their own words: that they reviewed and validated the
+AI-assisted code, tests and text, and anything above that is inaccurate.]
 
 # Acknowledgements
 

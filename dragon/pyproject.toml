@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "dragon-engine"
+version = "0.1.0"
+description = "HA_8.1_ Dragon Engine: N=3 Borromean knot over 71 degrees of magnitude, closed loop"
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.10"
+authors = [{name = "James Paul Stanley Jr."}]
+dependencies = []
+
+[project.optional-dependencies]
+test = ["pytest>=7"]
+
+[tool.setuptools.packages.find]
+include = ["dragon_engine*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+xfail_strict = true
+markers = [
+  "known_defect: documents an internal inconsistency; flips to a failure once fixed, then remove the marker",
+]
