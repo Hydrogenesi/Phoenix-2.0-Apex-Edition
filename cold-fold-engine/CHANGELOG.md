@@ -1,6 +1,6 @@
 # Changelog
 
-## 7.1.0 — 2026-10
+## 7.1.0 — 2026-12
 - Rebuilt the engine as an immutable, deterministic plate pipeline with three outcomes: COMPLETE, BLOCKED, and FAILED.
 - Added `Runtime`, `DEFAULT_SCENARIO`, and a SHA-256 trace digest.
 - Split the cycles into separate modules (`relativistic`, `collapse`, `demo`).
