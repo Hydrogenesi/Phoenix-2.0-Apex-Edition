@@ -4,7 +4,7 @@ Exchange rate is fixed at RATE tension units per echo band, integer division.
 Blocks below one full band's worth, rather than reporting a no-op as success.
 
 (The original runner listed a separate "Dynamo Engine" at plate 73. This is
-that stage; see MANIFEST.md for the numbering map.)
+that stage; see docs/HISTORY.md for the numbering map.)
 """
 
 from __future__ import annotations

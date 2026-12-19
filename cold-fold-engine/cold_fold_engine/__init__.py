@@ -9,7 +9,7 @@ SCOPE
 This is a scaffold, not a physical model. `tension`, `band`, and `echo` are
 dimensionless integer tokens driving state transitions; they are not energy,
 temperature, pressure, curvature, or reactivity, and no module here integrates
-an equation of motion. See state.py and MANIFEST.md.
+an equation of motion. See state.py and docs/HISTORY.md.
 """
 
 from __future__ import annotations
