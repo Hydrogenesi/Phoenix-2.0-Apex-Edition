@@ -2,6 +2,7 @@
 
 import json
 import os
+import sys
 
 def run():
     print("[Apex] Verifying Atlas outputs…")
@@ -19,7 +20,7 @@ def run():
         print("[Apex] Missing artifacts:")
         for m in missing:
             print(" -", m)
-        return
+        sys.exit(1)
 
     # JSON validity check
     with open("atlas/atlas_index.json") as f:

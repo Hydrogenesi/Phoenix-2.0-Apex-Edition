@@ -1,5 +1,15 @@
-<!-- cold-fold-pointer -->
-> **Part of the Cold Fold framework.** The current home of the Cold Fold framework and its engine is **[Phoenix-2.0-Apex-Edition](https://github.com/Hydrogenesi/Phoenix-2.0-Apex-Edition)**. This repository is kept as related work by James Paul Stanley Jr. ([ORCID 0000-0003-1898-6907](https://orcid.org/0000-0003-1898-6907)).
+<!-- atum-in-phoenix -->
+> **Adam Atum Atom lives here now.** On 20 Dec 2026 the Conductor decided to fold `ATUM_ATOM_Triad` into Phoenix-2.0-Apex-Edition as this `atum/` folder, history included. Work happens here; the old repository only points here.
+>
+> ```bash
+> cd atum/code
+> pip install -e ".[test]"
+> python -m pytest -q tests      # model and CLI checks
+> apex atlas-build               # full Atlas pipeline, about 35 s
+> apex atlas-verify
+> ```
+>
+> CI: `.github/workflows/atum.yml`, part of the merge gate.
 
   # phoenix_arch_ive
 

@@ -1,6 +1,7 @@
 # apex/cli.py
 
 import argparse
+from .commands._scripts import enter_code_dir
 from .commands import atlas_build, atlas_bundle, atlas_release, atlas_clean, atlas_verify
 
 def main():
@@ -23,4 +24,5 @@ def main():
     p_verify.set_defaults(func=atlas_verify.run)
 
     args = parser.parse_args()
+    enter_code_dir()
     args.func()

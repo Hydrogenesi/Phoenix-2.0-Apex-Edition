@@ -1,8 +1,8 @@
 # apex/commands/atlas_build.py
 
-import subprocess
+from ._scripts import run_script
 
 def run():
     print("[Apex] Running full Atlas pipeline…")
-    subprocess.run(["python3", "apex_atlas.py"], check=True)
+    run_script("apex_atlas.py")
     print("[Apex] Atlas pipeline complete.")

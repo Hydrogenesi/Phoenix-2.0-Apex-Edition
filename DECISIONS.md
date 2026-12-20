@@ -8,6 +8,7 @@ Started 17 December 2026 from the project's records of earlier decisions.
 
 | Date | Decision (Conductor) | Must land in | Status |
 | --- | --- | --- | --- |
+| 2026-12-20 | Adam Atum Atom folds into Phoenix as `atum/`, with history; `ATUM_ATOM_Triad` points here. | `atum/`, merge gate, `ATUM_ATOM_Triad` README | Applied (this PR); old repo README to point here |
 | 2026-12-17 | Dragon Engine lives in Phoenix as `dragon/`, with tests and CI. | `dragon/`, merge gate | Applied (this PR) |
 | 2026-12-16 | Einstein Engine execution policy: one writer, caller saves, stop on first failure with no rollback, an already-active Apex stage is a successful no-op in dispatch. | `tau/tau_runtime/einstein.py`, `tools/apex_engine.py`, tests | Applied (PR 159) |
 | 2026-12-15 | Success-axis sequence: Atomic Nucleus Apexed (CNO, atomic regime) → T-Tauri Gate (middle gate, no split) → Double CNO (nuclear regime) → Fission → Fusion → Metallicized Nucleus Apexed → THE SPLIT → nucleus resets to Elliptical. | Math docx §V; engine and TAU vocabulary | Open: in the docx; not yet in any Phoenix code or docs |
@@ -32,4 +33,3 @@ Started 17 December 2026 from the project's records of earlier decisions.
 | Is THE SPLIT after Metallicized Nucleus Apexed the Sister Split (§VIII) or the Homogeneous split (§VI)? | Math docx; Atum pages |
 | Dragon `SPLITS`: Galaxy at degree 61 and Vessel Wall at 71, or `run()`'s Vessel Wall at 61 and Seed at 71? | `dragon/` strict xfail test |
 | Canonical order and spelling: ATUM ATOM ADAM or Adam Atum Atom | Atum pages and code |
-| Where Atum lives: in Phoenix, or `ATUM_ATOM_Triad` archived | Atum release pipeline |
