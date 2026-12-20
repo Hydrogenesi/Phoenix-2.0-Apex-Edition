@@ -1,0 +1,10 @@
+[atlas]
+output_dir = "atlas"
+clean_runs = true
+verbose = false
+
+[release]
+bundle_dir = "release"
+include_pdf = true
+include_html = true
+include_codex = true

@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.pyc
+*.egg-info/
+build/
+dist/
+
+# Apex Atlas generated outputs (regenerate with `apex atlas-build` /
+# `python3 apex_atlas.py` from code/)
+code/atlas/
+code/runs_*/
+code/release/
+code/release_v*/
+code/apex_atlas.html
+code/apex_codex.png
+code/apex_codex_bundle.zip
+code/apex_law_report.md
+code/phase_diagram.png
+code/stability_band.png
+code/boundary_surface.png
+code/full_boundary_surface.json
