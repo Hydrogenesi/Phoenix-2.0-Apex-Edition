@@ -141,15 +141,17 @@ def test_trace_covers_the_loop():
     assert len(t) == 72 and t[0]["degree"] == 0 and t[-1]["degree"] == 71
 
 
-# ── recorded inconsistency (not fixed: the sealed file is the Conductor's) ──
+# ── split degrees (decided by the Conductor, 20 Dec 2026: follow run()) ────
 
-@pytest.mark.known_defect
-@pytest.mark.xfail(strict=True, reason="SPLITS degrees disagree with run()'s degree-to-radius map")
 def test_split_degrees_match_run():
-    """SPLITS puts THE GALAXY at degree 61 and VESSEL WALL at degree 71, but
-    run() puts R_max (the vessel wall) at degree 61 and returns to the seed at
-    degree 71. So run(61) reports VESSEL WALL and run(71) reports THE SEED.
-    Strict xfail: once the Conductor settles which is right and the file is
-    updated, this test passes and the marker must be removed."""
+    """Every split's degree in SPLITS lands on that split in run(). Decided
+    20 Dec 2026: run() is right, so the vessel wall is degree 61 and THE
+    GALAXY sits at degree 53, where run() reaches its radius (4.477e26 m)."""
     for split in d.SPLITS.values():
         assert d.run(split["deg"])["nearest_split"] == split["name"]
+
+
+def test_vessel_wall_at_61_and_seed_at_71():
+    assert d.SPLITS[4]["deg"] == 61
+    assert d.run(61)["nearest_split"] == "VESSEL WALL"
+    assert d.run(71)["nearest_split"] == "THE SEED"

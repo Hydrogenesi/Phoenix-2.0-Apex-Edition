@@ -34,10 +34,10 @@ SPLITS = {
     2: dict(name='THE STAR',     label='Split 2', R_m=1e9,      exp='3⁵⁵', deg=44,
             event='Double CNO · metallicization · fusion ignition',
             sigils='▱⟐⟒', phase='FORWARD · STAR · Inside-out seeding'),
-    3: dict(name='THE GALAXY',   label='Split 3', R_m=4.477e26, exp='3⁷⁵', deg=61,
+    3: dict(name='THE GALAXY',   label='Split 3', R_m=4.477e26, exp='3⁷⁵', deg=53,
             event='v=220 km/s flat · dark matter = split residue',
             sigils='▱⟐⟒', phase='FORWARD · GALAXY · Vortices · Stern flow'),
-    4: dict(name='VESSEL WALL',  label='Split 4', R_m=1e36,     exp='R_max', deg=71,
+    4: dict(name='VESSEL WALL',  label='Split 4', R_m=1e36,     exp='R_max', deg=61,
             event='T→0 · ratchet reverses · R_max → L₀ · loop closes',
             sigils='⟐⟒', phase='REVERSE · World → Seed · Dragon bites tail'),
 }

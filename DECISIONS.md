@@ -8,7 +8,10 @@ Started 17 December 2026 from the project's records of earlier decisions.
 
 | Date | Decision (Conductor) | Must land in | Status |
 | --- | --- | --- | --- |
-| 2026-12-17 | Dragon Engine lives in Phoenix as `dragon/`, with tests and CI. | `dragon/`, merge gate | Applied (this PR) |
+| 2026-12-20 | Dragon split degrees follow `run()`: Vessel Wall at degree 61, the seed again at 71. `SPLITS` moves Vessel Wall to 61 and The Galaxy to 53 (where `run()` reaches 4.477e26 m). | `dragon/dragon_engine/ha_8_1_dragon.py`, `dragon/tests` | Applied (this PR) |
+| 2026-12-20 | Adam Atum Atom folds into Phoenix; `ATUM_ATOM_Triad` points here. | Phoenix, `ATUM_ATOM_Triad` README | Open: move PR in progress |
+| 2026-12-20 | Cold Fold engine release tag `cold-fold-v7.1.0` on commit 9ae0c89. | GitHub tag | Applied (pushed 20 Dec) |
+| 2026-12-17 | Dragon Engine lives in Phoenix as `dragon/`, with tests and CI. | `dragon/`, merge gate | Applied (PR 162) |
 | 2026-12-16 | Einstein Engine execution policy: one writer, caller saves, stop on first failure with no rollback, an already-active Apex stage is a successful no-op in dispatch. | `tau/tau_runtime/einstein.py`, `tools/apex_engine.py`, tests | Applied (PR 159) |
 | 2026-12-15 | Success-axis sequence: Atomic Nucleus Apexed (CNO, atomic regime) → T-Tauri Gate (middle gate, no split) → Double CNO (nuclear regime) → Fission → Fusion → Metallicized Nucleus Apexed → THE SPLIT → nucleus resets to Elliptical. | Math docx §V; engine and TAU vocabulary | Open: in the docx; not yet in any Phoenix code or docs |
 | 2026-12-14 | There is no Full Fold. Cold Fold = arrested division = infinity's arrest, one event. | Math docx; engine docs; books | Open: docx done; repo has no "Full Fold" text, needs a check of the books |
@@ -30,6 +33,4 @@ Started 17 December 2026 from the project's records of earlier decisions.
 | --- | --- |
 | Which TAU commands each Einstein operator calls, including CROWN | OPEN_ISSUES #2, #3; OpenAPI endpoints (#8) |
 | Is THE SPLIT after Metallicized Nucleus Apexed the Sister Split (§VIII) or the Homogeneous split (§VI)? | Math docx; Atum pages |
-| Dragon `SPLITS`: Galaxy at degree 61 and Vessel Wall at 71, or `run()`'s Vessel Wall at 61 and Seed at 71? | `dragon/` strict xfail test |
 | Canonical order and spelling: ATUM ATOM ADAM or Adam Atum Atom | Atum pages and code |
-| Where Atum lives: in Phoenix, or `ATUM_ATOM_Triad` archived | Atum release pipeline |
