@@ -11,7 +11,8 @@
     "tau",
     "cold-fold-engine",
     "cold-fold-release",
-    "dragon"
+    "dragon",
+    "atum"
   ],
   "artifacts": {
     "run_root": "reports/runs",

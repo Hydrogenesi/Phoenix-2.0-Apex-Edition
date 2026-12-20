@@ -8,8 +8,8 @@ Started 17 December 2026 from the project's records of earlier decisions.
 
 | Date | Decision (Conductor) | Must land in | Status |
 | --- | --- | --- | --- |
-| 2026-12-20 | Dragon split degrees follow `run()`: Vessel Wall at degree 61, the seed again at 71. `SPLITS` moves Vessel Wall to 61 and The Galaxy to 53 (where `run()` reaches 4.477e26 m). | `dragon/dragon_engine/ha_8_1_dragon.py`, `dragon/tests` | Applied (this PR) |
-| 2026-12-20 | Adam Atum Atom folds into Phoenix; `ATUM_ATOM_Triad` points here. | Phoenix, `ATUM_ATOM_Triad` README | Open: move PR in progress |
+| 2026-12-20 | Dragon split degrees follow `run()`: Vessel Wall at degree 61, the seed again at 71. `SPLITS` moves Vessel Wall to 61 and The Galaxy to 53 (where `run()` reaches 4.477e26 m). | `dragon/dragon_engine/ha_8_1_dragon.py`, `dragon/tests` | Applied (PR 165) |
+| 2026-12-20 | Adam Atum Atom folds into Phoenix as `atum/`, with history; `ATUM_ATOM_Triad` points here. | `atum/`, merge gate, `ATUM_ATOM_Triad` README | Applied (this PR); old repo README: ATUM_ATOM_Triad PR 4 |
 | 2026-12-20 | Cold Fold engine release tag `cold-fold-v7.1.0` on commit 9ae0c89. | GitHub tag | Applied (pushed 20 Dec) |
 | 2026-12-17 | Dragon Engine lives in Phoenix as `dragon/`, with tests and CI. | `dragon/`, merge gate | Applied (PR 162) |
 | 2026-12-16 | Einstein Engine execution policy: one writer, caller saves, stop on first failure with no rollback, an already-active Apex stage is a successful no-op in dispatch. | `tau/tau_runtime/einstein.py`, `tools/apex_engine.py`, tests | Applied (PR 159) |

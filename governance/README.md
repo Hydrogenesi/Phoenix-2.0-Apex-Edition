@@ -46,7 +46,7 @@ the only exceptions are the manifest, its bundle and `merge_gate_result.json`.
   `validation_summary.json` is the `tau_runtime` figure until the root and `cold-fold-engine` suites have a
   measured baseline of their own (they report coverage without a floor for now). The setuptools license
   deprecation lines printed while packages install are not counted as warnings.
-- **Required checks:** `tests`, `tau`, `cold-fold-engine`, `cold-fold-release`, `dragon`.
+- **Required checks:** `tests`, `tau`, `cold-fold-engine`, `cold-fold-release`, `dragon`, `atum`.
 
 ## Not yet in place
 
