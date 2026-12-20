@@ -1,0 +1,226 @@
+# Builds the Docker images and checks that the container actually works:
+# Dockerfile lint, build, imports, pip check, startup and /health, pytest inside the
+# test image, non-root user, vulnerability scan, SBOM, and an evidence artifact.
+#
+# Third-party actions are pinned to commit SHAs (tag in the comment).
+
+name: docker-validation
+
+on:
+  pull_request:
+    branches: [main, develop]
+  push:
+    branches: [main, develop]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docker-validation-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  docker-validation:
+    name: docker-validation
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      IMAGE: cold-fold-engine:ci
+      TEST_IMAGE: cold-fold-engine:ci-test
+      EVIDENCE: docker-evidence
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Create evidence folder
+        run: mkdir -p "$EVIDENCE"
+
+      # Stage 1: Dockerfile validation
+      - name: Lint Dockerfile
+        id: lint
+        uses: hadolint/hadolint-action@06be81baf89a55ffd0e24b8f04a4185738dd3387 # v3.5.0
+        with:
+          dockerfile: Dockerfile
+          failure-threshold: error
+          output-file: docker-evidence/hadolint.txt
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      # Stages 2-3: dependency install (builder stage) and image build
+      - name: Build runtime image (load locally, no push)
+        id: build
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          target: runtime
+          load: true
+          push: false
+          tags: ${{ env.IMAGE }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Build test image
+        id: build_test
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          target: test
+          load: true
+          push: false
+          tags: ${{ env.TEST_IMAGE }}
+          cache-from: type=gha
+
+      # Stage 4: Python and module imports inside the image
+      - name: Verify Python and imports
+        id: imports
+        run: |
+          docker run --rm "$IMAGE" python --version | tee "$EVIDENCE/python-version.txt"
+          docker run --rm "$IMAGE" python -c \
+            "import server, Einstein, cold_fold, cold_fold_signatures; print('imports ok')" \
+            | tee "$EVIDENCE/imports.txt"
+
+      - name: Verify installed dependencies
+        id: deps
+        run: |
+          docker run --rm "$IMAGE" python -m pip freeze > "$EVIDENCE/pip-freeze.txt"
+          docker run --rm "$IMAGE" python -m pip check | tee "$EVIDENCE/pip-check.txt"
+
+      # Stage 5: container startup, using the image's own CMD (python server.py)
+      - name: Start container and check /health
+        id: startup
+        run: |
+          docker run -d --name cf-engine -p 5000:5000 "$IMAGE"
+          for i in $(seq 1 30); do
+            if curl -fsS http://localhost:5000/health > "$EVIDENCE/health.json" 2>/dev/null; then
+              echo "healthy after ${i}s"; cat "$EVIDENCE/health.json"; exit 0
+            fi
+            sleep 1
+          done
+          echo "::error::/health did not answer within 30s"
+          exit 1
+
+      - name: Save startup log and stop container
+        if: always()
+        run: |
+          docker logs cf-engine > "$EVIDENCE/container-startup.log" 2>&1 || true
+          docker rm -f cf-engine || true
+
+      # Stage 6: the repo's pytest suite, run inside the test image (runtime image +
+      # requirements-test.lock), as the non-root app user. The JUnit file is copied out
+      # of the stopped container, so no host folder has to be writable by that user.
+      - name: Run pytest inside the test image
+        id: pytest
+        run: |
+          mkdir -p "$EVIDENCE/pytest"
+          set +e
+          docker run --name cf-pytest "$TEST_IMAGE" \
+            python -m pytest -q -rs -p no:cacheprovider --junitxml=/tmp/pytest.xml
+          status=$?
+          set -e
+          docker cp cf-pytest:/tmp/pytest.xml "$EVIDENCE/pytest/pytest.xml" || true
+          docker rm cf-pytest > /dev/null
+          exit "$status"
+
+      # comprehensive_test_suite.py is a timing script (17 components x 3 passes). It always
+      # exits 0, so it is recorded as evidence here and does not gate the job.
+      - name: Record comprehensive_test_suite.py output (not gating)
+        if: always() && steps.build.outcome == 'success'
+        run: docker run --rm "$IMAGE" python comprehensive_test_suite.py > "$EVIDENCE/comprehensive_test_suite.txt" 2>&1 || true
+
+      - name: Check runtime user is not root
+        id: user
+        if: always() && steps.build.outcome == 'success'
+        run: |
+          uid=$(docker run --rm "$IMAGE" id -u)
+          echo "runtime uid: $uid" | tee "$EVIDENCE/runtime-user.txt"
+          if [ "$uid" = "0" ]; then echo "::error::image runs as root"; exit 1; fi
+
+      # Stage 9: vulnerability scan. Fails on fixable CRITICAL findings.
+      # Approved exceptions go in a .trivyignore file at the repo root.
+      - name: Scan image for vulnerabilities
+        id: scan
+        if: always() && steps.build.outcome == 'success'
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: image
+          image-ref: ${{ env.IMAGE }}
+          severity: CRITICAL
+          ignore-unfixed: true
+          format: json
+          output: docker-evidence/security-report.json
+          exit-code: "1"
+
+      - name: Generate SBOM (CycloneDX)
+        if: always() && steps.build.outcome == 'success'
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: image
+          image-ref: ${{ env.IMAGE }}
+          format: cyclonedx
+          output: docker-evidence/sbom.cdx.json
+          exit-code: "0"
+          skip-setup-trivy: true
+
+      # Stages 10-11: image identity and run summary
+      - name: Write image metadata and validation summary
+        if: always()
+        env:
+          IMAGE_ID: ${{ steps.build.outputs.imageid }}
+          BUILD_METADATA: ${{ steps.build.outputs.metadata }}
+          COMMIT_SHA: ${{ github.sha }}
+          RUN_ID: ${{ github.run_id }}
+          RUN_ATTEMPT: ${{ github.run_attempt }}
+          OUTCOMES: >-
+            {"lint": "${{ steps.lint.outcome }}",
+             "build": "${{ steps.build.outcome }}",
+             "imports": "${{ steps.imports.outcome }}",
+             "deps": "${{ steps.deps.outcome }}",
+             "startup": "${{ steps.startup.outcome }}",
+             "build_test": "${{ steps.build_test.outcome }}",
+             "pytest": "${{ steps.pytest.outcome }}",
+             "user": "${{ steps.user.outcome }}",
+             "scan": "${{ steps.scan.outcome }}"}
+        run: |
+          python3 - <<'PY'
+          import json, os, subprocess
+          ev = os.environ["EVIDENCE"]
+          try:
+              base = json.loads(subprocess.run(
+                  ["docker", "image", "inspect", os.environ["IMAGE"], "--format", "{{json .}}"],
+                  capture_output=True, text=True, check=True).stdout)
+          except Exception:
+              base = {}
+          meta = {
+              "image": os.environ["IMAGE"],
+              "image_id": os.environ.get("IMAGE_ID") or base.get("Id"),
+              "base_layers": base.get("RootFS", {}).get("Layers", []),
+              "user": base.get("Config", {}).get("User") or "root (unset)",
+              "commit_sha": os.environ["COMMIT_SHA"],
+              "run_id": os.environ["RUN_ID"],
+              "run_attempt": os.environ["RUN_ATTEMPT"],
+              "buildx_metadata": json.loads(os.environ.get("BUILD_METADATA") or "{}"),
+          }
+          with open(f"{ev}/image-metadata.json", "w") as f:
+              json.dump(meta, f, indent=2)
+          outcomes = json.loads(os.environ["OUTCOMES"])
+          gating = ["lint", "build", "imports", "deps", "startup", "build_test", "pytest", "user", "scan"]
+          summary = {
+              "commit_sha": os.environ["COMMIT_SHA"],
+              "steps": outcomes,
+              "passed": all(outcomes.get(k) == "success" for k in gating),
+          }
+          with open(f"{ev}/validation-summary.json", "w") as f:
+              json.dump(summary, f, indent=2)
+          print(json.dumps(summary, indent=2))
+          PY
+
+      - name: Upload Docker evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: docker-evidence-${{ github.run_id }}-${{ github.run_attempt }}
+          path: docker-evidence/
+          if-no-files-found: error
+          retention-days: 90

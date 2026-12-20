@@ -18,6 +18,44 @@
   - Redis service for integration tests
   - Codecov integration
 
+### 2b. Docker Validation (`docker-validation.yml`)
+- **Trigger:** Push to `main`/`develop`, PRs, manual run
+- **Needs no secrets.** Builds locally with `load: true` and pushes nothing.
+- **Checks (each fails the job):**
+  - Dockerfile lint (hadolint, errors only)
+  - Runtime image build (`--target runtime`) and test image build (`--target test`)
+  - Python version and imports (`server`, `Einstein`, `cold_fold`, `cold_fold_signatures`)
+  - `pip check`
+  - Container starts with its own CMD and `/health` answers within 30 s
+  - pytest inside the test image, as the non-root `app` user
+  - Runtime user is not root
+  - Trivy: no fixable CRITICAL vulnerabilities (approved exceptions go in `.trivyignore`)
+- **Recorded, not gating:** `comprehensive_test_suite.py` output (it always exits 0)
+- **Evidence artifact:** `docker-evidence-<run>-<attempt>` (pytest.xml, pip freeze/check,
+  health.json, startup log, security-report.json, sbom.cdx.json, image-metadata.json,
+  validation-summary.json), kept 90 days
+- Actions are pinned to commit SHAs.
+
+Run the same images locally:
+
+```bash
+docker build --target runtime -t cold-fold-engine .
+docker build --target test -t cold-fold-engine:test .
+docker run --rm cold-fold-engine:test
+docker run --rm -p 5000:5000 cold-fold-engine
+```
+
+The images install `requirements.lock` and `requirements-test.lock`, which pin every
+package with hashes. After changing `requirements.txt`, `requirements-test.txt` or
+`requirements-governance.txt`, regenerate both with pip-tools on Python 3.12:
+
+```bash
+pip-compile --generate-hashes --allow-unsafe --strip-extras --no-emit-index-url \
+  --output-file requirements.lock requirements.txt
+pip-compile --generate-hashes --allow-unsafe --strip-extras --no-emit-index-url \
+  --output-file requirements-test.lock requirements.txt requirements-test.txt requirements-governance.txt
+```
+
 ### 3. Deploy (`deploy.yml`)
 - **Trigger:** Successful build + manual workflow_dispatch
 - **Actions:**

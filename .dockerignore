@@ -19,3 +19,10 @@ README.md
 OneDrive/
 .DS_Store
 Thumbs.db
+.github/
+.pytest_cache/
+.coverage
+coverage.xml
+**/.history/
+*.vsix
+docker-evidence/
