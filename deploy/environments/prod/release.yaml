@@ -1,0 +1,16 @@
+# Release manifest: prod
+#
+# Pins the exact image that may run in prod. Written by automation, not by hand:
+#   dev      - by CI after a successful build of main
+#   staging  - by a promotion pull request copying dev's entry
+#   prod     - by a promotion pull request copying staging's entry
+#
+# Images are pinned by digest only (sha256:<64 hex>). An empty digest means
+# nothing is approved for prod yet, and rendering the chart fails on purpose.
+release:
+  environment: prod
+  sourceCommit: ""          # 40-character git commit the image was built from
+  images:
+    coldfold-engine:
+      repository: ghcr.io/hydrogenesi/coldfold-engine
+      digest: ""

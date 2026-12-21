@@ -1,0 +1,87 @@
+# Default values for coldfold-engine.
+# Each environment overrides these in deploy/environments/<env>/values.yaml,
+# and pins the image in deploy/environments/<env>/release.yaml.
+
+image:
+  # Key under release.images in release.yaml. Also the GHCR package name.
+  name: coldfold-engine
+  # Used only if release.yaml does not give a repository. Lowercase (GHCR requires it).
+  repository: ghcr.io/hydrogenesi/coldfold-engine
+  # Fallback when release.yaml has no digest. Leave empty: an unpinned image
+  # should not deploy. Allowed only where requireDigest is false (dev).
+  tag: ""
+  # true  = refuse to render without a digest from release.yaml (staging, prod).
+  requireDigest: false
+  pullPolicy: IfNotPresent
+
+imagePullSecrets: []
+
+# Filled from deploy/environments/<env>/release.yaml (pass it with -f).
+# Empty digest = nothing approved for this environment yet: rendering fails on purpose.
+release:
+  environment: ""
+  sourceCommit: ""
+  images: {}
+
+# ---- schedule ---------------------------------------------------------------
+schedule: "0 6 * * *"
+# IANA zone for the schedule (Kubernetes 1.27+). Empty = the cluster's zone (usually UTC).
+timeZone: ""
+suspend: false
+concurrencyPolicy: Forbid
+startingDeadlineSeconds: 300
+successfulJobsHistoryLimit: 3
+failedJobsHistoryLimit: 3
+
+# ---- job --------------------------------------------------------------------
+backoffLimit: 1
+# Hard time limit per run, in seconds. null = no limit.
+activeDeadlineSeconds: 3600
+# Delete finished Jobs after this many seconds. null = keep them (history limits apply).
+ttlSecondsAfterFinished: null
+
+# Container entrypoint. Matches `python runner.py organism --out <dir>` in
+# cold-fold-engine/runner.py. Adjust if the image's working directory differs.
+command: ["python", "runner.py"]
+args: ["organism", "--out", "/runs"]
+workingDir: /app
+env: []
+
+# Where run output goes. emptyDir = discarded with the pod.
+# Set existingClaim to keep results on a PersistentVolumeClaim.
+output:
+  mountPath: /runs
+  existingClaim: ""
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    memory: 512Mi
+
+serviceAccount:
+  create: true
+  name: ""
+  annotations: {}
+
+podAnnotations: {}
+podLabels: {}
+
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 10001
+  runAsGroup: 10001
+  fsGroup: 10001
+  seccompProfile:
+    type: RuntimeDefault
+
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop: ["ALL"]
+
+nodeSelector: {}
+tolerations: []
+affinity: {}

@@ -1,0 +1,17 @@
+apiVersion: v2
+name: coldfold-engine
+description: Cold Fold plate-pipeline engine, run on a schedule as a Kubernetes CronJob.
+type: application
+# Chart version: bump on any change to this chart.
+version: 0.1.0
+# Engine version the chart was written for (cold-fold-engine/pyproject.toml).
+appVersion: "7.1.0"
+home: https://github.com/Hydrogenesi/Phoenix-2.0-Apex-Edition
+sources:
+  - https://github.com/Hydrogenesi/Phoenix-2.0-Apex-Edition/tree/main/cold-fold-engine
+maintainers:
+  - name: James Paul Stanley Jr.
+keywords:
+  - cold-fold
+  - batch
+  - cronjob

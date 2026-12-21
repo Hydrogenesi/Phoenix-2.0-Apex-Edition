@@ -1,0 +1,10 @@
+coldfold-engine {{ .Chart.AppVersion }} installed as CronJob {{ include "coldfold-engine.fullname" . }}
+Environment: {{ .Values.release.environment | default "unset" }}
+Image:       {{ include "coldfold-engine.image" . }}
+Schedule:    {{ .Values.schedule }}{{ with .Values.timeZone }} ({{ . }}){{ end }}{{ if .Values.suspend }} - SUSPENDED{{ end }}
+
+Run once now:
+  kubectl -n {{ .Release.Namespace }} create job --from=cronjob/{{ include "coldfold-engine.fullname" . }} {{ include "coldfold-engine.fullname" . | trunc 40 | trimSuffix "-" }}-manual
+
+Watch runs:
+  kubectl -n {{ .Release.Namespace }} get jobs -l app.kubernetes.io/instance={{ .Release.Name }}

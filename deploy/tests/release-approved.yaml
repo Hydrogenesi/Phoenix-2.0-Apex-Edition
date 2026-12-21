@@ -1,0 +1,9 @@
+# TEST ONLY: a release manifest with an approved (dummy) digest, used by
+# check-charts.ps1 to lint and render the chart as if an image were promoted.
+# The digest is a placeholder value and points to no real image.
+release:
+  sourceCommit: "0000000000000000000000000000000000000000"
+  images:
+    coldfold-engine:
+      repository: ghcr.io/hydrogenesi/coldfold-engine
+      digest: "sha256:0000000000000000000000000000000000000000000000000000000000000000"

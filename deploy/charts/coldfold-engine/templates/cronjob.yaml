@@ -1,0 +1,111 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: {{ include "coldfold-engine.fullname" . }}
+  labels:
+    {{- include "coldfold-engine.labels" . | nindent 4 }}
+  annotations:
+    {{- with .Values.release.sourceCommit }}
+    hydrogenesi.github.io/source-commit: {{ . | quote }}
+    {{- end }}
+    hydrogenesi.github.io/image: {{ include "coldfold-engine.image" . | quote }}
+spec:
+  schedule: {{ .Values.schedule | quote }}
+  {{- with .Values.timeZone }}
+  timeZone: {{ . | quote }}
+  {{- end }}
+  suspend: {{ .Values.suspend }}
+  concurrencyPolicy: {{ .Values.concurrencyPolicy }}
+  {{- if not (kindIs "invalid" .Values.startingDeadlineSeconds) }}
+  startingDeadlineSeconds: {{ .Values.startingDeadlineSeconds }}
+  {{- end }}
+  successfulJobsHistoryLimit: {{ .Values.successfulJobsHistoryLimit }}
+  failedJobsHistoryLimit: {{ .Values.failedJobsHistoryLimit }}
+  jobTemplate:
+    metadata:
+      labels:
+        {{- include "coldfold-engine.labels" . | nindent 8 }}
+    spec:
+      backoffLimit: {{ .Values.backoffLimit }}
+      {{- if not (kindIs "invalid" .Values.activeDeadlineSeconds) }}
+      activeDeadlineSeconds: {{ .Values.activeDeadlineSeconds }}
+      {{- end }}
+      {{- /* 0 is a valid TTL (delete immediately), so test for null, not falsiness. */}}
+      {{- if not (kindIs "invalid" .Values.ttlSecondsAfterFinished) }}
+      ttlSecondsAfterFinished: {{ .Values.ttlSecondsAfterFinished }}
+      {{- end }}
+      template:
+        metadata:
+          labels:
+            {{- include "coldfold-engine.selectorLabels" . | nindent 12 }}
+            {{- with .Values.podLabels }}
+            {{- toYaml . | nindent 12 }}
+            {{- end }}
+          {{- with .Values.podAnnotations }}
+          annotations:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+        spec:
+          restartPolicy: Never
+          serviceAccountName: {{ include "coldfold-engine.serviceAccountName" . }}
+          automountServiceAccountToken: false
+          {{- with .Values.imagePullSecrets }}
+          imagePullSecrets:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          securityContext:
+            {{- toYaml .Values.podSecurityContext | nindent 12 }}
+          containers:
+            - name: engine
+              image: {{ include "coldfold-engine.image" . | quote }}
+              imagePullPolicy: {{ .Values.image.pullPolicy }}
+              {{- with .Values.command }}
+              command:
+                {{- toYaml . | nindent 16 }}
+              {{- end }}
+              {{- with .Values.args }}
+              args:
+                {{- toYaml . | nindent 16 }}
+              {{- end }}
+              {{- with .Values.workingDir }}
+              workingDir: {{ . | quote }}
+              {{- end }}
+              env:
+                - name: COLDFOLD_ENVIRONMENT
+                  value: {{ .Values.release.environment | default "unset" | quote }}
+                - name: COLDFOLD_SOURCE_COMMIT
+                  value: {{ .Values.release.sourceCommit | default "" | quote }}
+                {{- with .Values.env }}
+                {{- toYaml . | nindent 16 }}
+                {{- end }}
+              securityContext:
+                {{- toYaml .Values.securityContext | nindent 16 }}
+              resources:
+                {{- toYaml .Values.resources | nindent 16 }}
+              volumeMounts:
+                - name: output
+                  mountPath: {{ .Values.output.mountPath }}
+                - name: tmp
+                  mountPath: /tmp
+          volumes:
+            - name: output
+              {{- if .Values.output.existingClaim }}
+              persistentVolumeClaim:
+                claimName: {{ .Values.output.existingClaim }}
+              {{- else }}
+              emptyDir: {}
+              {{- end }}
+            - name: tmp
+              emptyDir: {}
+          {{- with .Values.nodeSelector }}
+          nodeSelector:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          {{- with .Values.tolerations }}
+          tolerations:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          {{- with .Values.affinity }}
+          affinity:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}

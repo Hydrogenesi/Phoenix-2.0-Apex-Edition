@@ -1,0 +1,8 @@
+# staging: daily, digest required (promoted from dev).
+image:
+  requireDigest: true
+  tag: ""
+schedule: "0 5 * * *"
+timeZone: "America/Los_Angeles"
+suspend: false
+ttlSecondsAfterFinished: 259200  # 3 days
