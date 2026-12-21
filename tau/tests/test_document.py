@@ -77,6 +77,7 @@ def test_interface_contract():
     assert c["version"] == "0.1.0"
     i = c["interfaces"]
     assert list(i) == ["recon", "maker", "executor"]
+    assert i["recon"]["operator"] == "Dragonfly"  # Conductor, 2026-12-20
     # each stage's output feeds the next stage's input
     assert "mapped_state" in i["recon"]["output"] and i["maker"]["input"] == ["mapped_state"]
     assert "executable_state" in i["maker"]["output"] and i["executor"]["input"] == ["executable_state"]

@@ -8,6 +8,7 @@ Started 17 December 2026 from the project's records of earlier decisions.
 
 | Date | Decision (Conductor) | Must land in | Status |
 | --- | --- | --- | --- |
+| 2026-12-20 | Dragonfly is RECON: the recon stage of the TAU Interface Contract (geometry + metadata → mapped_state). In the Conductor's Aug 2026 notes Dragonfly is the middle of the Dragon / Dragonfly / Onyx# operator triad. | `tau/contracts/tau-interface.yaml`, tau tests | Applied (this PR); Dragon and Onyx# stage roles not decided |
 | 2026-12-20 | Group into Phoenix: cold-fold-framework (as `cold-fold-framework/`, with history), the Einstein_Engine and einstein-engine stubs (pointer + archive), and the Dragon repo's code (after committing its local work to a branch). | `cold-fold-framework/`, merge gate, old repos' READMEs | cold-fold-framework: Applied (this PR); Einstein stubs and Dragon: Open |
 | 2026-12-20 | `cold-fold-v7.1.0` frozen: tag ruleset blocks moving or deleting `cold-fold-v*` tags; GitHub release published with wheel, sdist and JOSS draft PDF. | GitHub ruleset, release | Applied |
 | 2026-12-20 | Dragon split degrees follow `run()`: Vessel Wall at degree 61, the seed again at 71. `SPLITS` moves Vessel Wall to 61 and The Galaxy to 53 (where `run()` reaches 4.477e26 m). | `dragon/dragon_engine/ha_8_1_dragon.py`, `dragon/tests` | Applied (PR 165) |
@@ -33,6 +34,7 @@ Started 17 December 2026 from the project's records of earlier decisions.
 
 | Question | Blocks |
 | --- | --- |
+| Do Dragon and Onyx# map to maker and executor in the TAU Interface Contract? | `tau/contracts/tau-interface.yaml` |
 | Which TAU commands each Einstein operator calls, including CROWN | OPEN_ISSUES #2, #3; OpenAPI endpoints (#8) |
 | Is THE SPLIT after Metallicized Nucleus Apexed the Sister Split (§VIII) or the Homogeneous split (§VI)? | Math docx; Atum pages |
 | Canonical order and spelling: ATUM ATOM ADAM or Adam Atum Atom | Atum pages and code |
