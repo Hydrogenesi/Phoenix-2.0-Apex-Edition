@@ -8,6 +8,7 @@ Started 17 December 2026 from the project's records of earlier decisions.
 
 | Date | Decision (Conductor) | Must land in | Status |
 | --- | --- | --- | --- |
+| 2026-12-20 | AMC's name is "Apex Master Class" (Conductor's words; the earlier "Apexed Master Class" quote and the Dec 18 package file names keep their original spelling). | DECISIONS.md, future `amc/` docs | Recorded (this PR) |
 | 2026-12-20 | AMC binds "a 3 finger waltz of All" (Conductor's words), linking AMC to the existing `ThreeFingerWaltz/` (three fingers, three columns, three beats). Which three AMC binds in the code is not yet defined. | `amc/` (when added), `ThreeFingerWaltz/` | Recorded (this PR) |
 | 2026-12-20 | "(AMC) Apexed Master Class is the knot that will bind" (Conductor's words). What AMC binds, and where it sits in TAU, the operator triad and the plates, is not yet defined. | Theory docs; later code | Recorded (this PR); definition open |
 | 2026-12-20 | Dragonfly is RECON: the recon stage of the TAU Interface Contract (geometry + metadata → mapped_state). In the Conductor's Aug 2026 notes Dragonfly is the middle of the Dragon / Dragonfly / Onyx# operator triad. | `tau/contracts/tau-interface.yaml`, tau tests | Applied (this PR); Dragon and Onyx# stage roles not decided |
