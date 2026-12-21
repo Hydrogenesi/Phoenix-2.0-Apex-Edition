@@ -55,7 +55,7 @@ cosign in CI, writing `status_checks.json` from job results, and dashboards. Unt
 signing step exists, every real run is BLOCKED on `provenance.signature_present`, and
 the gate blocks nothing on GitHub until a ruleset marks it as a required status check.
 
-The `merge-gate` workflow (`.github/workflows/merge-gate.yml`) runs the four required suites on every pull
-request and ends in one job named `merge-gate`, which passes only if all four passed. That job is the one
+The `merge-gate` workflow (`.github/workflows/merge-gate.yml`) runs the seven required suites on every pull
+request and ends in one job named `merge-gate`, which passes only if all seven passed. That job is the one
 status check to mark as required. It does not run the evaluator yet, because every real run is BLOCKED until
 signing exists; the evaluator step is added to that job in phases 4–5.
