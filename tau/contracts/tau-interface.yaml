@@ -4,6 +4,8 @@ version: 0.1.0
 interfaces:
 
   recon:
+    # Conductor, 2026-12-20: "dragonfly is RECON".
+    operator: Dragonfly
     input:
       - geometry
       - metadata
