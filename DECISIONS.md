@@ -8,6 +8,7 @@ Started 17 December 2026 from the project's records of earlier decisions.
 
 | Date | Decision (Conductor) | Must land in | Status |
 | --- | --- | --- | --- |
+| 2026-12-20 | "(AMC) Apexed Master Class is the knot that will bind" (Conductor's words). What AMC binds, and where it sits in TAU, the operator triad and the plates, is not yet defined. | Theory docs; later code | Recorded (this PR); definition open |
 | 2026-12-20 | Dragonfly is RECON: the recon stage of the TAU Interface Contract (geometry + metadata → mapped_state). In the Conductor's Aug 2026 notes Dragonfly is the middle of the Dragon / Dragonfly / Onyx# operator triad. | `tau/contracts/tau-interface.yaml`, tau tests | Applied (this PR); Dragon and Onyx# stage roles not decided |
 | 2026-12-20 | Group into Phoenix: cold-fold-framework (as `cold-fold-framework/`, with history), the Einstein_Engine and einstein-engine stubs (pointer + archive), and the Dragon repo's code (after committing its local work to a branch). | `cold-fold-framework/`, merge gate, old repos' READMEs | cold-fold-framework: Applied (this PR); Einstein stubs and Dragon: Open |
 | 2026-12-20 | `cold-fold-v7.1.0` frozen: tag ruleset blocks moving or deleting `cold-fold-v*` tags; GitHub release published with wheel, sdist and JOSS draft PDF. | GitHub ruleset, release | Applied |
@@ -34,6 +35,7 @@ Started 17 December 2026 from the project's records of earlier decisions.
 
 | Question | Blocks |
 | --- | --- |
+| AMC (Apexed Master Class): what does the knot bind, and where does it live (TAU layer, operator, plate)? | Any AMC code or schema |
 | Do Dragon and Onyx# map to maker and executor in the TAU Interface Contract? | `tau/contracts/tau-interface.yaml` |
 | Which TAU commands each Einstein operator calls, including CROWN | OPEN_ISSUES #2, #3; OpenAPI endpoints (#8) |
 | Is THE SPLIT after Metallicized Nucleus Apexed the Sister Split (§VIII) or the Homogeneous split (§VI)? | Math docx; Atum pages |
