@@ -8,6 +8,8 @@ Started 17 December 2026 from the project's records of earlier decisions.
 
 | Date | Decision (Conductor) | Must land in | Status |
 | --- | --- | --- | --- |
+| 2026-12-20 | Group into Phoenix: cold-fold-framework (as `cold-fold-framework/`, with history), the Einstein_Engine and einstein-engine stubs (pointer + archive), and the Dragon repo's code (after committing its local work to a branch). | `cold-fold-framework/`, merge gate, old repos' READMEs | cold-fold-framework: Applied (this PR); Einstein stubs and Dragon: Open |
+| 2026-12-20 | `cold-fold-v7.1.0` frozen: tag ruleset blocks moving or deleting `cold-fold-v*` tags; GitHub release published with wheel, sdist and JOSS draft PDF. | GitHub ruleset, release | Applied |
 | 2026-12-20 | Dragon split degrees follow `run()`: Vessel Wall at degree 61, the seed again at 71. `SPLITS` moves Vessel Wall to 61 and The Galaxy to 53 (where `run()` reaches 4.477e26 m). | `dragon/dragon_engine/ha_8_1_dragon.py`, `dragon/tests` | Applied (PR 165) |
 | 2026-12-20 | Adam Atum Atom folds into Phoenix as `atum/`, with history; `ATUM_ATOM_Triad` points here. | `atum/`, merge gate, `ATUM_ATOM_Triad` README | Applied (this PR); old repo README: ATUM_ATOM_Triad PR 4 |
 | 2026-12-20 | Cold Fold engine release tag `cold-fold-v7.1.0` on commit 9ae0c89. | GitHub tag | Applied (pushed 20 Dec) |

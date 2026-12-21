@@ -12,7 +12,8 @@
     "cold-fold-engine",
     "cold-fold-release",
     "dragon",
-    "atum"
+    "atum",
+    "cold-fold-framework"
   ],
   "artifacts": {
     "run_root": "reports/runs",

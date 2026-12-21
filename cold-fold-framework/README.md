@@ -1,5 +1,5 @@
-<!-- cold-fold-pointer -->
-> **Part of the Cold Fold framework.** The current home of the Cold Fold framework and its engine is **[Phoenix-2.0-Apex-Edition](https://github.com/Hydrogenesi/Phoenix-2.0-Apex-Edition)**. This repository is kept as related work by James Paul Stanley Jr. ([ORCID 0000-0003-1898-6907](https://orcid.org/0000-0003-1898-6907)).
+<!-- cold-fold-framework-in-phoenix -->
+> **This folder is the Cold Fold Framework, moved into Phoenix on 20 Dec 2026** with its full history (from `Hydrogenesi/cold-fold-framework`). Tests: `cd cold-fold-framework && pip install -r requirements.txt -r requirements-test.txt -r requirements-governance.txt && python -m pytest -q`. CI: `.github/workflows/cold-fold-framework.yml`, part of the merge gate. The Dragon engine copies that used to sit here are replaced by Phoenix's `dragon/` package.
 
 # Cold Fold Framework
 
