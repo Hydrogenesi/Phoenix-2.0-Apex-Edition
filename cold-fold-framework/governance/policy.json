@@ -1,0 +1,14 @@
+{
+  "contract_version": "1.0",
+  "required_checks": [
+    "governance-validation",
+    "signature-tests"
+  ],
+  "artifacts": [
+    "run_manifest.json",
+    "status_checks.json",
+    "validation_report.json",
+    "attestation.json"
+  ],
+  "artifact_retention_days": 90
+}

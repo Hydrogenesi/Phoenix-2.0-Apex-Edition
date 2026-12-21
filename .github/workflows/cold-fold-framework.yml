@@ -1,0 +1,34 @@
+name: cold-fold-framework
+on:
+  push:
+    paths: [cold-fold-framework/**, .github/workflows/cold-fold-framework.yml]
+  # Pull requests run this through merge-gate.yml, which calls it.
+  workflow_call:
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: cold-fold-framework
+    services:
+      redis:
+        image: redis:7-alpine
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+        ports:
+          - 6379:6379
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803  # v6.1.0
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1  # v6.3.0
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt -r requirements-test.txt -r requirements-governance.txt
+      - run: python -m pytest -q
+        env:
+          REDIS_HOST: localhost
