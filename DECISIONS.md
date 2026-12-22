@@ -8,6 +8,7 @@ Started 17 December 2026 from the project's records of earlier decisions.
 
 | Date | Decision (Conductor) | Must land in | Status |
 | --- | --- | --- | --- |
+| 2026-12-21 | Einstein operators → TAU commands: SPARK → INIT_CORE, LOAD_INVARIANTS; RISE → SPIN_UP, STABILIZE_CORE, PULSE_APEX; SIGMA → FIELD_UPDATE; TAU_OP → ROUTE_SIGNAL, SYNC_APEX; FORK → GENERATE_HARMONICS, ECHO_GEOMETRY; MERGE → PHASE_LOCK, DAMPEN_WAVES; CROWN → FLQG₁, FLQG₂, EXPOSE_STATE, INTERFACE_UPDATE, SEAL_BOUNDARY. Proposed in the mapping task; the Conductor accepted it ("Open the draft PR"). | `tau/schemas/tau_schema.yaml`, `tau/docs/OPEN_ISSUES.md` #2, `tau/tau_runtime/einstein.py`, tau tests | Applied (this PR) |
 | 2026-12-20 | AMC's name is "Apex Master Class" (Conductor's words; the earlier "Apexed Master Class" quote and the Dec 18 package file names keep their original spelling). | DECISIONS.md, future `amc/` docs | Recorded (this PR) |
 | 2026-12-20 | AMC binds "a 3 finger waltz of All" (Conductor's words), linking AMC to the existing `ThreeFingerWaltz/` (three fingers, three columns, three beats). Which three AMC binds in the code is not yet defined. | `amc/` (when added), `ThreeFingerWaltz/` | Recorded (this PR) |
 | 2026-12-20 | "(AMC) Apexed Master Class is the knot that will bind" (Conductor's words). What AMC binds, and where it sits in TAU, the operator triad and the plates, is not yet defined. | Theory docs; later code | Recorded (this PR); definition open |
@@ -39,6 +40,5 @@ Started 17 December 2026 from the project's records of earlier decisions.
 | --- | --- |
 | AMC binds "a 3 finger waltz of All": which three (for example Recon/Maker/Executor, the TAU rings, or the three columns), and where does AMC live in code? | Any AMC code or schema |
 | Do Dragon and Onyx# map to maker and executor in the TAU Interface Contract? | `tau/contracts/tau-interface.yaml` |
-| Which TAU commands each Einstein operator calls, including CROWN | OPEN_ISSUES #2, #3; OpenAPI endpoints (#8) |
 | Is THE SPLIT after Metallicized Nucleus Apexed the Sister Split (§VIII) or the Homogeneous split (§VI)? | Math docx; Atum pages |
 | Canonical order and spelling: ATUM ATOM ADAM or Adam Atum Atom | Atum pages and code |

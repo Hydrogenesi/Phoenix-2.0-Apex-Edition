@@ -144,8 +144,16 @@ external_dependencies:
   einstein_engine_operators:
     operators: [SPARK, RISE, TAU_OP, SIGMA, MERGE, FORK, CROWN]
     relation_to_tau_commands: dispatches   # OPEN_ISSUES #2, Conductor 2026-12-07: a higher-level family; each operator invokes TAU commands
-    command_mapping:                       # operator -> targets; only decided entries (OPEN_ISSUES #2)
-      CROWN: ["apex:FLQG1", "apex:FLQG2"]  # Conductor 2026-12-15: "CROWN"; CROWN's TAU commands still open
+    command_mapping:                       # operator -> targets, run in this order (OPEN_ISSUES #2)
+      # Conductor 2026-12-21, "Open the draft PR": accepted the full table proposed in the mapping task.
+      # Run SPARK, RISE, SIGMA, TAU_OP, FORK, MERGE, CROWN in turn and each of the 15 flow commands runs once, in flow order.
+      SPARK: [INIT_CORE, LOAD_INVARIANTS]
+      RISE: [SPIN_UP, STABILIZE_CORE, PULSE_APEX]
+      SIGMA: [FIELD_UPDATE]
+      TAU_OP: [ROUTE_SIGNAL, SYNC_APEX]
+      FORK: [GENERATE_HARMONICS, ECHO_GEOMETRY]
+      MERGE: [PHASE_LOCK, DAMPEN_WAVES]
+      CROWN: ["apex:FLQG1", "apex:FLQG2", EXPOSE_STATE, INTERFACE_UPDATE, SEAL_BOUNDARY]  # FLQG pair: Conductor 2026-12-15, "CROWN"
 
 decided_definitions:    # OPEN_ISSUES, status: decided
   TUA_TAU:                # OPEN_ISSUES #1, Conductor 2026-12-07

@@ -1,8 +1,8 @@
 """Einstein Engine dispatch, with FLQG₁ and FLQG₂ as Apex targets.
 
-Decided (Conductor, 2026-12-15): CROWN invokes FLQG₁ and FLQG₂. Other operators
-and CROWN's TAU commands are still open (OPEN_ISSUES #2); mappings built inside
-individual tests are fixtures, not decisions.
+Decided (Conductor, 2026-12-15): CROWN invokes FLQG₁ and FLQG₂. Decided
+(Conductor, 2026-12-21): the full operator -> TAU command mapping (OPEN_ISSUES #2).
+Mappings built inside individual tests are fixtures, not decisions.
 """
 import importlib.util
 
@@ -10,7 +10,8 @@ import pytest
 from conftest import TAU
 
 from tau_runtime import FAILED, SUCCESS, ColdFoldRoot, TauRuntime
-from tau_runtime.einstein import EinsteinEngine, schema_mapping
+from tau_runtime.einstein import EinsteinEngine, load_operator_spec, schema_mapping
+from tau_runtime.spec import COMMAND_FLOW, load_spec
 
 _spec = importlib.util.spec_from_file_location("apex_engine", TAU.parent / "tools" / "apex_engine.py")
 apex_engine = importlib.util.module_from_spec(_spec)
@@ -20,21 +21,64 @@ ROOT = ColdFoldRoot.run()
 TEST_OP = "CROWN"
 
 
-def test_schema_maps_crown_to_flqg1_then_flqg2():
-    assert schema_mapping() == {"CROWN": ["apex:FLQG1", "apex:FLQG2"]}
+DECIDED_MAPPING = {   # Conductor 2026-12-21, "Open the draft PR"
+    "SPARK": ["INIT_CORE", "LOAD_INVARIANTS"],
+    "RISE": ["SPIN_UP", "STABILIZE_CORE", "PULSE_APEX"],
+    "SIGMA": ["FIELD_UPDATE"],
+    "TAU_OP": ["ROUTE_SIGNAL", "SYNC_APEX"],
+    "FORK": ["GENERATE_HARMONICS", "ECHO_GEOMETRY"],
+    "MERGE": ["PHASE_LOCK", "DAMPEN_WAVES"],
+    "CROWN": ["apex:FLQG1", "apex:FLQG2", "EXPOSE_STATE", "INTERFACE_UPDATE", "SEAL_BOUNDARY"],
+}
+RUN_ORDER = ["SPARK", "RISE", "SIGMA", "TAU_OP", "FORK", "MERGE", "CROWN"]
 
 
-def test_crown_invokes_flqg_from_the_schema_mapping(nominal):
+def _payloads(state):
+    """A payload per TAU command from the state's own values; INIT_CORE gets curvature from the Cold Fold."""
+    spec = load_spec()
+    out = {}
+    for name, cmd in spec.commands.items():
+        layer = state[cmd.layer]
+        out[name] = {v: layer[v] for v in cmd.variables if v in layer}
+    out["INIT_CORE"] = {"core_integrity": state["core"]["core_integrity"]}
+    return out
+
+
+def test_schema_mapping_is_the_decided_table():
+    assert schema_mapping() == DECIDED_MAPPING
+
+
+def test_schema_mapping_covers_the_command_flow_once_in_order():
+    flow = [t for op in RUN_ORDER for t in DECIDED_MAPPING[op] if not t.startswith("apex:")]
+    assert flow == list(COMMAND_FLOW)
+    assert set(RUN_ORDER) == set(load_operator_spec()["operators"])
+
+
+def test_every_operator_runs_in_order_from_the_schema_mapping(nominal):
+    tau = TauRuntime(nominal, cold_fold=ROOT)
+    apex = apex_engine.ApexEngine()
+    ee = EinsteinEngine(tau, apex)
+    payloads = _payloads(nominal)
+    for op in RUN_ORDER:
+        r = ee.invoke(op, payloads)
+        assert r["status"] == SUCCESS, r
+        assert [s["target"] for s in r["steps"]] == DECIDED_MAPPING[op]
+    assert tau.completed >= set(COMMAND_FLOW)
+    assert [a["stage"] for a in apex.activated] == ["FLQG1", "FLQG2"]
+
+
+def test_crown_runs_flqg1_then_flqg2_first(nominal):
     apex = apex_engine.ApexEngine()
     ee = EinsteinEngine(TauRuntime(nominal, cold_fold=ROOT), apex)
-    r = ee.invoke("CROWN")
-    assert r["status"] == SUCCESS
-    assert [s["target"] for s in r["steps"]] == ["apex:FLQG1", "apex:FLQG2"]
+    r = ee.invoke("CROWN")        # its TAU commands need the earlier operators first
+    assert r["status"] == FAILED
+    assert [s["target"] for s in r["steps"]] == ["apex:FLQG1", "apex:FLQG2", "EXPOSE_STATE"]
     assert [a["stage"] for a in apex.activated] == ["FLQG1", "FLQG2"]
 
 
 def test_operators_without_a_mapping_entry_are_refused(nominal):
-    ee = EinsteinEngine(TauRuntime(nominal, cold_fold=ROOT), apex_engine.ApexEngine())
+    ee = EinsteinEngine(TauRuntime(nominal, cold_fold=ROOT), apex_engine.ApexEngine(),
+                        mapping={"CROWN": ["apex:FLQG1"]})
     for op in set(ee.operators) - {"CROWN"}:
         r = ee.invoke(op)
         assert r["status"] == FAILED and "no targets" in r["error"]

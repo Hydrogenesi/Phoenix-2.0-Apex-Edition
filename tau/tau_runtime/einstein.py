@@ -17,9 +17,10 @@ Decided (Conductor, 2026-12-16, OPEN_ISSUES #2):
 * persistence: the caller saves. ``invoke`` never writes Apex or TAU state;
 * concurrency: one writer at a time (no locking).
 
-Still open: which TAU commands each operator dispatches to, CROWN included.
-``command_mapping`` in ``tau_schema.yaml`` lists only decided entries; an
-operator with no entry is refused.
+Decided (Conductor, 2026-12-21, "Open the draft PR"): the full mapping in
+``command_mapping`` in ``tau_schema.yaml`` (OPEN_ISSUES #2). Invoked from SPARK
+to CROWN, the operators run the 15 flow commands once each, in flow order. An
+operator with no entry in a mapping is still refused.
 
 A target is either a TAU command name (run on a ``TauRuntime``) or
 ``apex:<STAGE>`` (run on an object with ``activate(stage)``, such as
