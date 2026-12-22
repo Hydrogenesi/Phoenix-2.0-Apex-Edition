@@ -114,7 +114,7 @@ Each call returns an `ExecuteCommandResponse`: `status` (`SUCCESS` or `FAILED`),
 
 These stay open in [`docs/OPEN_ISSUES.md`](docs/OPEN_ISSUES.md) and the runtime does not take a side:
 
-- #2 which TAU commands each Einstein Engine operator (SPARK, RISE, TAU_OP, SIGMA, MERGE, FORK, CROWN) invokes. The relationship is decided: the operators sit above TAU and dispatch to TAU commands. Decided 2026-12-15: CROWN invokes FLQG₁ and FLQG₂ (`tau_runtime.einstein`). Until the mapping exists, the runtime accepts only the 20 TAU commands
+- Decided: #2 which TAU commands each Einstein Engine operator invokes (Conductor, 2026-12-21; table in [`docs/OPEN_ISSUES.md`](docs/OPEN_ISSUES.md) #2, `command_mapping` in `tau_schema.yaml`). CROWN runs FLQG₁ and FLQG₂ first (Conductor, 2026-12-15)
 - #3 TAU_OP's role (proposed only); it is an Einstein Engine operator, so it dispatches to TAU commands
 - Decided: #1 TUA and TAU are the same and reversible
 - #7 SIGMA as both invariant and operator
