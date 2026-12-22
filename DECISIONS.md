@@ -38,7 +38,8 @@ Started 17 December 2026 from the project's records of earlier decisions.
 
 | Question | Blocks |
 | --- | --- |
-| AMC binds "a 3 finger waltz of All": which three (for example Recon/Maker/Executor, the TAU rings, or the three columns), and where does AMC live in code? | Any AMC code or schema |
+| AMC binds "a 3 finger waltz of All": which three (for example Recon/Maker/Executor, the TAU rings, or the three columns)? | Any AMC code or schema |
+| AMC: which of the 8 attestations (apex_layers, meta_operators, registry, test_execution, state_scenarios, documentation, governance, traceability) goes with each of AM-01, AM-03, AM-05 to AM-09? | AMC evidence collectors |
 | Do Dragon and Onyx# map to maker and executor in the TAU Interface Contract? | `tau/contracts/tau-interface.yaml` |
 | Is THE SPLIT after Metallicized Nucleus Apexed the Sister Split (§VIII) or the Homogeneous split (§VI)? | Math docx; Atum pages |
 | Canonical order and spelling: ATUM ATOM ADAM or Adam Atum Atom | Atum pages and code |
