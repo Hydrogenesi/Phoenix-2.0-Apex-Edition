@@ -154,14 +154,17 @@ def _axis_ratio(image, x0, y0, size):
     raise ValueError("the mock galaxy's axis ratio did not converge")
 
 
-def random_position(brick: Brick, seed: int) -> tuple[float, float]:
+def random_position(brick: Brick, seed: int, margin: int = 0) -> tuple[float, float]:
     """Return a uniformly random pixel position; derive the seed per galaxy.
 
     Flagged and crowded places are not avoided. The measurement excludes them,
-    as it does for survey galaxies.
+    as it does for survey galaxies. For a brick from read_extended_brick, give
+    its margin, so that positions fall in the brick itself.
     """
     height, width = brick.image.shape
-    x, y = np.random.default_rng(seed).uniform((0, 0), (width - 1, height - 1))
+    x, y = np.random.default_rng(seed).uniform(
+        (margin, margin), (width - 1 - margin, height - 1 - margin)
+    )
     return float(x), float(y)
 
 

@@ -123,6 +123,12 @@ def test_random_positions_repeat_from_the_seed_and_stay_inside(brick):
     assert all(0 <= x <= width - 1 and 0 <= y <= height - 1 for x, y in first)
 
 
+def test_random_positions_avoid_the_border_of_an_extended_brick(brick):
+    height, width = brick.image.shape
+    spots = [random_position(brick, seed, margin=300) for seed in range(50)]
+    assert all(300 <= x <= width - 301 and 300 <= y <= height - 301 for x, y in spots)
+
+
 @pytest.mark.parametrize("bad", ["flux", "scale", "nan", "empty", "outside"])
 def test_malformed_mocks_raise(brick, bad):
     galaxy, spot = mock(), SPOT

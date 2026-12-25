@@ -37,6 +37,12 @@ bricks. **No survey pixels or galaxies have been read or measured.**
 - **Flags that exclude:** BRIGHT, SATUR_R, ALLMASK_R, BAILOUT, MEDIUM, CLUSTER.
 - **Neighbours:** a catalogued source with more than 5% of the galaxy's flux
   inside its aperture excludes it.
+- **Brick edges:** `read_extended_brick` continues a brick 600 pixels into its
+  neighbours. The brick's own pixels are unchanged. Beyond its edge, each pixel
+  is resampled from the brick that owns it. A galaxy whose aperture reaches sky
+  with no brick on disk is excluded. Every galaxy is measured only in the brick
+  that owns it. `neighbour_names` finds the neighbours in DR9's
+  `survey-bricks.fits.gz`.
 - **Catalogue use:** positions, star/galaxy type and flux only. No shapes.
 
 `cold_fold_signatures/injection.py` puts a galaxy of known shape into an image,
@@ -55,7 +61,7 @@ Install and test:
 
 ```bash
 pip install -r requirements.txt -r requirements-test.txt -r requirements-governance.txt -r requirements-shapes.txt
-python -m pytest -q tests/test_shapes.py tests/test_dr9.py tests/test_injection.py
+python -m pytest -q tests/test_shapes.py tests/test_dr9.py tests/test_injection.py tests/test_brick_edges.py
 ```
 
 ## Finding: PSF correction of R_e and c
@@ -115,9 +121,6 @@ while the pipeline's own value was right.
 
 ## Still to build for B06
 
-- Galaxies near a brick edge: neighbouring bricks overlap by only about 130
-  pixels, so a large galaxy there is excluded as truncated until bricks are
-  joined.
 - Load IllustrisTNG galaxies and DR9 bricks into the injection code and run the
   registered recovery test.
 - Combine with log M and R_vir into the Q_s features, and run on mocks.
@@ -145,7 +148,7 @@ and the S/N limit should not be set from it.
 | no_profile | 3 |
 
 "Truncated" is mostly galaxies within 150 pixels of the image edge. The made-up
-image is 1500 pixels wide, so its edges matter more than in a 3600-pixel brick.
+image is 1500 pixels wide and has no neighbours to join.
 
 ## Simulated recovery
 
