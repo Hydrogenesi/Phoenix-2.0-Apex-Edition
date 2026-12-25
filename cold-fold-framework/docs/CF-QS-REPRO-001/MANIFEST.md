@@ -1,7 +1,7 @@
 # Cold Fold Q_s Reproducibility Manifest
 
 **Manifest ID:** `CF-QS-REPRO-001`  
-**Version:** `0.4.0-draft` (merges the author's 0.3.0-draft, from the review of pull request 175, with the verified values of 0.3.1-draft)  
+**Version:** `0.5.0-draft` (adds GPG signing to 0.4.0-draft, from the author's G07 signing checklist)  
 **Status:** DRAFT / NOT SCIENTIFICALLY VALIDATED  
 **Project:** Cold Fold Framework  
 **Purpose:** Reproduce and independently audit the Q_s analysis.
@@ -81,7 +81,7 @@ Every gate stays NOT EVALUATED. The third column is evidence for a reviewer, not
 | Gate | Required verification | Evidence so far | Missing | Status |
 |---|---|---|---|---|
 | G01 | Catalog and mock metadata verified | File, column and mock ranges named | Files, hashes, MASS_CG units and h | NOT EVALUATED |
-| G02 | Stellar-to-halo mass inference tested for scatter and selection effects | The median relation matches the authors' script to 2e-6 dex | No scatter or selection test | NOT EVALUATED |
+| G02 | Stellar-to-halo mass inference tested for scatter and selection effects | The median relation matches the authors' script to 2e-6 dex. A study on made-up galaxies (`docs/HALO_SCATTER.md`, commit `a0c6133`) found that unequal scatter in the mocks and the survey biases Q_s | A run on real mocks; a scatter value for the mocks | NOT EVALUATED |
 | G03 | Halo mass and virial radius definitions aligned | Both use Bryan & Norman 1998; tested against the formula | Independent review | NOT EVALUATED |
 | G04 | Q_s, uncertainty and significance recomputed | On made-up mocks the null centres on 1 and an injected 1.10 is recovered within 2% | Real mocks; an uncertainty method | NOT EVALUATED |
 | G05 | Cosmology sensitivity and B06 populations evaluated | None | IllustrisTNG data; the sensitivity runs | NOT EVALUATED |
@@ -96,9 +96,10 @@ From the author's 0.3.0-draft. The script result is evidence; a reviewer decides
 | Sub-gate | Check | Made by | Status |
 |---|---|---|---|
 | HASH-01 | The hash manifest exists, is not empty, and has only well-formed, safe, unique paths | `verify-sha256sums.ps1` | NOT EVALUATED |
-| HASH-02/03 | Every recorded file is present and matches its hash | `verify-sha256sums.ps1` | NOT EVALUATED |
+| HASH-02 | Every recorded file is present | `verify-sha256sums.ps1` | NOT EVALUATED |
+| HASH-03 | Every recorded file matches its hash | `verify-sha256sums.ps1` | NOT EVALUATED |
 | HASH-04 | The folder has no unlisted files | `verify-sha256sums.ps1` | NOT EVALUATED |
-| HASH-05 | The hash manifest matches a digest from an independently trusted record | `verify-sha256sums.ps1 -ExpectedDigest` | NOT EVALUATED |
+| HASH-05 | The GPG signature is valid, the signer matches an independently trusted fingerprint, and the hash manifest matches an independently trusted digest | `verify-signature.ps1` | NOT EVALUATED |
 | HASH-06 | The complete provenance record has been reviewed | Reviewer | NOT EVALUATED |
 
 For each gate, record: test ID and exact command; input and output artifact paths; SHA-256 hashes; observed result; acceptance criterion and outcome; reviewer and review date.
@@ -136,11 +137,7 @@ To make a new hash manifest after the files are final:
 pwsh -NoProfile -File .\scripts\make-sha256sums.ps1
 ```
 
-To check HASH-05 as well, add the digest of `SHA256SUMS.txt` from the trusted record:
-
-```powershell
-pwsh -NoProfile -File .\scripts\verify-sha256sums.ps1 -ExpectedDigest <digest>
-```
+**Signing.** The author signs `SHA256SUMS.txt` with GPG. The signature, public key, release record and logs go in `../CF-QS-REPRO-001-signature/`, outside the hashed files. The steps are in `G07-SIGNING-CHECKLIST.md` there. `verify-signature.ps1` checks HASH-05. It exits with 0 for a pass, 1 for a failure, and 2 if a trusted value is missing. The signing scripts were tested with throwaway keys on PowerShell 7.5.4 for Linux in 21 good and tampered cases. They have not been run on Windows.
 
 `make-sha256sums.ps1` is section 7.3 of the author's drafts, unchanged. `verify-sha256sums.ps1` joins sections 7.4 to 7.6 of the 0.3.0-draft in one script. It also fails on an empty hash manifest, and it takes the digest as an option instead of prompting. It was tested on PowerShell 7.5.4 for Linux with 16 good and tampered cases. It has not been run on Windows.
 
