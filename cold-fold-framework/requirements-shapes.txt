@@ -1,0 +1,2 @@
+# Raw-image shape pipeline (cold_fold_signatures/shapes.py) only.
+galsim==2.8.5
