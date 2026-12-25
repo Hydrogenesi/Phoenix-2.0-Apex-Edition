@@ -39,11 +39,23 @@ bricks. **No survey pixels or galaxies have been read or measured.**
   inside its aperture excludes it.
 - **Catalogue use:** positions, star/galaxy type and flux only. No shapes.
 
+`cold_fold_signatures/injection.py` puts a galaxy of known shape into an image,
+blurred by that image's own star-built PSF, and measures it with the survey
+code. It then reports the median bias of e, R_e and c against the 5% limit.
+Only injected galaxies are measured. Two limits:
+
+- The same PSF blurs the galaxy and corrects the measurement, so an error in
+  the PSF itself would not show up in this test.
+- The galaxy's own photon noise is not added.
+
+Every measured galaxy now has an S/N: its light divided by the image noise
+inside its aperture. It is computed the same way for mocks and survey galaxies.
+
 Install and test:
 
 ```bash
 pip install -r requirements.txt -r requirements-test.txt -r requirements-governance.txt -r requirements-shapes.txt
-python -m pytest -q tests/test_shapes.py tests/test_dr9.py
+python -m pytest -q tests/test_shapes.py tests/test_dr9.py tests/test_injection.py
 ```
 
 ## Finding: PSF correction of R_e and c
@@ -96,13 +108,44 @@ For the mock tests. They can change until the pipeline is frozen.
 **Still open:** a minimum S/N, to be set from the mock injection tests before any
 survey galaxy is measured.
 
+**Proposed, for the author to confirm:** the true e of a mock is measured with a
+Gaussian weight fixed at the galaxy's R_e. With fully adaptive moments, the
+softened centre of a simulated spheroid made the "true" e up to 0.3 too low
+while the pipeline's own value was right.
+
 ## Still to build for B06
 
 - Galaxies near a brick edge: neighbouring bricks overlap by only about 130
   pixels, so a large galaxy there is excluded as truncated until bricks are
   joined.
-- Inject IllustrisTNG galaxies into DR9 images and run the registered recovery test.
+- Load IllustrisTNG galaxies and DR9 bricks into the injection code and run the
+  registered recovery test.
 - Combine with log M and R_vir into the Q_s features, and run on mocks.
+
+## Injection recovery on made-up images
+
+From `python scripts/injection_recovery.py` (about 4 minutes on 4 cores): 240
+random Sersic galaxies at random places in simulated images with stars and
+neighbours. This exercises the injection code. It is not the registered test,
+and the S/N limit should not be set from it.
+
+| Minimum S/N | Measured | e bias | R_e bias | c bias |
+|---|---|---|---|---|
+| none | 90/240 | -0.2% (scatter 4.5%) | -0.2% (scatter 3.8%) | +0.1% (scatter 3.2%) |
+| 25 | 70/240 | -0.3% (scatter 0.9%) | -0.1% (scatter 1.8%) | +0.2% (scatter 1.8%) |
+| 50 | 57/240 | -0.4% (scatter 0.6%) | -0.1% (scatter 1.4%) | +0.1% (scatter 1.1%) |
+| 100 | 47/240 | -0.4% (scatter 0.6%) | -0.1% (scatter 1.0%) | +0.1% (scatter 0.9%) |
+| 200 | 33/240 | -0.4% (scatter 0.5%) | -0.1% (scatter 0.7%) | +0.0% (scatter 0.8%) |
+
+| Not measured because | Galaxies |
+|---|---|
+| truncated | 86 |
+| masked | 45 |
+| no_moments | 16 |
+| no_profile | 3 |
+
+"Truncated" is mostly galaxies within 150 pixels of the image edge. The made-up
+image is 1500 pixels wide, so its edges matter more than in a 3600-pixel brick.
 
 ## Simulated recovery
 

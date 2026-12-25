@@ -73,6 +73,7 @@ class ShapeResult:
     r_e_arcsec: float | None = None
     c: float | None = None
     resolution: float | None = None
+    snr: float | None = None  # light over noise inside the aperture, as observed
 
 
 def measure_shape(
@@ -105,7 +106,8 @@ def measure_shape(
         return ShapeResult(ShapeStatus.TRUNCATED)
     aperture = radii[2]
 
-    if (mask | ~usable)[_pixel_radii(image.shape, centre) <= aperture].any():
+    inside = _pixel_radii(image.shape, centre) <= aperture
+    if (mask | ~usable)[inside].any():
         return ShapeResult(ShapeStatus.MASKED)
     if moments.resolution_factor < config.min_resolution:
         return ShapeResult(ShapeStatus.UNRESOLVED)
@@ -127,6 +129,7 @@ def measure_shape(
         r_e_arcsec=r50 * config.pixel_scale,
         c=r90 / r50,
         resolution=moments.resolution_factor,
+        snr=float(image[inside].sum() / math.sqrt((1 / invvar[inside]).sum())),
     )
 
 
