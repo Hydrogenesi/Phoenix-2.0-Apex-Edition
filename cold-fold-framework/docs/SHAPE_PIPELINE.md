@@ -54,6 +54,22 @@ Only injected galaxies are measured. Two limits:
   the PSF itself would not show up in this test.
 - The galaxy's own photon noise is not added.
 
+`cold_fold_signatures/features.py` turns shapes, stellar masses and redshifts
+into the four Q_s features and computes Q_s over mocks. The survey and the mocks
+use the same feature function:
+
+| Feature | How |
+|---|---|
+| log M | log10 of the stellar mass in solar masses (survey: MASS_CG) |
+| lambda_spin | R_e in kpc at the redshift, divided by R_vir. R_vir comes from log M through the inverted stellar-to-halo relation of Behroozi et al. 2019 |
+| e, c | From the shape pipeline |
+
+Each excluded galaxy is counted with its reason. The Q_s run takes mocks only:
+it refuses the held-out phases and any unknown key, so it cannot unblind the
+survey. It keeps the reference and calibration mocks apart and sets aside mocks
+with fewer than 1,000 usable galaxies. In a test on made-up mocks, the null is
+centred on 1 and an injected Q_s of 1.10 is recovered within 2%.
+
 Every measured galaxy now has an S/N: its light divided by the image noise
 inside its aperture. It is computed the same way for mocks and survey galaxies.
 
@@ -61,7 +77,7 @@ Install and test:
 
 ```bash
 pip install -r requirements.txt -r requirements-test.txt -r requirements-governance.txt -r requirements-shapes.txt
-python -m pytest -q tests/test_shapes.py tests/test_dr9.py tests/test_injection.py tests/test_brick_edges.py
+python -m pytest -q tests/test_shapes.py tests/test_dr9.py tests/test_injection.py tests/test_brick_edges.py tests/test_features.py
 ```
 
 ## Finding: PSF correction of R_e and c
@@ -119,11 +135,25 @@ with a Gaussian weight fixed at the galaxy's R_e. With fully adaptive moments, t
 softened centre of a simulated spheroid made the "true" e up to 0.3 too low
 while the pipeline's own value was right.
 
+## Q_s choices for the author to confirm
+
+The preregistration does not state these. The code uses the proposed values.
+
+| Choice | Proposed |
+|---|---|
+| Which fit of the stellar-to-halo relation | Appendix J, first row: observed stellar mass, all galaxies, centrals and satellites, intrahalo light excluded |
+| Overdensity for R_vir | Bryan & Norman 1998, the definition that relation uses. (B uses R_200 mean, for its own group catalogue) |
+| Cosmology for distances and R_vir | AbacusSummit c000: H0 = 67.36, Omega_m = 0.3152 |
+
+At log M* = 9.5 to 11 and z = 0.06, the paper's 16 fits differ by up to about
+0.25 dex in halo mass. To confirm on download: whether MASS_CG is linear or
+already a logarithm, and which h it assumes.
+
 ## Still to build for B06
 
 - Load IllustrisTNG galaxies and DR9 bricks into the injection code and run the
   registered recovery test.
-- Combine with log M and R_vir into the Q_s features, and run on mocks.
+- Run Q_s on the real mocks, once they exist and carry IllustrisTNG shapes.
 
 ## Injection recovery on made-up images
 
