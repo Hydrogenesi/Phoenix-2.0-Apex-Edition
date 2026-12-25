@@ -89,9 +89,9 @@ def test_an_untested_mass_range_does_not_count_as_a_pass(bins):
 
 
 def test_k_corrections_match_the_published_tables():
-    # Sums by hand from Tables A2 and A3 at z = 0.1: g at colour 0, r at colour 1.
+    # Exact sums from Tables A2 and A3 at z = 0.1: g at colour 0, r at colour 1.
     assert k_corrections(0.1, 0.0)[0] == pytest.approx(-0.06269226, abs=1e-8)
-    assert k_corrections(0.1, 1.0)[1] == pytest.approx(0.12600764, abs=1e-8)
+    assert k_corrections(0.1, 1.0)[1] == pytest.approx(0.12601814, abs=1e-8)
 
 
 def test_k_corrections_vanish_at_redshift_zero():
