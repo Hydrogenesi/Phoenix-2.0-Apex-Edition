@@ -1,0 +1,4 @@
+$ python -m pytest -q -p no:cacheprovider tests/test_dr9.py tests/test_injection.py tests/test_brick_edges.py
+........................................................................ [100%]
+72 passed in 44.86s
+exit code 0

@@ -1,0 +1,4 @@
+$ python -m pytest -q -p no:cacheprovider tests/test_shapes.py -k reported_error
+......                                                                   [100%]
+6 passed, 60 deselected in 46.64s
+exit code 0

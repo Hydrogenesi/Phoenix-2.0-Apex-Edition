@@ -158,6 +158,10 @@ At log M* = 9.5 to 11 and z = 0.06, the paper's 16 fits differ by up to about
 0.25 dex in halo mass. To confirm on download: whether MASS_CG is linear or
 already a logarithm, and which h it assumes.
 
+The reproducibility manifest for Q_s is in
+[CF-QS-REPRO-001](CF-QS-REPRO-001/MANIFEST.md). It covers software tests on
+made-up data only.
+
 ## Still to build for B06
 
 - Load IllustrisTNG galaxies and DR9 bricks into the injection code and run the
