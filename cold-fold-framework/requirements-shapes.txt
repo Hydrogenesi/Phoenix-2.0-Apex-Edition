@@ -1,3 +1,4 @@
 # Raw-image shape pipeline (cold_fold_signatures/shapes.py) only.
 galsim==2.8.5
 scipy==1.18.1
+astropy==8.0.3

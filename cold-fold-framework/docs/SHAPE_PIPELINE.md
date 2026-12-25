@@ -1,6 +1,6 @@
 # Shape pipeline (blocker B06): what exists and what is open
 
-**Status: first part of B06. Not frozen, not complete.** It does not supply the
+**Status: B06 in progress. Not frozen, not complete.** It does not supply the
 commit hash for B07. No survey data were used.
 
 ## What exists
@@ -26,11 +26,24 @@ assumed.
 `e_err` is the scatter of e when noise of the image's own level is added again.
 GalSim's own error estimate was 1.3 to 4.5 times too small in simulations.
 
+`cold_fold_signatures/dr9.py` reads one DR9 brick from a local copy and hands
+postage stamps to the measurement. It downloads nothing. It was built from the
+DR9 documentation and the headers of one real brick, and tested on made-up
+bricks. **No survey pixels or galaxies have been read or measured.**
+
+- **PSF:** DR9 publishes the size of the coadd PSF at each pixel, not its
+  image. The PSF is therefore the median of nearby bright, unflagged, isolated
+  stars in the same coadd. A galaxy with fewer than 5 is excluded (no_psf).
+- **Flags that exclude:** BRIGHT, SATUR_R, ALLMASK_R, BAILOUT, MEDIUM, CLUSTER.
+- **Neighbours:** a catalogued source with more than 5% of the galaxy's flux
+  inside its aperture excludes it.
+- **Catalogue use:** positions, star/galaxy type and flux only. No shapes.
+
 Install and test:
 
 ```bash
 pip install -r requirements.txt -r requirements-test.txt -r requirements-governance.txt -r requirements-shapes.txt
-python -m pytest -q tests/test_shapes.py
+python -m pytest -q tests/test_shapes.py tests/test_dr9.py
 ```
 
 ## Finding: PSF correction of R_e and c
@@ -75,10 +88,16 @@ Not yet copied into the preregistration document.
    Petrosian radii, circular apertures, threshold 0.2 (the SDSS definition).
 3. **Size cut:** the prereg requires one but gives no value. Proposed: HSM
    resolution factor of at least 1/3.
+4. **Neighbour limit:** proposed 5% of the galaxy's flux. Fainter neighbours
+   stay in the image and add a little light.
+5. **Large-galaxy flag (GALAXY):** proposed not to exclude on it, because it
+   covers the large galaxies themselves.
 
 ## Still to build for B06
 
-- Read DR9 r-band images, weights, masks and PSFs.
+- Galaxies near a brick edge: neighbouring bricks overlap by only about 130
+  pixels, so a large galaxy there is excluded as truncated until bricks are
+  joined.
 - Inject IllustrisTNG galaxies into DR9 images and run the registered recovery test.
 - Combine with log M and R_vir into the Q_s features, and run on mocks.
 

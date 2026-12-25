@@ -57,6 +57,7 @@ class ShapeStatus(Enum):
     UNRESOLVED = "unresolved"  # too small for a reliable PSF correction
     UNPHYSICAL = "unphysical"  # corrected distortion is 1 or more
     NO_PROFILE = "no_profile"  # the PSF-corrected light profile has no radii
+    NO_PSF = "no_psf"  # too few usable stars near the galaxy
 
 
 @dataclass(frozen=True)
