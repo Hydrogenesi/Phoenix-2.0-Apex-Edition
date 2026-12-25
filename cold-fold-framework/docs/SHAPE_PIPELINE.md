@@ -108,8 +108,8 @@ For the mock tests. They can change until the pipeline is frozen.
 **Still open:** a minimum S/N, to be set from the mock injection tests before any
 survey galaxy is measured.
 
-**Proposed, for the author to confirm:** the true e of a mock is measured with a
-Gaussian weight fixed at the galaxy's R_e. With fully adaptive moments, the
+**Approved by the author on 25 Dec 2026 (UTC):** the true e of a mock is measured
+with a Gaussian weight fixed at the galaxy's R_e. With fully adaptive moments, the
 softened centre of a simulated spheroid made the "true" e up to 0.3 too low
 while the pipeline's own value was right.
 
