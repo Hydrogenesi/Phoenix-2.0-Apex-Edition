@@ -46,7 +46,7 @@ Yesuf et al. (2026, arXiv:2608.29893) compared real galaxies above 10^10 M_sun w
 1. **H3 may well end as Not evaluable.** The published mismatches differ from one simulation to another, so the agreement check could fail. It has not been run, because it needs the simulated galaxies.
 2. **All three simulations could be wrong in the same way.** Too few flat galaxies is such a case. Passing with all three does not rule this out, which is why the wording of a positive result is limited.
 3. **TNG50 and TNG100 share the same physics.** They test resolution more than physics. EAGLE is the only independent model here.
-4. **EAGLE images are not secured.** Its public database has colour pictures, which are not suitable for measuring light. Yesuf et al. made suitable images, but no public download was found. The authors may have to be asked.
+4. **EAGLE images are not secured.** Its public database has colour pictures, which are not suitable for measuring light. Eisert et al. (2026) state that they release EAGLE images, but these are "survey-realistic": the blur and noise of the HSC survey are already in them. The mocks need noise-free images, because `injection.py` adds the blur and noise of the Legacy Surveys. No download link for the released images, and no noise-free version, was found. The authors may have to be asked.
 5. **TNG50 is small,** so it has few massive spirals, and the same ones will be used many times.
 6. **TNG50 is not in the magnitude catalogue named in A14.** Its magnitudes would have to be measured from its images. The same goes for EAGLE unless its own dust-corrected magnitudes are used.
 7. **It costs more:** three sets of images to place and measure, and six Q_s runs for a positive claim.
@@ -59,12 +59,14 @@ Making Q_s exploratory now, with only H and B as confirmatory. That is simpler, 
 ## Sources
 
 - Yesuf et al. 2026, arXiv:2608.29893: real galaxies compared with TNG, EAGLE and SIMBA.
+- Eisert et al. 2026, MNRAS, 549, stag1057, arXiv:2601.19148: release of survey-realistic EAGLE and SIMBA images (section 2.3.3 and Data Availability).
 - Huertas-Company et al. 2019, MNRAS; Rodriguez-Gomez et al. 2019, MNRAS, arXiv:1809.08239: shapes in IllustrisTNG.
 - Trayford et al. 2017, MNRAS, arXiv:1705.02331; Camps et al. 2018, arXiv:1712.05583: EAGLE images and magnitudes.
 - IllustrisTNG data specifications, "Synthetic Stellar Light Images with HSC-SSP Realism": noise-free image files.
 
 ## Notes from building it
 
+- **Added after approval, 25 Dec 2026:** the January 2026 image release in weak point 4 and its source. The amendment text did not change.
 - **What the code does:** `compare_simulations` runs the agreement check, and `positive_q_s_claim` applies the claim rule. Both raise an error if any simulation or result is missing.
 - **The agreement check** uses the main scatter model of A12 for all three simulations. The text does not name the model.
 - **The limits 1/1.10 and 1.10** themselves count as agreement.
