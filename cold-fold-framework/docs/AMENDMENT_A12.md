@@ -81,4 +81,4 @@ Computed on made-up galaxies only, by `scripts/halo_scatter_models.py`.
 ## Details the text leaves open
 
 - Below log M_halo = 10.5 the code holds the main intrinsic scatter at 0.33 dex.
-- A satellite needs its own peak halo mass as input. The code does not choose one.
+- A satellite needs its own peak halo mass. [Amendment A13](AMENDMENT_A13.md) gives it one.

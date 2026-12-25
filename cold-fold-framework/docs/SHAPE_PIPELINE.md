@@ -166,8 +166,9 @@ made-up data only.
 
 - Load IllustrisTNG galaxies and DR9 bricks into the injection code and run the
   registered recovery test.
-- Choose how a satellite in the fast mocks gets its own peak halo mass. The scatter
-  itself is fixed by [amendment A12](AMENDMENT_A12.md).
+- Choose how the fast mocks' friends-of-friends masses become virial masses, and how a
+  mock galaxy gets a magnitude for the survey's limit. [A12](AMENDMENT_A12.md) and
+  [A13](AMENDMENT_A13.md) fix the scatter and the satellites' halo masses.
 - Run Q_s on the real mocks, once they exist and carry IllustrisTNG shapes.
 
 ## Injection recovery on made-up images
