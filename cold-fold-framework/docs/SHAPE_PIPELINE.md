@@ -135,15 +135,24 @@ with a Gaussian weight fixed at the galaxy's R_e. With fully adaptive moments, t
 softened centre of a simulated spheroid made the "true" e up to 0.3 too low
 while the pipeline's own value was right.
 
-## Q_s choices for the author to confirm
+## Amendment A11: approved by the author, 25 Dec 2026 (UTC)
 
-The preregistration does not state these. The code uses the proposed values.
+The preregistration did not state these choices. To be copied into the live
+document:
 
-| Choice | Proposed |
-|---|---|
-| Which fit of the stellar-to-halo relation | Appendix J, first row: observed stellar mass, all galaxies, centrals and satellites, intrahalo light excluded |
-| Overdensity for R_vir | Bryan & Norman 1998, the definition that relation uses. (B uses R_200 mean, for its own group catalogue) |
-| Cosmology for distances and R_vir | AbacusSummit c000: H0 = 67.36, Omega_m = 0.3152 |
+> **A11. Halo mass, R_vir and distances for lambda_spin (approved 25 Dec
+> 2026).** lambda_spin = R_e / R_vir uses the median stellar-to-halo mass
+> relation of Behroozi et al. (2019), Appendix J, first row of the table of
+> fits: observed stellar mass, all galaxies, centrals and satellites, intrahalo
+> light excluded. The relation is evaluated at each galaxy's redshift and
+> inverted to give halo mass from log M. A galaxy whose halo mass would fall
+> outside the fitted range, log10(M_halo/M_sun) = 10.5 to 15, is excluded and
+> counted. R_vir is the radius, in physical kpc, that encloses this mass at the
+> virial overdensity of Bryan & Norman (1998), the definition used by the
+> relation. Angular sizes and R_vir use the AbacusSummit c000 cosmology:
+> H0 = 67.36 km/s/Mpc, Omega_m = 0.3152, flat. The survey and the mocks use the
+> same code. Chosen on published values and made-up data, before any survey
+> galaxy was measured.
 
 At log M* = 9.5 to 11 and z = 0.06, the paper's 16 fits differ by up to about
 0.25 dex in halo mass. To confirm on download: whether MASS_CG is linear or

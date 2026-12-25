@@ -1,6 +1,6 @@
 """Build the four Q_s features and compute Q_s over mocks.
 
-Prereg, Variables and amendments A1, A8 and A10. The survey and the mocks go
+Prereg, Variables and amendments A1, A8, A10 and A11. The survey and the mocks go
 through the same functions:
 
 - log M: log10 of the stellar mass in solar masses (survey: DESI DR1 MASS_CG).
@@ -11,9 +11,8 @@ through the same functions:
 
 q_s_over_mocks accepts mocks only, so that it cannot unblind the survey.
 
-Not specified by the prereg, and open until the author decides: which of the
-paper's fits is used, the virial overdensity behind R_vir, and the cosmology
-for distances. The choices here are proposals.
+Amendment A11 (approved 25 Dec 2026) fixes which of the paper's fits is used,
+the virial overdensity behind R_vir, and the cosmology for distances.
 """
 
 from __future__ import annotations
