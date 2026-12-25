@@ -62,7 +62,7 @@ So 10^11.5 needs about 1536 particles per side, if 35 particles are enough for a
 
 1. **V6 may fail as registered.** It compares friends-of-friends masses with a different kind of halo mass, and requires 10% agreement. Judging it after the map would be easier to pass, but that changes a registered test. That has not been done.
 2. **V8 may fail.** IllustrisTNG brightness has to match the survey's within 5% in every bin, without tuning. If it fails, the fast mocks are dropped for all three statistics.
-3. **The survey contains only spirals.** A11 to A14 describe all galaxies. The rule for choosing spirals among the mock and TNG galaxies is still missing, and its effect has not been tested.
+3. **The survey contains only spirals.** A11 to A14 describe all galaxies. The rule for choosing spirals among the mock and TNG galaxies is in [amendment A15](AMENDMENT_A15.md).
 4. **SDSS and Legacy Surveys r filters differ slightly.** The rule ignores this. The 0.25 mag tests above suggest that it matters little at the 10^10 floor.
 5. **To confirm on download:** whether the Galaxy Zoo DESI r magnitude is corrected for Milky Way dust, the exact AbacusSummit density threshold, and whether the TNG magnitudes are absolute.
 6. **Galaxy Zoo DESI also removes very compact sources** (surface brightness brighter than 18 mag per square arcsecond). The rule ignores this.

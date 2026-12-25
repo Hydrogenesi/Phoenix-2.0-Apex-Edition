@@ -62,6 +62,12 @@ def apparent_r(absolute_g, absolute_r, z):
     return absolute_r + COSMOLOGY.distmod(z).value + k_r
 
 
+def absolute_r(apparent_g, apparent_r, z):
+    """Return rest-frame absolute r magnitudes from apparent g and r."""
+    k_r = k_corrections(z, np.asarray(apparent_g, float) - apparent_r)[1]
+    return apparent_r - COSMOLOGY.distmod(z).value - k_r
+
+
 def nanomaggies(magnitude):
     """Return the flux to inject for an apparent magnitude."""
     return 10 ** ((22.5 - np.asarray(magnitude, float)) / 2.5)

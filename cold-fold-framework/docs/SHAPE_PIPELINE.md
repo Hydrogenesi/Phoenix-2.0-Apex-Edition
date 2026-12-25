@@ -167,9 +167,10 @@ made-up data only.
 
 - Load IllustrisTNG galaxies and DR9 bricks into the injection code and run the
   registered recovery test.
-- Choose how spirals are picked among the mock and IllustrisTNG galaxies. The survey
-  has only spirals, but [A12](AMENDMENT_A12.md), [A13](AMENDMENT_A13.md) and
-  [A14](AMENDMENT_A14.md) describe all galaxies.
+- Place IllustrisTNG galaxies in g and z images too, and run the Galaxy Zoo DESI model
+  on them. [Amendment A15](AMENDMENT_A15.md) needs its vote fractions to pick spirals.
+- Check that IllustrisTNG spirals have a realistic spread of shapes. If they vary 10%
+  too much in c alone, Q_s reads about 1.06 without any signal.
 - Settle how many particles the fast mocks use. Q_s needs halos down to 10^11.5 solar masses.
 - Run Q_s on the real mocks, once they exist and carry IllustrisTNG shapes.
 
