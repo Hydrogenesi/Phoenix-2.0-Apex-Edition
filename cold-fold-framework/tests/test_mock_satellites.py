@@ -13,11 +13,11 @@ from cold_fold_signatures.mock_masses import (
 )
 
 
-def everything(log_mass, z):
+def everything(log_mass, *_):
     return np.ones(len(log_mass), dtype=bool)
 
 
-def above_ten(log_mass, z):
+def above_ten(log_mass, *_):
     return log_mass >= 10
 
 
@@ -76,7 +76,7 @@ def test_stellar_masses_scatter_around_the_satellites_own_mass():
 def test_a_satellite_that_never_passes_is_dropped_and_counted():
     host = np.array([14.5, 11.0])
     result = draw_satellites(
-        host, np.full(2, 0.05), lambda m, z: m >= 11.5, mock=1, model="main"
+        host, np.full(2, 0.05), lambda m, *_: m >= 11.5, mock=1, model="main"
     )
     assert result.kept.tolist() == [True, False]
     assert result.dropped == 1

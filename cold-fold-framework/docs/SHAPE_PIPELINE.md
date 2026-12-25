@@ -64,6 +64,7 @@ use the same feature function:
 | lambda_spin | R_e in kpc at the redshift, divided by R_vir. R_vir comes from log M through the inverted stellar-to-halo relation of Behroozi et al. 2019 |
 | e, c | From the shape pipeline |
 
+Only galaxies with log M of at least 10 are used ([amendment A14](AMENDMENT_A14.md)).
 Each excluded galaxy is counted with its reason. The Q_s run takes mocks only:
 it refuses the held-out phases and any unknown key, so it cannot unblind the
 survey. It keeps the reference and calibration mocks apart and sets aside mocks
@@ -166,9 +167,10 @@ made-up data only.
 
 - Load IllustrisTNG galaxies and DR9 bricks into the injection code and run the
   registered recovery test.
-- Choose how the fast mocks' friends-of-friends masses become virial masses, and how a
-  mock galaxy gets a magnitude for the survey's limit. [A12](AMENDMENT_A12.md) and
-  [A13](AMENDMENT_A13.md) fix the scatter and the satellites' halo masses.
+- Choose how spirals are picked among the mock and IllustrisTNG galaxies. The survey
+  has only spirals, but [A12](AMENDMENT_A12.md), [A13](AMENDMENT_A13.md) and
+  [A14](AMENDMENT_A14.md) describe all galaxies.
+- Settle how many particles the fast mocks use. Q_s needs halos down to 10^11.5 solar masses.
 - Run Q_s on the real mocks, once they exist and carry IllustrisTNG shapes.
 
 ## Injection recovery on made-up images

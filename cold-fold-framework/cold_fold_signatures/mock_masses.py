@@ -8,8 +8,7 @@ and high, which is reported only.
 The relation uses each galaxy's own peak halo mass. For a central that is the
 virial mass of its host halo. For a satellite it is drawn from a published
 subhalo mass function, and never set to the host's mass, which would fake a
-Q_s signal. The caller must supply virial masses: how to convert the fast mocks'
-friends-of-friends masses is still open.
+Q_s signal. The caller must supply virial masses: see mock_halos.
 """
 
 from __future__ import annotations
@@ -92,6 +91,7 @@ class Satellites:
 
     log_peak_mass: np.ndarray
     log_stellar_mass: np.ndarray
+    match_number: np.ndarray  # uniform, picks the IllustrisTNG counterpart
 
     @property
     def kept(self) -> np.ndarray:
@@ -105,21 +105,21 @@ class Satellites:
 def draw_satellites(
     log_host_mass,
     z,
-    passes: Callable[[np.ndarray, np.ndarray], np.ndarray],
+    passes: Callable[[np.ndarray, np.ndarray, np.ndarray, np.ndarray], np.ndarray],
     mock: int | str,
     model: str = "main",
 ) -> Satellites:
     """Draw a peak mass and a stellar mass for each satellite.
 
     log_host_mass has one entry per satellite, so a host appears once for each.
-    passes(log_stellar_mass, z) says which galaxies the sample selection keeps;
-    the others are drawn again, up to MAX_DRAWS times.
+    passes(log_stellar_mass, z, log_peak_mass, match_number) says which galaxies
+    the sample selection keeps; the others are drawn again, up to MAX_DRAWS times.
     """
     host, z = np.broadcast_arrays(np.asarray(log_host_mass, float), z)
     if host.ndim != 1:
         raise ValueError("host masses must be a one-dimensional array")
     rng = np.random.default_rng(derive_seed(MASTER_SEED, f"satellites/{mock}"))
-    peak, mass = np.full(host.shape, np.nan), np.full(host.shape, np.nan)
+    peak, mass, number = (np.full(host.shape, np.nan) for _ in range(3))
     waiting = np.flatnonzero(host > HALO_MASS_RANGE[0])
     for _ in range(MAX_DRAWS):
         if not len(waiting):
@@ -127,13 +127,17 @@ def draw_satellites(
         # Draw for every satellite each time, so that one satellite's numbers do
         # not depend on the others or on the scatter model.
         uniform, offsets = rng.random(len(host)), rng.standard_normal(len(host))
+        new_number = rng.random(len(host))[waiting]
         new_peak = subhalo_peak_mass(host[waiting], uniform[waiting])
         new_mass = mock_stellar_mass(new_peak, z[waiting], offsets[waiting], model)
-        passed = np.asarray(passes(new_mass, z[waiting]), dtype=bool)
+        passed = np.asarray(
+            passes(new_mass, z[waiting], new_peak, new_number), dtype=bool
+        )
         peak[waiting[passed]] = new_peak[passed]
         mass[waiting[passed]] = new_mass[passed]
+        number[waiting[passed]] = new_number[passed]
         waiting = waiting[~passed]
-    return Satellites(peak, mass)
+    return Satellites(peak, mass, number)
 
 
 def q_s_claim(passed: Mapping[str, bool]) -> bool:

@@ -9,6 +9,8 @@ through the same functions:
   UniverseMachine stellar-to-halo mass relation (Behroozi et al. 2019).
 - e and c: from the shape pipeline.
 
+Only galaxies with log M of at least 10 are used (amendment A14).
+
 q_s_over_mocks accepts mocks only, so that it cannot unblind the survey.
 
 Amendment A11 (approved 25 Dec 2026) fixes which of the paper's fits is used,
@@ -40,6 +42,7 @@ from .statistics import (
 COSMOLOGY = FlatLambdaCDM(H0=67.36, Om0=(0.02237 + 0.12 + 0.0006442) / 0.6736**2)
 
 MIN_REDSHIFT, MAX_REDSHIFT = 0.02, 0.10  # prereg: 0.02 <= z < 0.10
+MIN_LOG_STELLAR_MASS = 10.0  # amendment A14: missing small halos fake a lower Q_s
 MIN_GALAXIES = 1000  # prereg: fewer leave Q_s not evaluable
 
 # Behroozi et al. 2019, appendix J, first row of the table: observed stellar
@@ -113,7 +116,7 @@ def q_s_feature_sample(
     """Return the Q_s features of the galaxies that have all four.
 
     Each excluded galaxy is counted once, under the first reason that applies:
-    its shape status, redshift, no_mass, then mass_out_of_range.
+    its shape status, redshift, no_mass, below_mass_floor, then mass_out_of_range.
     """
     mass = np.asarray(log_stellar_mass, dtype=float)
     z = np.asarray(redshift, dtype=float)
@@ -125,6 +128,7 @@ def q_s_feature_sample(
     )
     reasons[(reasons == "") & ~((z >= MIN_REDSHIFT) & (z < MAX_REDSHIFT))] = "redshift"
     reasons[(reasons == "") & ~np.isfinite(mass)] = "no_mass"
+    reasons[(reasons == "") & (mass < MIN_LOG_STELLAR_MASS)] = "below_mass_floor"
     usable = reasons == ""
     halo = np.full(mass.shape, np.nan)
     halo[usable] = halo_mass(mass[usable], z[usable])

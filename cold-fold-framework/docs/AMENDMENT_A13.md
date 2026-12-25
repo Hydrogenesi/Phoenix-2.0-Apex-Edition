@@ -54,10 +54,10 @@ With the main A12 scatter, the formula alone makes about 20% of galaxies satelli
 
 ## Weak points
 
-1. **The fast mocks measure friends-of-friends masses.** They must be converted to virial masses first. A13 does not say how. The 0.05 dex test above suggests that a small constant error matters little.
+1. **The fast mocks measure friends-of-friends masses.** They must be converted to virial masses first. A13 does not say how; [amendment A14](AMENDMENT_A14.md) does. The 0.05 dex test above suggests that a small constant error matters little.
 2. **A central's peak mass can exceed its present mass.** A13 ignores the difference.
 3. **Some subhalos in the formula host no visible galaxy,** because the galaxy has merged or been destroyed. A13 assumes that this does not depend on mass. The mismatch in numbers above also suggests that satellites may not follow the same mass relation as centrals. A11 and A12 use one relation for both.
-4. **The selection step needs a rule for a mock galaxy's brightness.** The survey's limit is in magnitude, but A11 to A13 give only mass. That rule is still missing.
+4. **The selection step needs a rule for a mock galaxy's brightness.** The survey's limit is in magnitude, but A11 to A13 give only mass. [Amendment A14](AMENDMENT_A14.md) adds that rule.
 5. **Real satellites of one host are not independent,** and position within the host is related to mass. This can affect the spread of Q_s between mocks, which this test did not measure.
 6. **The formula was fitted at Omega_m = 0.307, h = 0.678,** not at the AbacusSummit values.
 
