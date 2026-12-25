@@ -15,6 +15,7 @@ from cold_fold_signatures.shapes import (  # noqa: E402
     ShapeConfig,
     ShapeStatus,
     growth_curve,
+    light_radii,
     measure_shape,
     petrosian_radius,
 )
@@ -154,6 +155,29 @@ def test_radii_of_an_exponential_disk_without_blur():
     result = measure(image, psf=psf_stamp(galsim.Gaussian(fwhm=0.6)))
     assert result.r_e_arcsec == pytest.approx(r50 * 4.0 / 1.67835, rel=0.005)
     assert result.c == pytest.approx(r90 / r50, rel=0.005)
+
+
+@pytest.mark.parametrize("n", [1.0, 4.0])
+@pytest.mark.parametrize("half_light_radius", [1.0, 2.0, 4.0])
+@pytest.mark.parametrize("q", [0.8, 0.4])
+def test_blur_is_removed_from_radius_and_concentration(n, half_light_radius, q):
+    galaxy = disk(q=q, half_light_radius=half_light_radius, n=n)
+    # Truth is drawn on pixels three times finer, which blur the core less.
+    sharp = galsim.Convolve(galaxy, galsim.Gaussian(fwhm=0.2))
+    fine = sharp.drawImage(nx=901, ny=901, scale=SCALE / 3, dtype=float).array
+    r50, r90, _ = light_radii(fine, (450.0, 450.0), ShapeConfig())
+    result = measure(draw(galaxy))
+    assert result.r_e_arcsec == pytest.approx(r50 * SCALE / 3, rel=0.05)
+    assert result.c == pytest.approx(r90 / r50, rel=0.05)
+
+
+def test_radius_does_not_depend_on_the_seeing():
+    galaxy = disk(half_light_radius=2.0)
+    radii = []
+    for fwhm in (0.9, 1.2, 1.6):
+        psf = galsim.Moffat(beta=3.0, fwhm=fwhm)
+        radii.append(measure(draw(galaxy, psf=psf), psf=psf_stamp(psf)).r_e_arcsec)
+    assert max(radii) / min(radii) < 1.02
 
 
 def test_de_vaucouleurs_is_more_concentrated_than_a_disk():

@@ -5,11 +5,14 @@ survey galaxies and mock galaxies injected into survey images:
 
 - e = sqrt(1 - q^2), q from PSF-corrected adaptive moments (GalSim HSM,
   re-Gaussianization, Hirata & Seljak 2003).
-- R_e = r50, the radius enclosing 50% of the light.
-- c = r90 / r50.
+- R_e = r50, the radius enclosing 50% of the light, after PSF correction.
+- c = r90 / r50, after PSF correction.
 
-R_e and c are measured on the image as observed. The prereg asks for a PSF
-correction for e only, so blur enlarges R_e of small galaxies.
+The radii are corrected with a multi-Gaussian expansion (Emsellem et al. 1994;
+Cappellari 2002): the light profiles of the galaxy and the PSF are written as
+sums of circular Gaussians, for which blurring has an exact formula.
+Correcting R_e and c goes beyond A1, which asks for it for e only; the prereg
+needs a dated amendment before this is frozen.
 
 This module measures one postage stamp. It does not fetch images, choose
 galaxies, inject mocks or compute Q_s. It needs requirements-shapes.txt.
@@ -25,9 +28,13 @@ from enum import Enum
 
 import galsim
 import numpy as np
+from scipy.optimize import nnls
 
 # Each pixel is split into SUBPIXELS x SUBPIXELS equal parts at aperture edges.
 SUBPIXELS = 5
+
+# Widths of the Gaussians in a light profile are log-spaced by about this factor.
+GAUSSIAN_STEP = 1.3
 
 
 @dataclass(frozen=True)
@@ -50,6 +57,7 @@ class ShapeStatus(Enum):
     NO_MOMENTS = "no_moments"  # adaptive moments did not converge
     UNRESOLVED = "unresolved"  # too small for a reliable PSF correction
     UNPHYSICAL = "unphysical"  # corrected distortion is 1 or more
+    NO_PROFILE = "no_profile"  # the PSF-corrected light profile has no radii
 
 
 @dataclass(frozen=True)
@@ -94,7 +102,7 @@ def measure_shape(
     radii = light_radii(image, centre, config)
     if radii is None:
         return ShapeResult(ShapeStatus.TRUNCATED)
-    r50, r90, aperture = radii
+    aperture = radii[2]
 
     if (mask | ~usable)[_pixel_radii(image.shape, centre) <= aperture].any():
         return ShapeResult(ShapeStatus.MASKED)
@@ -104,6 +112,10 @@ def measure_shape(
     distortion = _distortion(moments)
     if distortion >= 1:
         return ShapeResult(ShapeStatus.UNPHYSICAL)
+    unblurred = _unblurred_radii(image, centre, psf, aperture, config)
+    if unblurred is None:
+        return ShapeResult(ShapeStatus.NO_PROFILE)
+    r50, r90, _ = unblurred
     angle = math.atan2(moments.corrected_e2, moments.corrected_e1) / 2
     return ShapeResult(
         status=ShapeStatus.OK,
@@ -175,11 +187,63 @@ def petrosian_radius(
 
 
 def light_radii(image, centre, config):
-    """Return (r50, r90, aperture) in pixels, or None if the aperture does not fit."""
+    """Return (r50, r90, aperture) in pixels, as observed.
+
+    None means that the aperture does not fit in the stamp.
+    """
     radii = _radius_grid(image.shape, centre)
     if len(radii) == 0:
         return None
-    curve = growth_curve(image, centre, radii)
+    return _radii_from_curve(radii, growth_curve(image, centre, radii), config)
+
+
+def _unblurred_radii(image, centre, psf, aperture, config):
+    """Return (r50, r90, aperture) in pixels with the PSF removed, or None."""
+    psf_centre = _light_centre(psf)
+    psf_edge = _radius_grid(psf.shape, psf_centre)[-1]
+    psf_widths, psf_light = _gaussian_profile(psf, psf_centre, psf_edge)
+    psf_light = psf_light / psf_light.sum()
+    widths, light = _gaussian_profile(image, centre, aperture, psf_widths, psf_light)
+    radii = _radius_grid(image.shape, centre)
+    return _radii_from_curve(radii, _gaussian_light(radii, widths) @ light, config)
+
+
+def _gaussian_profile(image, centre, edge, psf_widths=(0.0,), psf_light=(1.0,)):
+    """Fit the light inside edge with circular Gaussians blurred by the PSF.
+
+    Returns (widths, light) of the Gaussians before blurring. The light is
+    never negative, which keeps the deblurring stable. Circular apertures
+    average over angle, so an elongated PSF enters as its angular average.
+    """
+    count = 2 + math.ceil(math.log(2 * edge) / math.log(GAUSSIAN_STEP))
+    widths = np.geomspace(0.5, edge, count)
+    # The first ring is wide because light inside about a pixel depends on the
+    # pixel grid; narrower ones gave 9% errors in c for compact spheroids.
+    radii = np.arange(1.5, edge + 0.5, 0.5)
+    # Sky noise in a ring grows as the square root of its area.
+    noise = np.sqrt(np.diff(np.square(radii), prepend=0.0))
+    rings = np.diff(growth_curve(image, centre, radii), prepend=0.0)
+    model = sum(
+        share * _gaussian_light(radii, np.hypot(widths, psf_width))
+        for psf_width, share in zip(psf_widths, psf_light)
+    )
+    model = np.diff(model, axis=0, prepend=0.0)
+    light, _ = nnls(model / noise[:, None], rings / noise)
+    return widths, light
+
+
+def _gaussian_light(radii, widths):
+    """Light inside each radius (rows) for unit Gaussians of each width (columns)."""
+    return -np.expm1(-0.5 * np.square(radii[:, None] / widths[None, :]))
+
+
+def _light_centre(image):
+    y, x = np.indices(image.shape)
+    total = image.sum()
+    return float((x * image).sum() / total), float((y * image).sum() / total)
+
+
+def _radii_from_curve(radii, curve, config):
     petrosian = _petrosian_from_curve(radii, curve, config)
     if petrosian is None:
         return None

@@ -3,7 +3,7 @@
     python scripts/shape_recovery.py > recovery.md
 
 Truth for R_e and c is the same estimator on the same galaxy without noise and
-with a negligible 0.2 arcsec blur; truth for e is sqrt(1 - q^2). These are smooth Sersic galaxies on blank
+with a small 0.2 arcsec blur, drawn on pixels three times finer; truth for e is sqrt(1 - q^2). These are smooth Sersic galaxies on blank
 sky, not IllustrisTNG galaxies in DR9 images, so this is a first check and not
 the injection-recovery test the prereg requires. No survey data are used.
 """
@@ -49,18 +49,20 @@ def recover(cell, realizations=20):
         return thing.drawImage(nx=size, ny=size, scale=scale).array.astype(float)
 
     psf = draw(PSF, 63)
-    # A 0.2 arcsec blur keeps the spheroid core drawable in little memory.
-    sharp = draw(galsim.Convolve(galaxy, galsim.Gaussian(fwhm=0.2)))
+    # The small blur keeps the spheroid core drawable in little memory.
+    fine = 3 * SIZE
+    sharp = galsim.Convolve(galaxy, galsim.Gaussian(fwhm=0.2))
+    sharp = sharp.drawImage(nx=fine, ny=fine, scale=scale / 3, dtype=float).array
+    r50, r90, _ = light_radii(sharp, (fine // 2, fine // 2), CONFIG)
     blurred = draw(galsim.Convolve(galaxy, PSF))
-    mask = np.zeros(sharp.shape, dtype=bool)
-    ones = np.ones(sharp.shape)
-    r50, r90, _ = light_radii(sharp, (SIZE // 2, SIZE // 2), CONFIG)
+    mask = np.zeros(blurred.shape, dtype=bool)
+    ones = np.ones(blurred.shape)
 
     sigma = math.sqrt(np.sum(blurred**2)) / snr
     rng = np.random.default_rng(derive_seed(MASTER_SEED, f"shape-recovery:{cell}"))
     results = [
         measure_shape(
-            blurred + sigma * rng.standard_normal(sharp.shape),
+            blurred + sigma * rng.standard_normal(blurred.shape),
             ones / sigma**2,
             mask,
             psf,
@@ -80,7 +82,7 @@ def recover(cell, realizations=20):
     return (
         cell,
         bias("e", math.sqrt(1 - q * q)),
-        bias("r_e_arcsec", r50 * scale),
+        bias("r_e_arcsec", r50 * scale / 3),
         bias("c", r90 / r50),
         dict(lost),
         realizations,
