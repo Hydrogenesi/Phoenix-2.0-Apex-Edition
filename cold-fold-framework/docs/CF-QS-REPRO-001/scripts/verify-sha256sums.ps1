@@ -1,40 +1,39 @@
+# Checks HASH-01 to HASH-05 for the current folder. HASH-05 needs the digest of
+# SHA256SUMS.txt from a trusted record kept outside this folder.
+param([string]$ExpectedDigest)
+
 $root = (Get-Location).Path
 $manifest = Join-Path $root "SHA256SUMS.txt"
+if (-not (Test-Path -LiteralPath $manifest -PathType Leaf)) { throw "HASH-01 FAIL: Manifest missing." }
 
-$listed = [System.Collections.Generic.HashSet[string]]::new()
-
-$results = @(foreach ($line in [System.IO.File]::ReadAllLines($manifest)) {
-    if ($line -notmatch '^([0-9a-fA-F]{64})  (.+)$') {
-        throw "Malformed hash manifest entry: $line"
+$listed = [System.Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
+$entries = @(foreach ($line in [System.IO.File]::ReadAllLines($manifest)) {
+    if ($line -notmatch '^([0-9a-fA-F]{64})  (.+)$') { throw "HASH-01 FAIL: Malformed entry: $line" }
+    $expected, $relative = $Matches[1], $Matches[2]
+    if ($relative -match '[\\:]' -or $relative.StartsWith('/') -or $relative -match '(^|/)\.\.?(/|$)') {
+        throw "HASH-01 FAIL: Unsafe path: $relative"
     }
-
-    $expected = $Matches[1]
-    $relative = $Matches[2]
-    if (-not $listed.Add($relative)) { throw "Listed twice: $relative" }
-    $path = Join-Path $root $relative
-
-    $status = if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { "MISSING" }
-        elseif ((Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash -eq $expected) { "PASS" }
-        else { "FAIL" }
-    [pscustomobject]@{ File = $relative; Status = $status }
+    if (-not $listed.Add($relative)) { throw "HASH-01 FAIL: Duplicate path: $relative" }
+    [pscustomobject]@{ Expected = $expected; File = $relative }
 })
+if ($entries.Count -eq 0) { throw "HASH-01 FAIL: The manifest is empty." }
+Write-Host "HASH-01 PASS: $($entries.Count) well-formed entries."
 
-if ($results.Count -eq 0) { throw "The hash manifest is empty." }
-
-$results += @(Get-ChildItem -LiteralPath $root -Recurse -File -Force | ForEach-Object {
-    $relative = [System.IO.Path]::GetRelativePath($root, $_.FullName).Replace('\','/')
-    if ($relative -ne "SHA256SUMS.txt" -and
-        $relative -notmatch '(^|/)\.git(/|$)' -and
-        -not $listed.Contains($relative)) {
-        [pscustomobject]@{ File = $relative; Status = "UNEXPECTED" }
-    }
+$problems = @(foreach ($entry in $entries) {
+    $path = Join-Path $root $entry.File
+    if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { "MISSING  $($entry.File)" }
+    elseif ((Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash -ne $entry.Expected) { "CHANGED  $($entry.File)" }
 })
+if ($problems.Count -gt 0) { $problems; throw "HASH-02/03 FAIL: $($problems.Count) missing or changed file(s)." }
+Write-Host "HASH-02/03 PASS: Every recorded file is present and matches."
 
-$problems = @($results | Where-Object Status -ne "PASS")
-$problems | Format-Table -AutoSize
+$unexpected = @(Get-ChildItem -LiteralPath $root -Recurse -File -Force |
+    ForEach-Object { [System.IO.Path]::GetRelativePath($root, $_.FullName).Replace('\', '/') } |
+    Where-Object { $_ -ne "SHA256SUMS.txt" -and $_ -notmatch '(^|/)\.git(/|$)' -and -not $listed.Contains($_) })
+if ($unexpected.Count -gt 0) { $unexpected; throw "HASH-04 FAIL: $($unexpected.Count) file(s) not in the manifest." }
+Write-Host "HASH-04 PASS: No unlisted files."
 
-if ($problems.Count -gt 0) {
-    throw "SHA-256 verification failed: $($problems.Count) problem(s)."
-}
-
-Write-Host "PASS: $($results.Count) files verified."
+if (-not $ExpectedDigest) { Write-Host "HASH-05 NOT EVALUATED: No trusted digest given."; exit 0 }
+if ($ExpectedDigest -notmatch '^[0-9a-fA-F]{64}$') { throw "HASH-05 FAIL: The expected digest is not a SHA-256 value." }
+if ((Get-FileHash -LiteralPath $manifest -Algorithm SHA256).Hash -ne $ExpectedDigest) { throw "HASH-05 FAIL: Manifest digest mismatch." }
+Write-Host "HASH-05 PASS: The manifest matches the trusted digest."

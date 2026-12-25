@@ -1,7 +1,7 @@
 # Cold Fold Q_s Reproducibility Manifest
 
 **Manifest ID:** `CF-QS-REPRO-001`  
-**Version:** `0.3.1-draft` (0.2.0-draft with verified values filled in; primary repository confirmed)  
+**Version:** `0.4.0-draft` (merges the author's 0.3.0-draft, from the review of pull request 175, with the verified values of 0.3.1-draft)  
 **Status:** DRAFT / NOT SCIENTIFICALLY VALIDATED  
 **Project:** Cold Fold Framework  
 **Purpose:** Reproduce and independently audit the Q_s analysis.
@@ -89,6 +89,18 @@ Every gate stays NOT EVALUATED. The third column is evidence for a reviewer, not
 | G07 | Coefficients, conversions, code, inputs, outputs and sensitivity evidence recorded | Coefficients, conversions and code recorded here | Inputs, outputs, sensitivity evidence | NOT EVALUATED |
 | G08 | Uncertainty-aware end-to-end robustness demonstrated | None | Everything above | NOT EVALUATED |
 
+### Integrity sub-gates of G07
+
+From the author's 0.3.0-draft. The script result is evidence; a reviewer decides the status.
+
+| Sub-gate | Check | Made by | Status |
+|---|---|---|---|
+| HASH-01 | The hash manifest exists, is not empty, and has only well-formed, safe, unique paths | `verify-sha256sums.ps1` | NOT EVALUATED |
+| HASH-02/03 | Every recorded file is present and matches its hash | `verify-sha256sums.ps1` | NOT EVALUATED |
+| HASH-04 | The folder has no unlisted files | `verify-sha256sums.ps1` | NOT EVALUATED |
+| HASH-05 | The hash manifest matches a digest from an independently trusted record | `verify-sha256sums.ps1 -ExpectedDigest` | NOT EVALUATED |
+| HASH-06 | The complete provenance record has been reviewed | Reviewer | NOT EVALUATED |
+
 For each gate, record: test ID and exact command; input and output artifact paths; SHA-256 hashes; observed result; acceptance criterion and outcome; reviewer and review date.
 
 ## 6. Sensitivity and uncertainty results
@@ -124,7 +136,13 @@ To make a new hash manifest after the files are final:
 pwsh -NoProfile -File .\scripts\make-sha256sums.ps1
 ```
 
-`make-sha256sums.ps1` is section 7.3 of version 0.2.0, unchanged. `verify-sha256sums.ps1` replaces section 7.4, which passed an empty hash manifest and did not flag added files; the new script fails on both. Both were tested on PowerShell 7.5.4 for Linux, on clean, changed, missing and added files. They have not been run on Windows.
+To check HASH-05 as well, add the digest of `SHA256SUMS.txt` from the trusted record:
+
+```powershell
+pwsh -NoProfile -File .\scripts\verify-sha256sums.ps1 -ExpectedDigest <digest>
+```
+
+`make-sha256sums.ps1` is section 7.3 of the author's drafts, unchanged. `verify-sha256sums.ps1` joins sections 7.4 to 7.6 of the 0.3.0-draft in one script. It also fails on an empty hash manifest, and it takes the digest as an option instead of prompting. It was tested on PowerShell 7.5.4 for Linux with 16 good and tampered cases. It has not been run on Windows.
 
 **Line endings.** Git on Windows can convert line endings, so the same commit can give different hashes on Windows and Linux. To hash source code, export it first:
 
@@ -132,7 +150,7 @@ pwsh -NoProfile -File .\scripts\make-sha256sums.ps1
 git -c core.autocrlf=false archive --format=tar --output=snapshot.tar 5e564793743e866fa0c7fb2e83c68888d6b68f30
 ```
 
-Store the SHA-256 of `SHA256SUMS.txt` outside this folder, in a separately versioned release record.
+Store the SHA-256 of `SHA256SUMS.txt` outside this folder, in a separately versioned release record. The digest used for HASH-05 must come from that record. Record the output of each verification, its time, the repository revision and the reviewer.
 
 **Limit:** Matching hashes establish file integrity relative to the recorded manifest, not scientific correctness, source authenticity, or independent reproduction.
 
@@ -146,7 +164,8 @@ A reviewer must be able to:
 4. Run the recorded commands.
 5. Reproduce outputs within documented numerical tolerances.
 6. Recalculate uncertainty and significance.
-7. Evaluate all seven prerequisite gates and the final scientific acceptance gate.
+7. Evaluate G01 to G07, including HASH-01 to HASH-06.
+8. Evaluate G08 only after all prerequisite gates pass.
 
 Today a reviewer can do steps 1 and 4 for the software tests, and step 3 except for the container image and package hashes. The other steps need the real inputs.
 
@@ -158,6 +177,16 @@ Today a reviewer can do steps 1 and 4 for the software tests, and step 3 except 
 **Review date:** NOT RECORDED
 
 Acceptance requires verified provenance, reproducible execution, documented uncertainty and robust end-to-end comparisons. Any unresolved failed or unevaluated gate blocks final scientific acceptance.
+
+**Conditions for G08**
+
+- [ ] G01 to G06 passed with supporting scientific evidence.
+- [ ] G07 passed, including all integrity sub-gates.
+- [ ] Independent reproduction completed successfully.
+- [ ] Uncertainty-aware end-to-end comparisons demonstrate robust conclusions.
+- [ ] Final reviewer approval and evidence recorded.
+
+**Failure rule:** Any failed integrity check blocks G07 and therefore G08. Missing or unevaluated evidence also prevents final acceptance.
 
 **Final report SHA-256:** PENDING  
 **Archive/deposit identifier:** PENDING  
