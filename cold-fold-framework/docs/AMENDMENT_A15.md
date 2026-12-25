@@ -50,7 +50,7 @@ Means of 12 repeats. The largest standard error is 0.002.
 
 ## Weak points
 
-1. **There is no check yet that TNG spirals have a realistic spread of shapes.** The table above shows why this matters. Huertas-Company et al. found that shape type and light profile are only weakly linked in TNG. One option is to compare TNG with real galaxies outside the survey's redshift range. That needs its own amendment.
+1. **There is no check yet that TNG spirals have a realistic spread of shapes.** The table above shows why this matters. Huertas-Company et al. found that shape type and light profile are only weakly linked in TNG. [Amendment A16](AMENDMENT_A16.md) deals with this by comparing three simulations.
 2. **The cutoffs come from Galaxy Zoo 2,** which used other images and corrected its votes for distance. Galaxy Zoo DESI advises against splitting galaxies into classes at all, and prefers using the vote fractions directly.
 3. **The spiral count may be too low for H.** The preregistration needs 620,000 classified spirals (F4). How many pass these cutoffs has not been counted. A15 does not set the cutoff for H.
 4. **The 0.05 limit in the model check was proposed for this amendment.** It does not come from a paper.

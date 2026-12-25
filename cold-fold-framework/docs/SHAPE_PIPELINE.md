@@ -169,8 +169,8 @@ made-up data only.
   registered recovery test.
 - Place IllustrisTNG galaxies in g and z images too, and run the Galaxy Zoo DESI model
   on them. [Amendment A15](AMENDMENT_A15.md) needs its vote fractions to pick spirals.
-- Check that IllustrisTNG spirals have a realistic spread of shapes. If they vary 10%
-  too much in c alone, Q_s reads about 1.06 without any signal.
+- Get galaxy images from TNG100-1, TNG50-1 and EAGLE, build the Q_s mocks with each, and
+  run the agreement check of [amendment A16](AMENDMENT_A16.md) before unblinding.
 - Settle how many particles the fast mocks use. Q_s needs halos down to 10^11.5 solar masses.
 - Run Q_s on the real mocks, once they exist and carry IllustrisTNG shapes.
 
