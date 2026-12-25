@@ -11,7 +11,8 @@ DR9 publishes the size of the coadd PSF but not its image, so the PSF is
 built from stars in the same coadd, as the prereg's shape amendment says.
 
 Real survey galaxies must not be measured before the pipeline is frozen.
-The values in BrickConfig are proposals until the author freezes them.
+The star minimum, neighbour limit and flag choices are working settings,
+accepted by the author on 25 Dec 2026 for the mock tests and not yet frozen.
 """
 
 from __future__ import annotations

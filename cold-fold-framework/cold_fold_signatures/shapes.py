@@ -16,7 +16,8 @@ Correcting R_e and c extends A1 and follows amendment A10 (25 Dec 2026).
 This module measures one postage stamp. It does not fetch images, choose
 galaxies, inject mocks or compute Q_s. It needs requirements-shapes.txt.
 
-The values in ShapeConfig are proposals until the author freezes them.
+The values in ShapeConfig are working settings, accepted by the author on
+25 Dec 2026 for the mock tests and not yet frozen.
 """
 
 from __future__ import annotations

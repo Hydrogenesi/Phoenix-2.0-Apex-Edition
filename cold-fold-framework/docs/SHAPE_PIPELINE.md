@@ -81,17 +81,20 @@ Not yet copied into the preregistration document.
 > recovery limit for most small galaxies. This extends A1, which corrected e
 > only. No survey statistic had been computed.
 
-## Decisions for the author
+## Working settings, accepted by the author on 25 Dec 2026 (UTC)
 
-1. **S/N cut:** the prereg has none for shapes. Add one?
-2. **Total light:** the prereg does not define it. Proposed: light inside two
-   Petrosian radii, circular apertures, threshold 0.2 (the SDSS definition).
-3. **Size cut:** the prereg requires one but gives no value. Proposed: HSM
-   resolution factor of at least 1/3.
-4. **Neighbour limit:** proposed 5% of the galaxy's flux. Fainter neighbours
-   stay in the image and add a little light.
-5. **Large-galaxy flag (GALAXY):** proposed not to exclude on it, because it
-   covers the large galaxies themselves.
+For the mock tests. They can change until the pipeline is frozen.
+
+| Setting | Value |
+|---|---|
+| Total light | Light inside two Petrosian radii, circular apertures, threshold 0.2 (SDSS definition) |
+| Size cut | HSM resolution factor of at least 1/3 |
+| Stars for the PSF | At least 5 usable stars near the galaxy |
+| Neighbours | Exclude if a neighbour inside the aperture has more than 5% of the galaxy's flux |
+| Large-galaxy flag (GALAXY) | Does not exclude, because it covers the large galaxies themselves |
+
+**Still open:** a minimum S/N, to be set from the mock injection tests before any
+survey galaxy is measured.
 
 ## Still to build for B06
 
