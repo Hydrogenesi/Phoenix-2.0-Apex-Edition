@@ -1,6 +1,6 @@
 """Raw-image galaxy shapes for Q_s: eccentricity e, half-light radius R_e, concentration c.
 
-Implements prereg amendment A1 (18 Dec 2026). The same function measures
+Implements prereg amendments A1 (18 Dec 2026) and A10 (25 Dec 2026). The same function measures
 survey galaxies and mock galaxies injected into survey images:
 
 - e = sqrt(1 - q^2), q from PSF-corrected adaptive moments (GalSim HSM,
@@ -11,8 +11,7 @@ survey galaxies and mock galaxies injected into survey images:
 The radii are corrected with a multi-Gaussian expansion (Emsellem et al. 1994;
 Cappellari 2002): the light profiles of the galaxy and the PSF are written as
 sums of circular Gaussians, for which blurring has an exact formula.
-Correcting R_e and c goes beyond A1, which asks for it for e only; the prereg
-needs a dated amendment before this is frozen.
+Correcting R_e and c extends A1 and follows amendment A10 (25 Dec 2026).
 
 This module measures one postage stamp. It does not fetch images, choose
 galaxies, inject mocks or compute Q_s. It needs requirements-shapes.txt.

@@ -55,9 +55,11 @@ The first column used a slightly coarser truth (blurred spheroid cores by up to
 An S/N cut would remove most of these. Survey and mock galaxies are measured
 the same way, so they share these biases if the mocks match the survey.
 
-## Draft amendment for the author's approval (not yet in the prereg)
+## Amendment A10: approved by the author, 25 Dec 2026 (UTC)
 
-> **A10. PSF correction of R_e and c (proposed 25 Dec 2026).** R_e and c are
+Not yet copied into the preregistration document.
+
+> **A10. PSF correction of R_e and c (approved 25 Dec 2026).** R_e and c are
 > corrected for the image PSF, as e already is. The azimuthally averaged light
 > profiles of the galaxy and the PSF are fitted with non-negative
 > multi-Gaussian expansions; r50 and r90 are taken from the galaxy profile
@@ -68,11 +70,10 @@ the same way, so they share these biases if the mocks match the survey.
 
 ## Decisions for the author
 
-1. **Amendment A10:** approve the text above, or change it.
-2. **S/N cut:** the prereg has none for shapes. Add one?
-3. **Total light:** the prereg does not define it. Proposed: light inside two
+1. **S/N cut:** the prereg has none for shapes. Add one?
+2. **Total light:** the prereg does not define it. Proposed: light inside two
    Petrosian radii, circular apertures, threshold 0.2 (the SDSS definition).
-4. **Size cut:** the prereg requires one but gives no value. Proposed: HSM
+3. **Size cut:** the prereg requires one but gives no value. Proposed: HSM
    resolution factor of at least 1/3.
 
 ## Still to build for B06
