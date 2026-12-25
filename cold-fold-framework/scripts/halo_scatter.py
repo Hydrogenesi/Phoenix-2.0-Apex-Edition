@@ -74,14 +74,18 @@ def halo_abundance(log_halo):
 
 
 def draw_population(scatter, limit, seed, halos=12_000_000):
-    """Draw made-up galaxies that pass the selection and have an inferred halo mass."""
+    """Draw made-up galaxies that pass the selection and have an inferred halo mass.
+
+    scatter is in dex, or a function of true log halo mass and redshift.
+    """
     rng = np.random.default_rng(seed)
     grid = np.linspace(*HALO_MASS_RANGE, 4501)
     steps = (halo_abundance(grid)[1:] + halo_abundance(grid)[:-1]).cumsum()
     halo = np.interp(rng.random(halos), np.append(0, steps / steps[-1]), grid)
     # Constant density in a nearby volume: the count grows as z^3.
     z = np.cbrt(rng.uniform(MIN_REDSHIFT**3, MAX_REDSHIFT**3, halos))
-    mass = stellar_mass(halo, z) + scatter * rng.normal(size=halos)
+    width = scatter(halo, z) if callable(scatter) else scatter
+    mass = stellar_mass(halo, z) + width * rng.normal(size=halos)
     kept = mass >= limit(z)
     halo, z, mass = halo[kept], z[kept], mass[kept]
     inferred = halo_mass(mass, z)

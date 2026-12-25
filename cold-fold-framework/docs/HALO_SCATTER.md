@@ -23,7 +23,8 @@ real mocks were used. Gate G02 stays NOT EVALUATED.
 ## Proposed interpretation
 
 The mocks need a scatter that matches the survey's, including the measurement error
-in stellar mass. The preregistration does not state a value. The mismatch, not the
+in stellar mass. The preregistration did not state a value;
+[amendment A12](AMENDMENT_A12.md), approved after this study, now does. The mismatch, not the
 size of the scatter, is what matters most.
 
 ## Check on the false-alarm rate
