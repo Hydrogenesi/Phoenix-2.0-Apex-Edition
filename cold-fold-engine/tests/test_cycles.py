@@ -6,6 +6,8 @@ unreachable. These tests fail if that ever regresses.
 
 from __future__ import annotations
 
+from itertools import pairwise
+
 import pytest
 
 import cold_fold_engine as cf
@@ -46,7 +48,7 @@ def test_collapse_decays_tension_to_zero():
     tensions = [r.state.tension for r in trace]
     assert tensions[0] == 50
     assert tensions[-1] == 0
-    assert all(b <= a for a, b in zip(tensions, tensions[1:])), "decay not monotonic"
+    assert all(b <= a for a, b in pairwise(tensions)), "decay not monotonic"
 
 
 def test_collapse_stops_at_fixed_point():

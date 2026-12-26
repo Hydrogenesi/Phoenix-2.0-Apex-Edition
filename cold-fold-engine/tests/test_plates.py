@@ -7,6 +7,8 @@ assert that BLOCKED and FAILED are genuinely reachable.
 
 from __future__ import annotations
 
+from dataclasses import FrozenInstanceError
+
 import pytest
 
 import cold_fold_engine as cf
@@ -57,7 +59,7 @@ def test_apply_does_not_mutate_input():
 
 def test_state_is_frozen():
     state = cf.EngineState()
-    with pytest.raises(Exception):
+    with pytest.raises(FrozenInstanceError):
         state.band = 4  # type: ignore[misc]
 
 
