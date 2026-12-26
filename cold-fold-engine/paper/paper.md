@@ -7,7 +7,9 @@ tags:
   - reproducibility
   - design by contract
 authors:
-  - name: 'James Paul Stanley Jr.'
+  - given-names: James Paul
+    surname: Stanley
+    suffix: Jr.
     orcid: '0000-0003-1898-6907'
     affiliation: 1
 affiliations:
@@ -49,7 +51,8 @@ three commitments:
 2. **Determinism checked by machine.** Transitions contain no randomness,
    clock reads, or I/O. `Trace.digest()` computes SHA-256 over the canonical
    JSON of the full trace, so a test can assert a run's identity rather than
-   rely on the author's claim. Reference digests ship with the package.
+   rely on the author's claim. Reference digests are kept in
+   the repository.
 3. **Computed, not declared, behaviour.** The default substrate has 127 nodes,
    the Mersenne prime $2^7 - 1$. Every attempt to split it evenly leaves a
    residue, which is banked as a dimensionless *tension* token. Stalls
