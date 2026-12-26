@@ -1,0 +1,5 @@
+$ python -m pytest -q -p no:cacheprovider --ignore=tests/test_shapes.py --ignore=tests/test_dr9.py --ignore=tests/test_injection.py --ignore=tests/test_brick_edges.py
+........................................................................ [ 78%]
+....................                                                     [100%]
+92 passed, 1 skipped in 5.53s
+exit code 0

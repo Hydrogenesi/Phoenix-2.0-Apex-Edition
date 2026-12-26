@@ -1,0 +1,3 @@
+# Keep these files byte for byte, so that their recorded hashes match on Windows too.
+CF-QS-REPRO-001/** -text
+CF-QS-REPRO-001-signature/** -text
