@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=61", "wheel"]
+requires = ["setuptools>=77", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -7,7 +7,7 @@ name = "tau-runtime"
 version = "0.1.0"
 description = "TAU Engine runtime: state model, command dispatcher, diagnostics and persistence on the TAU v1.1.0 schemas"
 readme = "README.md"
-license = { text = "MIT" }
+license = "MIT"
 authors = [{ name = "James Paul Stanley Jr." }]
 requires-python = ">=3.10"
 # cold-fold-engine is not on PyPI: install it from ../cold-fold-engine first (see README).
