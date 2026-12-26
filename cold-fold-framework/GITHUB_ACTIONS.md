@@ -56,6 +56,17 @@ pip-compile --generate-hashes --allow-unsafe --strip-extras --no-emit-index-url 
   --output-file requirements-test.lock requirements.txt requirements-test.txt requirements-governance.txt
 ```
 
+`requirements-all.lock` adds the shape pipeline packages in `requirements-shapes.txt`
+(GalSim, SciPy, Astropy). The test workflow installs it. It is built with uv, and takes
+every shared version from the two lockfiles above, so regenerate it after them:
+
+```bash
+uv pip compile --python-version 3.12 --python-platform x86_64-manylinux_2_28 --generate-hashes \
+  -c requirements.lock -c requirements-test.lock \
+  requirements.txt requirements-test.txt requirements-governance.txt requirements-shapes.txt \
+  -o requirements-all.lock
+```
+
 ### 3. Deploy (`deploy.yml`)
 - **Trigger:** Successful build + manual workflow_dispatch
 - **Actions:**
