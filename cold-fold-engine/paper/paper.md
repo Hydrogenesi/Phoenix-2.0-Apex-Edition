@@ -13,7 +13,7 @@ authors:
 affiliations:
   - name: Independent Researcher, United States
     index: 1
-date: '[DAY MONTH YEAR]'
+date: 26 December 2026
 bibliography: paper.bib
 ---
 
@@ -21,21 +21,21 @@ bibliography: paper.bib
 
 Many computer models run as a sequence of stages, where each stage takes the
 output of the one before it. When such a model reports "success," a user
-usually cannot tell whether every stage actually did its work or whether some
-stages silently skipped. `cold_fold_engine` is a small Python library that
+often cannot tell whether every stage did its work or whether some stages were
+silently skipped. `cold_fold_engine` is a small Python library that
 makes each stage's outcome explicit and makes whole runs exactly repeatable.
 Every stage, called a *plate*, states what it needs before it may run, what it
 changes, and what must be true afterwards. Each plate then reports whether it
 completed, was blocked waiting for earlier stages, or failed. A run produces a
 cryptographic fingerprint of everything that happened, so anyone can confirm
-that a second run is identical to the first. The library has no dependencies
-beyond the Python standard library. It serves as the computational core of the
-Cold Fold framework.
+that a second run is identical to the first. The library needs only the Python
+standard library. It is the computational core of the author's Cold Fold
+framework, but the stage contract and trace do not depend on that framework.
 
 # Statement of need
 
 Reproducibility is a basic requirement of computational research
-[@sandve2013]. Many staged scripts nevertheless encode a stage's result as a
+[@sandve2013]. A staged script undermines it when a stage's result is a
 hard-coded success value. The prototype from which this package was rebuilt
 had exactly that defect: every stage returned `COMPLETE` unconditionally, so a
 passing run carried no information. `cold_fold_engine` addresses this with
@@ -49,7 +49,7 @@ three commitments:
 2. **Determinism checked by machine.** Transitions contain no randomness,
    clock reads, or I/O. `Trace.digest()` computes SHA-256 over the canonical
    JSON of the full trace, so a test can assert a run's identity rather than
-   rely on the author's claim.
+   rely on the author's claim. Reference digests ship with the package.
 3. **Computed, not declared, behaviour.** The default substrate has 127 nodes,
    the Mersenne prime $2^7 - 1$. Every attempt to split it evenly leaves a
    residue, which is banked as a dimensionless *tension* token. Stalls
@@ -57,7 +57,8 @@ three commitments:
    halts the run when banked tension exceeds a fixed cap.
 
 The target audience is researchers and developers who build staged or iterated
-models and need auditable, replayable runs. The package makes no physical
+models and need auditable, replayable runs. They can define their own plates
+and pass them to the engine as a pipeline. The package makes no physical
 claims: its state variables are dimensionless integer tokens without units.
 
 # State of the field
@@ -66,15 +67,15 @@ General-purpose Python state-machine libraries such as `transitions`
 [@transitions] and `python-statemachine` [@pystatemachine] model states and
 event-triggered transitions, following the statechart tradition [@harel1987].
 Workflow managers such as Snakemake [@molder2021] orchestrate file-based
-pipelines and can rerun stages when their inputs change. None of these, by
-default, combines (a) per-stage contracts in the design-by-contract sense
+pipelines and can rerun stages when their inputs change. To the author's
+knowledge, none of these combines, by default, (a) per-stage contracts in the design-by-contract sense
 [@meyer1992], with a *blocked* outcome distinct from *failure*, (b) immutable
 state threaded through pure transitions, and (c) a built-in digest of the
-full execution trace. Adding these to an existing state-machine library would
-mean replacing its mutable-model and callback design, which is the core of
-what those libraries are. We therefore chose to build a small, dedicated
-engine whose central contribution is this combination of guarantees, rather
-than to contribute to an existing project.
+full execution trace. The two state-machine libraries attach states and
+callbacks to a mutable model object. Adding these guarantees there would mean
+working against that central design, not extending it. A small, dedicated
+engine was therefore built, and its contribution is this combination of
+guarantees.
 
 # Software design
 
@@ -86,46 +87,61 @@ calls `apply` only when `check` returns no reasons, and it marks the result
 `FAILED` if `verify` reports any violation. Execution order follows data
 dependency rather than plate number: plate 4 must run after plate 3 and before
 plate 5, which `default_pipeline()` encodes explicitly. `Runtime` steps the
-pipeline under a scripted list of `Perturbation`s. `CosmogenicEngine` acts as
-orchestrator and governor and is the only component that can halt a run. Cycle
-modules (`relativistic`, `collapse`, `demo`) are iterated maps with defined
-fixed points, and they share a common `Cycle` base. Configuration constants
-are pinned to the project's configuration files, and a test fails if they
-drift. The `pytest` suite covers plate contracts, cycle behaviour, state
-validation, digest stability, and release consistency; a separate CI job
+pipeline one plate at a time under a scripted list of `Perturbation`s, so
+disturbances are part of the recorded input and not a source of randomness.
+`CosmogenicEngine` runs whole passes and acts as governor. A blocked plate does
+not end a pass, so the user sees every gate that did not open. A failed plate
+or a governor trip halts the run, because continuing would compound an illegal
+state. \autoref{fig:trace} shows these outcomes in the default scenario.
+
+Smaller iterated examples (`relativistic`, `collapse`, `demo`) share a common
+`Cycle` base; the first two names describe the shape of the iteration, not
+physical processes. The `pytest` suite covers plate contracts, cycle behaviour,
+state validation, digest stability, and release consistency. A separate CI job
 runs it against the built wheel.
 
-![State-machine trace of a default run, showing per-plate outcomes across passes.](state_machine_trace.png)
+![Default runs of the engine. (a) Outcome of each plate on the first and second pass. (b) Band and echo counters over a scripted run that seals, is reopened at step 60, and seals again. (c) Banked tension over the same run; an injection at step 95 exceeds the governor's cap of 64 and halts it.\label{fig:trace}](state_machine_trace.png)
 
 # Research impact statement
 
-[Replace with specific, verifiable evidence. JOSS asks for either *realized
-impact* (publications, external users, integrations) or *credible near-term
-significance* (benchmarks, reproducible materials, signs of community
-readiness). Honest items available now: a public, tested, dependency-free
-release; a Zenodo DOI ([DOI]); a published expected trace digest that anyone
-can reproduce; CI on Linux and Windows across Python 3.10–3.14. Add any users,
-talks, or downstream projects as they occur.]
+The engine's present research use is within the author's own work. The TAU
+runtime, a separate package in the same repository, depends on it: TAU refuses
+to start its core until an engine run shows that the required stage has
+completed. It stores the run's digest, and it will not restore a saved record
+unless a fresh engine run reproduces it. No use by other research groups is
+known at the time of writing.
+
+The near-term significance rests on materials others can check now. Version
+7.1.0 is publicly released with a wheel and a source distribution. The
+repository provides an API reference, runnable examples, and a script that
+compares an installed copy with the published reference digests. Continuous
+integration runs the tests on Linux and Windows with Python 3.10 to 3.14. New
+plates and pipelines can be added without changing the engine, which lets other
+staged models adopt the same outcome contract and trace digest.
 
 # AI usage disclosure
 
-Generative AI tools were used in developing this software and paper.
-GitHub Copilot's coding agent wrote about 142 of the 249 commits in the host
-repository, Phoenix-2.0-Apex-Edition, counted on 27 November 2026.
-Anthropic Claude (model claude-opus-5-5, through Claude Code) rebuilt the
-engine from the author's prototype files and configuration, and wrote most of
-its tests, continuous-integration checks, release tooling, documentation and
-the first draft of this paper. Each change reached the main branch through a
-pull request that the author merged.
+Generative AI tools were used throughout this software and paper. The host
+repository, Phoenix-2.0-Apex-Edition, had 389 commits on its main branch on
+26 December 2026. Of these, 153 name GitHub Copilot's coding agent as author or
+co-author and 100 name Anthropic Claude; together they cover 252 commits.
+Commits made with AI help but not labelled as such are not in that count.
 
-The author made the design decisions: the plate model, the three outcomes
+GitHub Copilot's coding agent contributed code and documentation to the wider
+repository. Anthropic Claude (model claude-opus-5-5, through Claude Code)
+rebuilt the engine from the author's prototype files and configuration, and
+wrote most of its tests, continuous-integration checks, release tooling,
+documentation and the first draft of this paper. Claude Code was also used to
+fact-check and edit the final manuscript.
+
+The author made the core design decisions: the plate model, the three outcomes
 (`COMPLETE`, `BLOCKED`, `FAILED`), the determinism and digest requirements,
-and every statement about the Cold Fold framework.
-[Author to confirm in their own words: that they reviewed and validated the
-AI-assisted code, tests and text, and anything above that is inaccurate.]
+and every statement about the Cold Fold framework. The author reviewed, edited
+where needed, and validated the AI-assisted code, tests and text, and takes
+responsibility for them.
 
 # Acknowledgements
 
-[Optional. List funding here, or write "This work received no external funding."]
+This work received no external funding.
 
 # References

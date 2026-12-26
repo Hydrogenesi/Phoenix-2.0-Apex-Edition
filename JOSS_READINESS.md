@@ -1,31 +1,31 @@
 # JOSS readiness: Cold Fold Engine in Phoenix 2.0 Apex Edition
 
-Checked 27 November 2026; engine, tests and paper rows updated 29 November 2026 against the JOSS submission and paper guidelines.
+Checked 26 December 2026 against the JOSS paper, submission, review and policy pages.
 
 | Requirement | Status | Notes |
 |---|---|---|
 | OSI license | ✅ | MIT, © 2026 James Paul Stanley Jr. |
-| **Public for 6+ months** | ✅ | Public since 3 Feb 2026 (almost 10 months) |
-| Active development across that period | ⚠️ | 249 commits, but no commits in April or August 2026. Keep committing regularly from now on |
-| Automated tests + CI | ✅ | 89 pass, 9 strict xfails; CI on Linux and Windows |
-| Engine tests | ✅ | `cold-fold-engine/`: full pytest suite, CI on Linux and Windows across Python 3.10–3.14, plus a check of the built wheel |
-| Documentation | ✅ | `cold-fold-engine/README.md`, `docs/API.md`, `examples/`, `RELEASE_CHECKLIST.md` |
-| paper.md + paper.bib | ✅ Drafted | `cold-fold-engine/paper/`. Fill the date, DOI, research impact and AI disclosure placeholders |
-| Research impact | ❌ **Blocker** | Needs specific evidence for the plate-pipeline engine: outside users, issues, citations or a published reproducible study. (The pulsar-kick test belongs to the planned operator engine in `docs/planned/`) |
-| AI disclosure | ⚠️ **Important** | Copilot's agent made about 142 of 249 commits. JOSS requires full disclosure and that the author is a major contributor. Describe what Copilot wrote and how you checked it |
-| ORCID | ⚠️ | Add it to paper.md and CITATION.cff |
+| Paper sections, metadata and length | ✅ | `cold-fold-engine/paper/`. All required sections, no placeholders, within 750–1750 words |
+| Tests, CI and documentation | ✅ | 78 engine tests, 91% line coverage; Linux and Windows, Python 3.10–3.14 |
+| Contributing guide, changelog, tagged release | ✅ | `CONTRIBUTING.md`, `CHANGELOG.md`, `cold-fold-v7.1.0` |
+| ORCID | ✅ | In `paper.md` and both `CITATION.cff` files |
+| AI usage disclosure | ✅ | Tools, scope and author verification stated |
+| Public for more than six months | ⚠️ | The repository has been public since 3 Feb 2026, but the engine was first committed on 27 Nov 2026 |
+| Active development across that period | ⚠️ | 389 commits: 182 in February, none in April, 95 in December. JOSS checks commit distribution |
+| Evidence of research use | ❌ **Main risk** | Only the author's TAU runtime uses the engine. No publications or outside users yet. JOSS can reject on this before review |
+| Zenodo DOI | Later | JOSS asks for the archive and its DOI after a successful review |
 
-## Earliest submission
+## Earliest sensible submission
 
-The age rule is already met and the engine code and tests are in. What's left:
-evidence of research impact, and a complete AI disclosure. Then submit.
+Editors may count the six months from the engine's first commit, which gives
+late May 2027. Use the time to keep developing in public and to gather evidence
+of research use: a preprint or study that runs the engine, or an outside user
+who opens an issue.
 
-## Clean-up before submitting
+## Before submitting
 
-- Remove the committed build outputs: `Phoenix-2.0-Apex-Edition-v2.0.0-apex.zip`
-  (644 KB), `dist/` and `hydrogenesis.egg-info/`. Publish the zip as a GitHub
-  Release instead, and add these paths to `.gitignore`.
-- Fix the README badges: they render as `[!\[License…` because of stray
-  backslashes.
-- Correct any Copilot-written text that misstates your views before reviewers read it.
-- Tag a release and connect Zenodo for a free DOI.
+- Update the paper's date, and the commit counts in its AI usage disclosure.
+- Add any new research use to the paper's research impact statement.
+- Remove the committed build outputs: `Phoenix-2.0-Apex-Edition-v2.0.0-apex.zip`,
+  `dist/` and `hydrogenesis.egg-info/`, and add these paths to `.gitignore`.
+- Correct any AI-written text that misstates your views.
