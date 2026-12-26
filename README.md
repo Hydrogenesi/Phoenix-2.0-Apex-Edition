@@ -16,10 +16,10 @@
     ╚═══════════════════════════════════════════════════════════════╝
 ```
 
-[!\[License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[!\[Documentation](https://img.shields.io/badge/docs-latest-brightgreen.svg)](README.md)
-[!\[Version](https://img.shields.io/badge/version-2.0--apex-orange.svg)](README.md)
-[!\[Status](https://img.shields.io/badge/status-active-success.svg)](README.md)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Documentation](https://img.shields.io/badge/docs-latest-brightgreen.svg)](README.md)
+[![Version](https://img.shields.io/badge/version-2.0--apex-orange.svg)](README.md)
+[![Status](https://img.shields.io/badge/status-active-success.svg)](README.md)
 
 \---
 
