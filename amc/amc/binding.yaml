@@ -1,0 +1,47 @@
+# AMC (Apex Master Class) binding template.
+#
+# Status: PROPOSED. Written 26 Dec 2026 from the Conductor's words:
+#   "QPE was my first reset on project; this should bind with Einstein's Engine and AMC."
+#   "(AMC) Apexed Master Class is the knot that will bind" (DECISIONS.md, 20 Dec 2026)
+#   "AMC binds a 3 finger waltz of All" (DECISIONS.md, 20 Dec 2026)
+# Which three fingers AMC binds is still an open question in DECISIONS.md. The
+# three below are a draft for the Conductor to accept or change; the code reads
+# them from here, so a change needs no code edit.
+status: proposed
+
+fingers:
+  - id: qpe
+    name: Quantum Phoenix Engine
+    role: the first reset; eight beats from MERGE to APEX
+    source: qpe/quantum_phoenix/engine.py
+  - id: einstein
+    name: Einstein Engine
+    role: operators SPARK, RISE, SIGMA, TAU_OP, FORK, MERGE, CROWN
+    source: tau/tau_runtime/einstein.py
+  - id: tau
+    name: TAU runtime
+    role: the 15 flow commands the Einstein operators dispatch to
+    source: tau/tau_runtime/dispatcher.py
+
+# QPE's beats, in the only order a run may take. A run may stay on a beat; it
+# may not skip one or go back.
+qpe_order: [MERGE, REPLICATE, DIVIDE, ABSOLUTE_ZERO, APEX]
+
+# Einstein operators in their decided run order (DECISIONS.md, 21 Dec 2026).
+einstein_order: [SPARK, RISE, SIGMA, TAU_OP, FORK, MERGE, CROWN]
+
+# The QPE beat each Einstein operator waits for.
+#
+# ABSOLUTE_ZERO is reached only from DIVIDE: division that stops, frozen. That
+# is the Cold Fold ("Cold Fold = arrested division", DECISIONS.md 14 Dec 2026),
+# and TAU already refuses INIT_CORE until the fold has formed (DECISIONS.md
+# 6 Dec 2026). So no operator runs before QPE's fold, and CROWN, the top
+# operator, waits for QPE's APEX.
+unlocks:
+  SPARK: ABSOLUTE_ZERO
+  RISE: ABSOLUTE_ZERO
+  SIGMA: ABSOLUTE_ZERO
+  TAU_OP: ABSOLUTE_ZERO
+  FORK: ABSOLUTE_ZERO
+  MERGE: ABSOLUTE_ZERO
+  CROWN: APEX

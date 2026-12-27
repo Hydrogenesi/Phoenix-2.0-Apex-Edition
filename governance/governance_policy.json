@@ -13,7 +13,8 @@
     "cold-fold-release",
     "dragon",
     "atum",
-    "cold-fold-framework"
+    "cold-fold-framework",
+    "amc"
   ],
   "artifacts": {
     "run_root": "reports/runs",

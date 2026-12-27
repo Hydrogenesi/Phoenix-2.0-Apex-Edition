@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=77", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "amc"
+version = "0.1.0"
+description = "AMC (Apex Master Class): the knot that binds QPE, the Einstein Engine and TAU"
+readme = "README.md"
+license = "MIT"
+authors = [{ name = "James Paul Stanley Jr." }]
+requires-python = ">=3.10"
+# tau-runtime, cold-fold-engine and quantum-phoenix-engine are not on PyPI:
+# install them from ../tau, ../cold-fold-engine and ../qpe first.
+dependencies = ["PyYAML>=6", "tau-runtime>=0.1", "quantum-phoenix-engine>=1.0"]
+
+[project.optional-dependencies]
+test = ["pytest>=7", "pytest-cov>=4", "ruff>=0.8"]
+
+[tool.setuptools]
+packages = ["amc"]
+
+[tool.setuptools.package-data]
+amc = ["binding.yaml"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+xfail_strict = true
