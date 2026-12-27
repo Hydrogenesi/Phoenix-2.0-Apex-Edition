@@ -1,1 +1,7 @@
 __pycache__/
+
+# Build outputs and editor backups
+dist/
+*.egg-info/
+.history/
+Phoenix-2.0-Apex-Edition-v*.zip
