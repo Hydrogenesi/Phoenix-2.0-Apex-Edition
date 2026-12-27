@@ -1,0 +1,14 @@
+step,finger,name,waits_for,runs,conditions,status
+1,qpe,MERGE,,,C1: every run starts here (the first reset),proposed
+2,qpe,REPLICATE,,,C2: stay or take the next beat only,proposed
+3,qpe,DIVIDE,,,C2: stay or take the next beat only,proposed
+4,qpe,ABSOLUTE_ZERO,,,"C3: entered from DIVIDE = arrested division, the Cold Fold",proposed
+5,qpe,APEX,,,C4: CROWN waits for this beat,proposed
+6,einstein,SPARK,qpe:ABSOLUTE_ZERO,INIT_CORE LOAD_INVARIANTS,"C5: in order, once; C3: fold formed",proposed
+7,einstein,RISE,qpe:ABSOLUTE_ZERO,SPIN_UP STABILIZE_CORE PULSE_APEX,"C5: in order, once; C3: fold formed",proposed
+8,einstein,SIGMA,qpe:ABSOLUTE_ZERO,FIELD_UPDATE,"C5: in order, once; C3: fold formed",proposed
+9,einstein,TAU_OP,qpe:ABSOLUTE_ZERO,ROUTE_SIGNAL SYNC_APEX,"C5: in order, once; C3: fold formed",proposed
+10,einstein,FORK,qpe:ABSOLUTE_ZERO,GENERATE_HARMONICS ECHO_GEOMETRY,"C5: in order, once; C3: fold formed",proposed
+11,einstein,MERGE,qpe:ABSOLUTE_ZERO,PHASE_LOCK DAMPEN_WAVES,"C5: in order, once; C3: fold formed",proposed
+12,einstein,CROWN,qpe:APEX,apex:FLQG1 apex:FLQG2 EXPOSE_STATE INTERFACE_UPDATE SEAL_BOUNDARY,"C5: in order, once; C4: crown at APEX",proposed
+13,tau,BOUND,qpe:APEX + all 7 operators,15 flow commands completed,C6: status()['bound'] is True,proposed
