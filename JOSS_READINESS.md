@@ -26,6 +26,4 @@ who opens an issue.
 
 - Update the paper's date, and the commit counts in its AI usage disclosure.
 - Add any new research use to the paper's research impact statement.
-- Remove the committed build outputs: `Phoenix-2.0-Apex-Edition-v2.0.0-apex.zip`,
-  `dist/` and `hydrogenesis.egg-info/`, and add these paths to `.gitignore`.
 - Correct any AI-written text that misstates your views.
