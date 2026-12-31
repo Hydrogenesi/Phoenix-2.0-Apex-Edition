@@ -13,6 +13,10 @@ AMC binds three fingers:
 
 The three, and the rules below, are a **proposed** template in `amc/binding.yaml`. DECISIONS.md still lists "which three" as open. Change the template, not the code.
 
+## Cold Fold preregistration
+
+The Cold Fold signatures study is registered on OSF: [doi.org/10.17605/OSF.IO/BE5KC](https://doi.org/10.17605/OSF.IO/BE5KC) (2026; a study plan, not peer review). It covers galaxy survey signatures and does not test AMC itself. [How to cite](../cold-fold-framework/docs/OSF_PREREGISTRATION.md).
+
 ## Conditions
 
 An Einstein operator runs through the knot only when all of these hold. Otherwise the knot returns `BLOCKED` with the reasons and calls nothing.

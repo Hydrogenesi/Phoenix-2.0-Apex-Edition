@@ -13,3 +13,17 @@ license: MIT
 repository-code: "https://github.com/Hydrogenesi/Phoenix-2.0-Apex-Edition"
 url: "https://github.com/Hydrogenesi/Phoenix-2.0-Apex-Edition/tree/main/cold-fold-engine"
 keywords: [deterministic systems, finite-state machines, reproducibility, design by contract, Cold Fold]
+references:
+  - type: generic
+    title: "An observational test of three Cold Fold signatures (handedness H, boundary B, secretion Q_s) against survey-matched current-paradigm ΛCDM mocks"
+    authors:
+      - family-names: Stanley
+        given-names: James Paul
+        name-suffix: Jr.
+        orcid: "https://orcid.org/0000-0003-1898-6907"
+    year: 2026
+    publisher:
+      name: OSF Registries
+    doi: 10.17605/OSF.IO/BE5KC
+    url: "https://doi.org/10.17605/OSF.IO/BE5KC"
+    notes: "Study preregistration; not peer review."

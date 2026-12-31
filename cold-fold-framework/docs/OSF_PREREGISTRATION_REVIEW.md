@@ -1,5 +1,8 @@
 # Cold Fold Signatures: OSF Preregistration Review
 
+> **Update, December 2026:** the study is now registered on OSF: [doi.org/10.17605/OSF.IO/BE5KC](https://doi.org/10.17605/OSF.IO/BE5KC).
+> The review below was written before registration and is kept as written.
+
 **Status: working draft; not ready to submit.** This document records the
 preregistration's current decision conflicts and the text that can be carried
 forward without resolving choices reserved for the author.

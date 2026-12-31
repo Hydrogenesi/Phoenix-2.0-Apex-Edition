@@ -31,6 +31,8 @@ Each entry follows the same order: Statement · Sequence · Operator · Mechanis
 
 ## Signature preregistration tooling
 
+**Registered on OSF:** [doi.org/10.17605/OSF.IO/BE5KC](https://doi.org/10.17605/OSF.IO/BE5KC) (2026; a study plan, not peer review). [How to cite](docs/OSF_PREREGISTRATION.md).
+
 The isolated `cold_fold_signatures` package provides deterministic primitives
 for the draft handedness, fitted boundary-slope, and correlation-discrepancy
 statistics, plus empirical p-values, Holm-Bonferroni adjustment, and named
