@@ -23,6 +23,8 @@
 
 \---
 
+> **Cold Fold preregistration:** [doi.org/10.17605/OSF.IO/BE5KC](https://doi.org/10.17605/OSF.IO/BE5KC) (OSF, 2026; a study plan, not peer review). [How to cite](cold-fold-framework/docs/OSF_PREREGISTRATION.md).
+
 ## 📖 Overview
 
 **Phoenix 2.0 Apex Edition** is a comprehensive framework for understanding and implementing recursive harmonic operators, universal laws, and ceremonial mechanics. This codex serves as the definitive reference for the Phoenix 2.0 system, providing structured documentation for developers, researchers, and practitioners.
